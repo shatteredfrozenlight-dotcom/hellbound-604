@@ -2,7 +2,7 @@ from shot import *
 BOT="""(maxT)=>{__fb.setGun('rifle');const f=__fb,P=f.P,W=f.W3,G=W.G,log=[],N=G.w*G.h;let cop=new Int16Array(N),goal=null,lastG='',t=0,deaths=0,lv=f.S.lvl,acts={},hurt0=0,maxZ=0,rigless=0;const t0=performance.now();let i=0,stuck=0,px=P.x,pz=P.z;
  const step=()=>{f.frame(.04);t+=.04;i++};
  while(t<maxT){if(f.offer)f.choose(0);if(f.dead){deaths++;document.querySelector('#again').click();}
-  if(f.S.won){log.push(['WON',t|0]);break}
+  if(f.offer?.deal)f.choose(2);if(f.S.won){log.push(['WON',t|0]);break}
   if(f.ramps().length){f.stick.x=f.stick.y=0;step();continue}const L=f.labs.filter(l=>!l.done);let g;if(f.S.lvl>=10)g=W.inDock(P.x,P.z,-3)?{x:W.LAIR.x,z:W.LAIR.z,k:'dock'}:{x:W.GATE.x+6,z:W.GATE.z,k:'gate'};else if(L.length){const l=L.sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z))[0],v=l.v.find(v=>v.hp>0);g={x:l.x,z:l.z,k:'lab'+l.n,v}}else{let q=null,qd=1e9;for(const z of f.Zs.values()){const d=Math.hypot(z.x-P.x,z.z-P.z);if(d<qd){qd=d;q=z}}g=q?{x:q.x,z:q.z,k:'r'+q.id}:{x:4,z:2,k:'h'}}
   if(g.k!=lastG||i%250==0){lastG=g.k;W.flow([g],9999);cop.set(W.field)}
   let b=null,bd=1e9;for(const z of f.Zs.values()){if(z.act=='sit'||z.act=='die'||z.type==4)continue;const d=Math.hypot(z.x-P.x,z.z-P.z)-(z.type==3?1.7:0);if(d<bd){bd=d;b=z}}if(g.v&&Math.hypot(g.v.x-P.x,g.v.z-P.z)<9&&bd>3.5){b=g.v;bd=Math.hypot(b.x-P.x,b.z-P.z)-.5}

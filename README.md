@@ -19,7 +19,9 @@ with no server.
 - **Five guns with real-world ballistics**, all yours from the start.
 - **Three kinds of dead, by neighbourhood**, and living influencers whose posts wake them up.
 - **The bear.** When your meter is full he freezes everything in sight, then claws through it until it shatters.
-- **Ten levels with upgrades**, five labs to destroy, supply caches and a boss fight against Kilo.
+- **A boss for every area**: Richmond, Burnaby, Surrey and North Vancouver each have their own arena, fight and trophy.
+- **Horde nights and party moments**: the city swings between everyone waking up at once and pure nonsense.
+- **Ten levels with upgrades**, five labs to destroy, supply caches and a final fight against Kilo in Vancouver.
 - **Offline co-op** over a phone-to-phone mesh. If the host leaves, another phone takes over.
 - **Customization**: blade, blade edge, gun, gun mod, ability, bear move, coat, hair and aura colour.
 
@@ -39,6 +41,30 @@ with no server.
 The West End, Yaletown and Davie get a mix. All characters are invented; none is based on a real person.
 
 ![The districts](docs/districts.jpg)
+
+### Area bosses
+
+![The bosses](docs/bosses.jpg)
+
+Travel from any SkyTrain station or from the City tab of the menu. Clear two waves, then meet the boss. Beating one
+earns a permanent upgrade and takes 7% off Kilo's health. If you go down, the boss keeps some of the damage you did.
+
+| Area | Boss | Level | Their trick | Your opening |
+|---|---|---|---|---|
+| Richmond, Night Market | Chairman Fabulous | 2+ | Mandatory dance breaks. Stand on the colour he calls | He is dizzy after every dance |
+| Burnaby, The Mega Mall | Baron Burgundy | 4+ | Doorbuster stampedes and antler charges | Make him charge into a wall |
+| Surrey, The Lot | Lowball | 6+ | Haggles mid-fight. Take a deal, or say no and annoy him | Pick the right deal |
+| North Vancouver, The Quay | Comrade Porkington | 8+ | "Tax season": pulls in you, your health and your ammo | Hit him hard enough to interrupt it |
+
+A dizzy boss takes double damage. Levels are suggestions; only Kilo's gate is locked, until level 10.
+
+![The four fights](docs/areas.jpg)
+
+### Horde nights and party moments
+
+Every minute or two, downtown changes. **Horde Night** wakes everything for 40 seconds and drops supplies if you last.
+It alternates with **Disco Dead** (they dance instead of biting, double XP), **Low Gravity**, **Big Heads** and
+**Power Play** (every sword swing is a slap shot).
 
 ### Guns
 
@@ -143,9 +169,11 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 | `test/rules.py` | Trigger types, ballistics, vests, reloads, districts, influencers, combo, old saves |
 | `test/playthrough.py` | A bot plays from level 1 |
 | `test/boss.py` | A bot with a level 10 build fights Kilo |
+| `test/areas.py` | A bot clears each area and beats its boss |
+| `test/events.py` | Horde nights, party moments, and an area boss with three linked players |
 | `test/coop.py` | Three linked players, shared labs and boss, host leaving |
 | `test/touch.py` | Touch movement and SkyTrain travel |
-| `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py` | Pictures of the models and the README images |
+| `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py`, `test/bosses.py` | Pictures of the models and the README images |
 
 ## Known limits
 
