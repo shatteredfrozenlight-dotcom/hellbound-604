@@ -25,7 +25,7 @@ with sync_playwright() as p:
      if j!=i and to in('*','10.0.0.%d'%(j+1)):g.evaluate("([a,b])=>window.onLan(a,b)",['10.0.0.%d'%(i+1),m])
    P[0].wait_for_timeout(150)
  for i,g in enumerate(P):g.click('[data-t=Co-op]')
- pump(16);P[1].locator('.near').first.click();pump(12);P[2].locator('.near').first.click();pump(30);print('linked',[g.evaluate('__fb.net.peers.size') for g in P])
+ pump(70);print('linked with no taps',[g.evaluate('__fb.net.peers.size') for g in P])
  for g in P:g.click('#go');fr(g,2);g.wait_for_timeout(150)
  P[0].wait_for_timeout(1300)
  def rnd(n,k=3):
@@ -33,7 +33,12 @@ with sync_playwright() as p:
    for g in P:fr(g,k)
    P[0].wait_for_timeout(20)
  rnd(10);w=[g.evaluate('__fb.isW()') for g in P].index(True);o=(w+1)%3
- P[o].evaluate("__fb.ride(3)");rnd(8);print('one rides, all arrive',[g.evaluate('__fb.W3.arenaAt(__fb.P.x,__fb.P.z)') for g in P])
+ X="[__fb.W3.arenaAt(__fb.P.x,__fb.P.z),__fb.isW()]"
+ P[o].evaluate("__fb.ride(3)");rnd(8);print('one leaves for Surrey [place, runs its own world]',[g.evaluate(X) for g in P]);print('the others are asked',[g.evaluate("__fb.offer&&document.querySelector('#offer p').textContent") for g in P])
+ t=(w+2)%3;P[w].evaluate("__fb.choose(1)");P[t].evaluate("__fb.choose(1)");rnd(40);print('both stay: downtown still alive, Surrey fight starts',[g.evaluate("[__fb.W3.arenaAt(__fb.P.x,__fb.P.z),__fb.Zs.size,[...__fb.pl.values()].filter(o=>o.h.root.visible).length+' visible']") for g in P])
+ for g in(P[w],P[t]):g.evaluate("__fb.ride(3)")
+ rnd(10);print('they follow: all in Surrey, all visible, one host',[g.evaluate("[__fb.W3.arenaAt(__fb.P.x,__fb.P.z),__fb.isW(),[...__fb.pl.values()].filter(o=>o.h.root.visible).length]") for g in P]);w=[g.evaluate('__fb.isW()') for g in P].index(True);o=(w+1)%3
+ for g in P:g.evaluate("while(__fb.offer)__fb.choose(1)")
  for g in P:g.evaluate("__fb.P.inv=1e9")
  for _ in range(60):
   P[w].evaluate("()=>{for(const z of[...__fb.Zs.values()])if(z.type<3)__fb.H.dmg({id:z.id,d:9999},'x')}");rnd(3)
@@ -47,9 +52,10 @@ with sync_playwright() as p:
  P[o].evaluate("__fb.net.send('dmg',{id:1,d:4000},[...__fb.net.peers.keys()].concat(__fb.net.id).sort()[0])") if False else P[w].evaluate("()=>{const b=__fb.boss;b.hp=5;b.fz=0;__fb.H.dmg({id:1,d:50},'x')}");rnd(8);
  for g in P:g.wait_for_timeout(900);
  rnd(4);print('beaten on every phone',[g.evaluate('[__fb.S.bs,__fb.arDone]') for g in P])
- P[o].evaluate("__fb.ride(2)");rnd(8);P[w].evaluate("()=>{const f=__fb,A=f.W3.AR[2];for(const z of[...f.Zs.values()])f.drop(z);const z=f.mkZ(1,3,A.x,A.z+10,2);z.hp=z.max=2e4;z.act='';z.cd=1;z.sp=9;z.fight=1;z.aw=1;f.Zs.set(1,z)}");rnd(6)
+ [g.evaluate("(()=>{while(__fb.offer)__fb.choose(1);__fb.ride(2)})()") for g in P];rnd(10);[g.evaluate("while(__fb.offer)__fb.choose(1)") for g in P];w=[g.evaluate('__fb.isW()') for g in P].index(True);P[w].evaluate("()=>{const f=__fb,A=f.W3.AR[2];for(const z of[...f.Zs.values()])f.drop(z);const z=f.mkZ(1,3,A.x,A.z+10,2);z.hp=z.max=2e4;z.act='';z.cd=1;z.sp=9;z.fight=1;z.aw=1;f.Zs.set(1,z)}");rnd(6)
  gone=P.pop(w);gone.close();P[0].wait_for_timeout(7500);acts=set()
  for _ in range(60):
   rnd(1,4);acts|={g.evaluate("__fb.boss?__fb.boss.act||'-':'no boss'") for g in P}
  print('host quits mid-fight, boss keeps going',sorted(acts),[g.evaluate('__fb.isW()') for g in P]);o=0
- P[0].evaluate("__fb.ride(0)");rnd(6);print('all home',[g.evaluate('[__fb.W3.arenaAt(__fb.P.x,__fb.P.z),__fb.W3.district(__fb.P.x,__fb.P.z)]') for g in P]);b.close()
+ for g in P:g.evaluate("(()=>{while(__fb.offer)__fb.choose(1);__fb.ride(0)})()")
+ rnd(6);for_off=P[0];for_off.evaluate("(()=>{document.querySelector('#go');const f=__fb;f.opt.near=false})()");print('all home',[g.evaluate('[__fb.W3.arenaAt(__fb.P.x,__fb.P.z),__fb.W3.district(__fb.P.x,__fb.P.z)]') for g in P]);b.close()

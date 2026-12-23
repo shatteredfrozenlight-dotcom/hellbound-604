@@ -16,8 +16,8 @@ with sync_playwright() as p:
    P[0].wait_for_timeout(150)
  for i,g in enumerate(P):g.click('[data-t=Co-op]');g.evaluate(f"__fb.load.name='P{i}'")
  pump(16);sh(P[1],'c1');print('near',P[1].locator('.near').count())
- P[1].locator('.near').first.click();pump(12);print('links',[g.evaluate('__fb.net.links.size') for g in P])
- P[2].locator('.near').first.click();pump(30);print('mesh',[g.evaluate('[__fb.net.links.size,__fb.net.peers.size]') for g in P])
+ pump(12);print('links',[g.evaluate('__fb.net.links.size') for g in P])
+ pump(40);print('mesh',[g.evaluate('[__fb.net.links.size,__fb.net.peers.size]') for g in P])
  for g in P:g.click('#go');fr(g,2);g.wait_for_timeout(150)
  P[0].wait_for_timeout(1300)
  def rnd(n):

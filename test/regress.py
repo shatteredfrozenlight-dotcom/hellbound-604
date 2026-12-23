@@ -28,5 +28,30 @@ with sync_playwright() as p:
   g=fresh(b,None,None,size);g.click('#go');fr(g,5);g.evaluate("(()=>{"+RIDE%(3,3)+"const z=f.mkZ(1,3,A.x,A.z+16,3);z.hp=z.max=9e3;z.act='deal';z.fight=1;z.qd=60;z.q=0;f.Zs.set(1,z);f.frame(.02);f.H.boss({k:'deal',f:3,i:0,j:3,x:z.x,z:z.z},f.net.id);f.frame(.02)})()")
   hit="(q=>[...document.querySelectorAll(q)].every(e=>{const r=e.getBoundingClientRect(),t=(x,y)=>{const h=document.elementFromPoint(x,y);return h&&(h==e||e.contains(h))};return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&t(r.left+6,r.top+8)&&t(r.right-6,r.top+8)&&t(r.right-6,r.bottom-8)}))"
   check(f'every deal button can be tapped at {size[0]}x{size[1]}',g.evaluate(hit+"('#offer button')"));g.evaluate("(()=>{const f=__fb;f.choose(2);f.ride(0);const s=f.W3.STN[0];f.P.x=s.px+1.5;f.P.z=s.pz+1.5;for(let i=0;i<8;i++)f.frame(.05)})()");check(f'every station button can be tapped at {size[0]}x{size[1]}',g.evaluate("document.querySelectorAll('#stn button').length==11")and g.evaluate(hit+"('#stn button')"));check(f'no page errors at {size[0]}x{size[1]}',not g.errs,g.errs);g.context.close()
+ # two phones near each other appear in each other's game with nothing tapped
+ import subprocess
+ IP=subprocess.check_output("hostname -I",shell=True,text=True).split()[0]
+ def pair(near):
+  P=[];q=[]
+  for i in range(2):
+   c=b.new_context(viewport={'width':800,'height':360},has_touch=True);g=c.new_page();c.expose_function('__tx',lambda to,m,i=i:q.append((i,to,m)));c.add_init_script("window.Native={ip:()=>'%s',send:(ip,m)=>__tx(ip,m),beacon:m=>__tx('*',m),buzz(){},copy(){}};%s"%(IP,"" if near or i else "localStorage.setItem('hb_opt','{\"near\":false}')"));g.goto(F+'?dev&q=low');g.wait_for_function('window.__fb');g.evaluate('window.__stop=1');g.click('#go');P.append(g)
+  for _ in range(90 if near else 45):
+   while q:
+    i,to,m=q.pop(0)
+    for j,g in enumerate(P):
+     if j!=i and to in('*','10.0.0.%d'%(j+1)):g.evaluate("([a,b])=>window.onLan(a,b)",['10.0.0.%d'%(i+1),m])
+   for g in P:fr(g,2)
+   P[0].wait_for_timeout(130)
+   if near and all(g.evaluate("[...__fb.pl.values()].some(o=>o.h.root.visible)") for g in P):break
+  return P
+ P=pair(1);check('nearby players see each other without tapping anything',all(g.evaluate("[...__fb.pl.values()].some(o=>o.h.root.visible)") for g in P))
+ P[0].evaluate("__fb.ride(2)")
+ for _ in range(12):
+  for g in P:fr(g,3)
+  P[0].wait_for_timeout(60)
+ check('a player who leaves does not drag the other along',P[1].evaluate("__fb.W3.arenaAt(__fb.P.x,__fb.P.z)==0&&__fb.Zs.size>5&&!!__fb.offer?.inv"));check('both run their own place',all(g.evaluate('__fb.isW()') for g in P))
+ for g in P:g.context.close()
+ P=pair(0);check('nearby players switched off means nobody appears',not any(g.evaluate("__fb.pl.size") for g in P))
+ for g in P:g.context.close()
  b.close()
 print('all passed' if not bad else f'{len(bad)} failed');sys.exit(1 if bad else 0)

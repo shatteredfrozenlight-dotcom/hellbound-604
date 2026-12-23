@@ -22,7 +22,7 @@ with no server.
 - **A boss for every area**: Richmond, Burnaby, Surrey and North Vancouver each have their own arena, fight and trophy.
 - **Horde nights and party moments**: the city swings between everyone waking up at once and pure nonsense.
 - **Ten levels with upgrades**, five labs to destroy, supply caches and a final fight against Kilo in Vancouver.
-- **Offline co-op** over a phone-to-phone mesh. If the host leaves, another phone takes over.
+- **Offline co-op** over a phone-to-phone mesh. Players near each other see each other in the game, with nothing to set up.
 - **Customization**: blade, blade edge, gun, gun mod, ability, bear move, coat, hair and aura colour.
 
 ![The four-hit combo](docs/combo.jpg)
@@ -149,9 +149,16 @@ To tune the game, start with `src/data.js`.
 
 ### Co-op
 
-One phone runs the zombies and shares them with the others. Phones on the same Wi-Fi or hotspot find each other in the
-Co-op tab; if they do not, pair them with a code or QR. No internet or account is involved.
-Everyone needs the same version of the app.
+![Two players seeing each other on Water Street](docs/coop.jpg)
+
+Phones on the same Wi-Fi or hotspot find each other and link by themselves, and the players appear in each other's city
+with a name tag, a distance and a dot on the map. If the automatic link fails, pair them with a code or QR in the Co-op
+tab. No internet or account is involved. Everyone needs the same version of the app. The Co-op tab has a switch to turn
+nearby players off.
+
+Each place (downtown and the four boss areas) is its own world. The players in one place share it, and one of their
+phones runs its zombies. If someone leaves for a boss, the others are asked whether to follow and can keep playing where
+they are.
 
 ### Rebuilding the characters
 
@@ -180,7 +187,8 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 
 - It has been tested in a desktop browser engine, not on a range of real phones, so frame rate and load time will vary.
   Lower the quality in Settings if it stutters.
-- Anyone on the same Wi-Fi with the game open can join your squad without asking. Use a private network or hotspot.
+- Anyone on the same Wi-Fi with the game open appears in your city without asking. Turn nearby players off in the Co-op tab
+  when you do not want that.
 - The app targets Android 14 and is packed as an APK. Google Play would need a newer target and an app bundle.
 - Co-op was tested with three simulated players, not with real phones on real Wi-Fi.
 
