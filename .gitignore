@@ -1,0 +1,11 @@
+node_modules/
+dist/
+android/out/
+android/assets/
+*.apk
+*.idsig
+# signing keys never go in the repository
+*.jks
+*.keystore
+__pycache__/
+.DS_Store

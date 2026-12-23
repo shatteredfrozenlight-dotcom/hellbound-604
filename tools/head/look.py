@@ -1,0 +1,11 @@
+B('cheek/@-cheek-bones-incr',.35);B('cheek/@-cheek-volume-decr',.55);B('cheek/@-cheek-inner-decr',.3)
+T('chin/chin-prominent-incr',.35);T('chin/chin-width-incr',.15);T('chin/chin-bones-incr',.4);T('chin/chin-jaw-drop-decr',.1)
+T('head/head-fat-decr',.45);T('head/head-invertedtriangular',.15);T('head/head-oval',.25);T('head/head-age-decr',.1)
+T('eyebrows/eyebrows-angle-down',.75);T('eyebrows/eyebrows-trans-down',.35);T('eyebrows/eyebrows-trans-forward',.3)
+B('eyes/@-eye-height2-decr',.35);B('eyes/@-eye-scale-decr',.1);B('eyes/@-eye-corner2-up',.2)
+T('nose/nose-scale-horiz-decr',.35);T('nose/nose-point-up',.12);T('nose/nose-hump-decr',.2);T('nose/nose-width3-decr',.35)
+T('mouth/mouth-scale-horiz-decr',.1);T('mouth/mouth-upperlip-volume-decr',.2);T('mouth/mouth-angles-down',.35)
+T('neck/neck-scale-horiz-incr',.15)
+for s in('left','right'):
+  T(f'expression/units/caucasian/eyebrows-{s}-down',.3);T(f'expression/units/caucasian/eye-{s}-slit',.12)
+T('expression/units/caucasian/mouth-compression',.25)
