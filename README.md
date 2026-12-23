@@ -45,6 +45,8 @@ The West End, Yaletown and Davie get a mix. All characters are invented; none is
 
 ![The districts](docs/districts.jpg)
 
+![The Richmond night market](docs/market.jpg)
+
 ### Regional zombies
 
 ![The dead up close, and the four regional types](docs/regional.jpg)
@@ -86,7 +88,7 @@ earns a permanent upgrade and takes 7% off Kilo's health. If you go down, the bo
 
 | Area | Boss | Level | Their trick | Your opening |
 |---|---|---|---|---|
-| Richmond, Night Market | Chairman Fabulous | 6+ | Mandatory dance breaks. Stand on the colour he calls | He is dizzy after every dance |
+| Richmond, Night Market | Chairman Fabulous | 6+ | The lantern show. Get under a lantern of the colour he calls before the firecrackers go off | He is dizzy after every show |
 | Burnaby, The Mega Mall | Baron Burgundy | 17+ | Doorbuster stampedes and antler charges | Make him charge into a wall |
 | Surrey, The Lot | Lowball | 28+ | Haggles mid-fight. Take a deal, or say no and annoy him | Pick the right deal |
 | North Vancouver, The Quay | Comrade Porkington | 39+ | "Tax season": pulls in you, your health and your ammo | Hit him hard enough to interrupt it |
@@ -224,7 +226,7 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 | `test/events.py` | Horde nights, party moments, and an area boss with three linked players |
 | `test/coop.py` | Three linked players, shared labs and boss, host leaving |
 | `test/touch.py` | Touch movement and SkyTrain travel |
-| `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py`, `test/bosses.py`, `test/gore.py`, `test/influence.py`, `test/specials.py` | Pictures of the models and the README images |
+| `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py`, `test/bosses.py`, `test/gore.py`, `test/influence.py`, `test/specials.py`, `test/market.py` | Pictures of the models and the README images |
 
 ## Known limits
 

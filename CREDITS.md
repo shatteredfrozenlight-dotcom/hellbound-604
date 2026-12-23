@@ -7,6 +7,7 @@
 | Mesh simplification (build only) | [meshoptimizer](https://github.com/zeux/meshoptimizer) | MIT |
 | Bundler (build only) | [esbuild](https://esbuild.github.io) | MIT |
 | Fonts | Barlow Condensed, Big Shoulders Stencil Display, through [Fontsource](https://fontsource.org) | SIL Open Font License 1.1 |
+| Chinese lettering on the market signs (`src/market.woff2`) | 40-odd characters from Noto Sans CJK TC | SIL Open Font License 1.1 |
 | Base mesh for the hero's head | [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh and targets | CC0 |
 | Boss voices (`src/voice.json`) | Made with [Piper](https://github.com/rhasspy/piper) and its LibriTTS voice, then altered with effects. Speech data: [LibriTTS](https://www.openslr.org/60/) | CC BY 4.0 |
 | City blocks (`geo/blocks.json`) | City of Vancouver block outlines, taken from [visgl/deck.gl-data](https://github.com/visgl/deck.gl-data) | Contains information licensed under the Open Government Licence - Vancouver |
