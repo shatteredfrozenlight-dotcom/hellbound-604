@@ -55,7 +55,26 @@ export function hero(load){const aura=AURAS[load.aura]||'#6cc8ff',mat=charMat({c
 let pt;function patch(){if(pt)return pt;const c=document.createElement('canvas');c.width=192;c.height=120;const g=c.getContext('2d');g.scale(2,2);g.fillStyle='#d8232f';g.fillRect(0,0,96,60);g.fillStyle='#f4f1ea';g.fillRect(24,0,48,60);g.fillStyle='#d8232f';const L=[[0,-22],[4,-14],[9,-17],[7,-6],[13,-12],[15,-8],[21,-9],[18,-2],[21,0],[10,9],[11,13],[1.2,11],[1.2,21]];g.beginPath();L.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](48+x,30+y));[...L].reverse().forEach(([x,y])=>g.lineTo(48-x,30+y));g.fill();pt=new T.CanvasTexture(c);pt.colorSpace=T.SRGBColorSpace;return pt}
 // ---------------- the folded dead. fold 1 = bent double, asleep on their feet; 0 = awake
 export const ZK=['zA','zB','zC','zD'];
-export function zombie(i){const k=ZK[i%4];const m=charMat({tone:new T.Color().setHSL((i*.173)%1,.22,.72+.2*((i*.37)%1)).multiplyScalar(1.7),glow:'#8dff45',gk:2.2,det:13});return rig(k,m)}
+// who walks where: 0 the folded, 1 office dead, 2 badges and politicians, 3 influencers (alive, for now)
+export const kindOf=z=>z.f==1?(z.id%5<3?'wA':'wB'):z.f==2?(z.type==2||z.id%3?'cop':'pol'):z.f==3?(z.id%2?'iA':'iB'):z.type==2?['zB','zA'][z.id%2]:z.type==1?['zD','zC','zA'][z.id%3]:ZK[z.id%4];
+let pcT;const police=()=>{if(pcT)return pcT;const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle='#0d0f12';g.fillRect(0,0,256,64);g.fillStyle='#dfe6ea';g.font='800 56px "Barlow Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('POLICE',128,35);pcT=new T.CanvasTexture(c);pcT.colorSpace=T.SRGBColorSpace;return pcT};
+let scr;const screen=()=>{if(scr)return scr;const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,128);q.addColorStop(0,'#ff4fa0');q.addColorStop(1,'#6a4aff');g.fillStyle=q;g.fillRect(0,0,64,128);g.fillStyle='#fff';g.beginPath();g.arc(32,46,14,0,7);g.fill();g.beginPath();g.arc(32,92,24,PI,0);g.fill();g.fillStyle='#ff2d3d';g.fillRect(6,6,24,12);scr=new T.CanvasTexture(c);scr.colorSpace=T.SRGBColorSpace;return scr};
+const PM={};const pm=(c,o={})=>PM[c+(o.e||'')]??=new T.MeshStandardMaterial({color:c,roughness:o.r??.5,metalness:o.m??0,emissive:o.e?c:'#000',emissiveIntensity:o.e||0});
+const phone=()=>{const g=new T.Group(),b=new T.Mesh(new T.BoxGeometry(.074,.15,.009),pm('#14161a',{r:.25})),f=new T.Mesh(new T.PlaneGeometry(.066,.138),new T.MeshBasicMaterial({map:screen()}));f.position.z=.0052;g.add(b,f);return g};
+function props(k,R,i){const B=R.B;if(k=='cop'){const G=new T.PlaneGeometry(.23,.058),m=new T.MeshStandardMaterial({map:police(),roughness:.7,emissive:'#fff',emissiveMap:police(),emissiveIntensity:.16});const b=new T.Mesh(G,m);b.position.set(0,.1,.153);B.chest.add(b);const f=new T.Mesh(new T.PlaneGeometry(.2,.05),m);f.position.set(.0,.035,-.144);f.rotation.y=PI;B.chest.add(f)}
+ if(k=='wA'){const g=new T.Group();if(i%2){g.add(new T.Mesh(new T.BoxGeometry(.09,.3,.4),pm('#3a2618',{r:.45})));const h=new T.Mesh(new T.TorusGeometry(.05,.009,6,12,PI),pm('#1a120c'));h.position.y=.15;h.rotation.y=PI/2;g.add(h);const l=new T.Mesh(new T.BoxGeometry(.094,.03,.05),pm('#b98f4a',{m:.9,r:.3}));l.position.set(0,.1,-.1);g.add(l);g.position.set(0,-.29,0)}else{const c=new T.Mesh(new T.CylinderGeometry(.036,.027,.11,14),pm('#e9e4d8',{r:.7})),s=new T.Mesh(new T.CylinderGeometry(.035,.031,.045,14),pm('#7a4a26')),l=new T.Mesh(new T.CylinderGeometry(.038,.038,.012,14),pm('#1c1c1e'));l.position.y=.058;g.add(c,s,l);g.position.set(0,-.11,-.02);g.rotation.x=-1.2}B.hL.add(g)}
+ if(k=='wA'||k=='wB'){const p=phone();p.position.set(0,-.12,-.02);p.rotation.set(-1.25,0,0);B.hR.add(p);R.phone=p}
+ if(k=='iA'||k=='iB'){const g=new T.Group(),st=new T.Mesh(new T.CylinderGeometry(.007,.009,.62,8),pm('#1a1b20',{m:.6,r:.3})),h=new T.Mesh(new T.CylinderGeometry(.015,.015,.13,10),pm('#101114'));st.position.y=.3;const p=phone();p.position.y=.68;const ring=new T.Mesh(new T.TorusGeometry(.105,.012,8,28),new T.MeshBasicMaterial({color:new T.Color('#fff3e4').multiplyScalar(2.2)}));ring.position.set(0,.68,-.004);g.add(st,h,p,ring);g.position.set(0,-.09,-.01);B.hR.add(g);R.stick=g}}
+export function zombie(k,i){const fold=ZK.includes(k),live=k[0]=='i';const t=new T.Color().setHSL((i*.173)%1,fold?.22:.1,.72+.2*((i*.37)%1)).multiplyScalar(live?2.1:1.7);const m=charMat({tone:t,glow:live?'#ff7ac0':'#8dff45',gk:live?.7:2.2,det:13}),R=rig(k,m);props(k,R,i);return R}
+// the living: strike a pose, film everything, run badly
+export function ipose(R,z,t){const B=R.B,id=z.id,S=(o,x,y=0,q=0)=>o.rotation.set(x,y,q),ph=z.ph||0,run=clamp((z.v||0)/3),w=clamp((z.v||0)/1.1),a=Math.sin(ph),b=Math.cos(ph),die=clamp(z.die||0),k=1-run,sw=Math.sin(t*1.7+id),ta=Math.sin(t*6+id*3)*Math.max(0,Math.sin(t*.9+id));
+ S(B.hips,-.05-.16*run,.16*sw*k*(1-w*.6),.08*k*(1-w));S(B.spine,.04*k-.08*run,-.1*sw*k,-.07*k);S(B.chest,.05*k,-.12*sw*k-a*.12*w,-.04*k);S(B.head,.06*ta-.02,.22*k+(run>.4?.7*Math.sin(t*3+id):0),.1*Math.sin(t*1.1+id)*k);S(B.hair,0);
+ const la=a*(.45+.5*run)*w;S(B.thL,la+.06,0,-.06*k-.05);S(B.thR,-la+.02,0,.12*k+.05);S(B.knL,-.1-Math.max(0,-b)*(.7+.8*run)*w);S(B.knR,-.06-Math.max(0,b)*(.7+.8*run)*w);S(B.ftL,.04);S(B.ftR,.04);
+ B.hips.position.y=B.hips.userData.y-.01+Math.abs(a)*.035*w;B.hips.position.z=0;
+ // right hand holds the camera out; left hand sells it, or flails
+ S(B.shR,mix(1.22+.05*sw,1.9+.5*Math.sin(t*13),run),mix(-.25,0,run),.12);S(B.elR,mix(.42,.6,run));S(B.hR,0);if(R.stick)R.stick.rotation.set(mix(-2.3,-3.1,run),0,mix(-.12,0,run));
+ S(B.shL,mix(.35+.75*Math.max(0,ta),2.3+.6*Math.sin(t*12+1),run),0,mix(-.5,-.4,run));S(B.elL,mix(1.35+.4*ta,.5,run));S(B.hL,.2);
+ if(die){const q=die*die;B.hips.position.y-=q*.74;B.hips.rotation.x+=q*(z.dd>0?-1.5:1.65);B.thL.rotation.x+=q*.3;B.shL.rotation.z-=q*.9;B.shR.rotation.z+=q*.7}}
 export function zpose(R,z,t,run){const B=R.B,id=z.id,S=(o,x,y=0,q=0)=>o.rotation.set(x,y,q),f=z.fold??0,ph=z.ph||0,w=clamp((z.v||0)/1.1),sw=Math.sin(t*.55+id*1.7),s2=Math.sin(t*.9+id*2.3),die=clamp(z.die||0),tw=z.twitch||0;const at=z.atk>0?Math.sin(clamp(z.atk)*PI):0;
  // each one folds a little differently: some sideways, some nearly touching the ground
  const v=(id*.618)%1,side=((id*.37)%1-.5)*.7*f,deep=.82+.3*v;
@@ -64,7 +83,10 @@ export function zpose(R,z,t,run){const B=R.B,id=z.id,S=(o,x,y=0,q=0)=>o.rotation
  const kb=.5*f*(.6+.8*v)+.12;S(B.thL,-hp+la+kb*.75,0,-.09-side*.3);S(B.thR,-hp-la+kb*.45,0,.09-side*.3);S(B.knL,-kb*1.3-Math.max(0,-b)*(run?1.3:.6)*w);S(B.knR,-kb*.8-Math.max(0,b)*(run?1.3:.6)*w);S(B.ftL,kb*.55);S(B.ftR,kb*.35);
  B.hips.position.y=B.hips.userData.y-kb*.13-.02*Math.abs(Math.sin(ph))*w-.03*f;B.hips.position.z=.2*f;
  const up=-(hp+sp+ch),re=run?1.35:1.2;const al=mix(re+up*0+at*.9+.1*Math.sin(ph+id),up+.1*sw,f),ar=mix((id%3?re-.15:.35)+at*.9-.1*Math.sin(ph+id),up-.08*s2+.08,f);S(B.shL,al,0,-.1-.12*f);S(B.shR,ar,0,.1+.1*f);S(B.elL,mix(.35-at*.3,.1+.1*v,f));S(B.elR,mix(.4-at*.3,.22*(1-v),f));S(B.hL,mix(-.5,-.15,f));S(B.hR,mix(-.4,.1,f));
- if(die){const q=die*die;B.hips.position.y-=q*.72;B.hips.rotation.x+=q*(z.dd>0?-1.5:1.7);B.thL.rotation.x+=q*(z.dd>0?.2:-.4);B.shL.rotation.z-=q*1.1;B.shR.rotation.z+=q*.9;B.head.rotation.x-=q*.4}}
+ if(die){const q=die*die;B.hips.position.y-=q*.72;B.hips.rotation.x+=q*(z.dd>0?-1.5:1.7);B.thL.rotation.x+=q*(z.dd>0?.2:-.4);B.shL.rotation.z-=q*1.1;B.shR.rotation.z+=q*.9;B.head.rotation.x-=q*.4}
+ // office dead still scroll; police stand post; politicians still campaign, without words
+ if(!die&&z.f&&z.f<3&&!(z.at0)){const d=z.aw?0:1,k=R.k;if(d){if(z.f==1){S(B.shR,1.0+.05*sw,.62,.02);S(B.elR,1.3);S(B.hR,.1);S(B.shL,.12-Math.sin(ph)*.25*w,0,-.12);S(B.elL,.25);S(B.head,-.42-.04*s2,.1*sw,.06*sw)}else if(k=='pol'){const g=Math.max(0,Math.sin(t*1.3+id));S(B.shR,1.35+.5*g,-.1,.35);S(B.elR,.85-.6*g);S(B.shL,.55,.2,-.35);S(B.elL,1.2);S(B.head,.1*sw,.35*Math.sin(t*.8+id),.22*sw)}else{S(B.shL,.42,0,-.42);S(B.elL,1.15);S(B.shR,.42,0,.42);S(B.elR,1.15);S(B.head,-.08,.6*Math.sin(t*.35+id),.2*Math.sin(id*3.1))}}
+  if(R.phone)R.phone.visible=!!d}}
 // ---------------- Kilo
 export function kilo(){const m=charMat({glow:'#a6ff3f',gk:2.4,det:7,env:1.1}),R=rig('kilo',m);const B=R.B;return{...R,pose(t,s){const S=(o,x,y=0,z=0)=>o.rotation.set(x,y,z),w=clamp((s.spd||0)/3),ph=s.ph||0,a=Math.sin(ph)*w,br=Math.sin(t*1.7)*.035;const k=s.act||'',q=clamp(s.q||0);
   // knuckle stance
@@ -79,8 +101,10 @@ export function kilo(){const m=charMat({glow:'#a6ff3f',gk:2.4,det:7,env:1.1}),R=
   S(B.hips,hip,tw*.4,a*.06);S(B.spine,spn+br,tw*.3);S(B.chest,chs-br,tw*.3);S(B.head,hd+(k?0:-br),-tw*.5+(s.look||0));S(B.jaw,jw);S(B.shL,...shL);S(B.shR,...shR);S(B.elL,eL);S(B.elR,eR);S(B.thL,thL,0,-.12);S(B.thR,thR,0,.12);S(B.knL,kL);S(B.knR,kR);S(B.ftL,-(hip+thL+kL));S(B.ftR,-(hip+thR+kR));B.hips.position.y=B.hips.userData.y+y+Math.abs(Math.sin(ph))*.05*w}}}
 
 export function fist(mat){const m=new T.Mesh(geo('fist'),mat);m.frustumCulled=false;return m}
-export class ZPool{constructor(scene,n){this.f={};this.n=0;for(const[k,i]of ZK.map((k,i)=>[k,i])){this.f[k]=[];for(let j=0;j<n;j++){const r=zombie(i+j*4);r.k=k;r.root.visible=false;scene.add(r.root);this.f[k].push(r)}}}
- get(z){const w=z.type==2?['zB','zA']:z.type==1?['zD','zC','zA']:[ZK[z.id%4],ZK[(z.id+1)%4],ZK[(z.id+2)%4],ZK[(z.id+3)%4]];for(const k of[...w,...ZK]){const r=this.f[k].pop();if(r){r.root.visible=true;return r}}return null}
+// rigs are made the first time a kind is needed, then reused
+export class ZPool{constructor(scene,cap){this.scene=scene;this.cap=cap;this.f={};this.n=0;for(const k of[...ZK,'wA','wB','cop','pol','iA','iB']){this.f[k]=[];this.f[k].push(this.make(k))}}
+ make(k){const r=zombie(k,this.n++);r.k=k;r.root.visible=false;this.scene.add(r.root);return r}
+ get(z){const k=kindOf(z);let r=this.f[k].pop();if(!r){if(this.n>=this.cap){const o=Object.keys(this.f).filter(q=>q!=k&&this.f[q].length>1).sort((a,b)=>this.f[b].length-this.f[a].length)[0];if(!o)return null;const d=this.f[o].pop();this.scene.remove(d.root);d.mesh.skeleton.dispose();d.mat.dispose();this.n--}r=this.make(k)}r.root.visible=true;return r}
  put(r){r.root.visible=false;this.f[r.k].push(r)}}
 
 // the painted layer of the face: brows, stubble, lips, warmth. 0.5 grey = leave the skin alone

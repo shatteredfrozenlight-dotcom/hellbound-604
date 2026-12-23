@@ -8,7 +8,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(args=A)
  g=b.new_page(viewport={'width':1600,'height':700});g.goto('file:///tmp/gv.html');g.wait_for_function("document.title=='ok'")
  M=Image.new('RGB',(1800,1500),'#3b444d');d=ImageDraw.Draw(M)
- rows=[('pistol','Service pistol','Level 1, semi-auto',.62,.05,.02,0,0,900,420),('shotgun','Pump shotgun','Level 2, one pump per tap',1.62,.16,.25,900,0,900,420),('smg','Submachine gun','Level 4, semi-auto',1.16,.03,.25,0,440,900,420),('sniper','Sniper rifle','Level 6, bolt action, scope',2.0,.3,.25,900,440,900,420),('rifle','Service rifle','Level 8, fully automatic',1.3,.2,.3,0,880,1800,620)]
+ rows=[('pistol','Service pistol','9 mm, 375 m/s, semi-auto',.62,.05,.02,0,0,900,420),('shotgun','Pump shotgun','12 gauge, one pump per tap',1.62,.16,.25,900,0,900,420),('smg','Submachine gun','9 mm, 400 m/s, semi-auto',1.16,.03,.25,0,440,900,420),('sniper','Sniper rifle','.338, 900 m/s, bolt action',2.0,.3,.25,900,440,900,420),('rifle','Service rifle','5.56, 920 m/s, fully automatic',1.3,.2,.3,0,880,1800,620)]
  for k,n,t,sc,cx,a,x,y,w,h in rows:
   g.set_viewport_size({'width':w,'height':h});g.evaluate(f"go('{k}','',{w},{h},{sc},{cx},{a})");g.locator('canvas').screenshot(path='/tmp/gg.png');M.paste(Image.open('/tmp/gg.png').convert('RGB'),(x,y));lab(d,x+28,y+22,n);lab(d,x+28,y+56,t,17)
  M.save(ROOT+'/docs/guns.jpg',quality=91);g.close()

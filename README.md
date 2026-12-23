@@ -1,8 +1,8 @@
 # Hellbound 604
 
 An open-world zombie shooter set in downtown Vancouver, for Android. You are a lone operator with a runic sword, a
-spectral polar bear and whatever guns you have earned so far. The dead are folded over on every corner, and the ape who
-made them that way is waiting at the docks. He only comes out for a level 10 player.
+spectral polar bear and five guns. The dead are folded over all along Hastings, the office towers are full of suits that
+never clocked out, and influencers are live-streaming the whole thing. The ape who caused it is waiting at the docks. He only comes out for a level 10 player.
 
 It is an experiment, not a finished product. It runs offline, and up to a few friends can play together phone to phone
 with no server.
@@ -16,7 +16,8 @@ with no server.
 - **First or third person**, switched with one button.
 - **A four-hit sword combo**: slash, backhand, rising cut, then a spinning finisher that hits all around you and freezes
   whatever it touches.
-- **Five guns that unlock as you level.**
+- **Five guns with real-world ballistics**, all yours from the start.
+- **Three kinds of dead, by neighbourhood**, and living influencers whose posts wake them up.
 - **The bear.** When your meter is full he freezes everything in sight, then claws through it until it shatters.
 - **Ten levels with upgrades**, five labs to destroy, supply caches and a boss fight against Kilo.
 - **Offline co-op** over a phone-to-phone mesh. If the host leaves, another phone takes over.
@@ -24,15 +25,43 @@ with no server.
 
 ![The four-hit combo](docs/combo.jpg)
 
+### Who walks where
+
+![The cast](docs/cast.jpg)
+
+| Who | Where | What to know |
+|---|---|---|
+| The Folded | All of Hastings, Gastown, Chinatown, the Downtown Eastside | Asleep on their feet, bent double. Step softly |
+| Office Dead | The business core, Waterfront, Coal Harbour | Shuffle along staring at their phones. Wake one and the rest follow |
+| Public Servants | The courts at Robson Square, Canada Place, Main and Cordova | Police vests stop 9 mm and buckshot. Politicians cannot talk, but still draw a crowd |
+| Influencers | Everywhere | Alive, and killable like anything else. Their posts wake nearby dead, who go for them before you |
+
+The West End, Yaletown and Davie get a mix. All characters are invented; none is based on a real person.
+
+![The districts](docs/districts.jpg)
+
 ### Guns
 
-| Gun | Unlocks | Trigger | Good for |
-|---|---|---|---|
-| Service pistol, 9 mm | Level 1 | One shot per tap | Quick reloads |
-| Pump shotgun, 12 gauge | Level 2 | One shot per tap, then pump | Doorways and crowds up close |
-| Submachine gun, 9 mm | Level 4 | One shot per tap, as fast as you can tap | Running fights |
-| Sniper rifle, .338 | Level 6 | Bolt action, zoom scope | Shooting through a whole line |
-| Service rifle, 5.56 | Level 8 | Fully automatic, 3.4x style optic | Everything else |
+| Gun | Round | Muzzle speed | Weight | Trigger |
+|---|---|---|---|---|
+| Service pistol | 9 mm | 375 m/s | 0.85 kg | One shot per tap |
+| Pump shotgun | 12 gauge, nine 00 pellets | 400 m/s | 3.6 kg | One shot per tap, then pump |
+| Submachine gun | 9 mm | 400 m/s | 2.9 kg | One shot per tap |
+| Sniper rifle | .338 | 900 m/s | 7.3 kg | Bolt action |
+| Service rifle | 5.56 | 920 m/s | 3.9 kg | Fully automatic |
+
+How they behave:
+
+- Bullets take time to arrive, drop under gravity, slow down in the air and hit softer the further they go. Sights are
+  zeroed at 25 to 100 m.
+- A bullet loses energy in each body it goes through. The sniper rifle passes through several; 9 mm stops in the first.
+- Recoil climbs and partly settles. Heavy guns slow you down, take longer to raise and sway more.
+- Reload with a round still chambered and you carry one extra. Reload from empty and you also have to rack the action.
+  The shotgun loads one shell at a time, and you can fire mid-reload.
+- Head hits do three times the damage. Leg hits do less but leave them limping.
+
+Speeds, weights and drag are typical approximate values for each type of gun, and damage is tuned for a game. The numbers are in
+`src/data.js`.
 
 Each gun keeps its own ammo.
 
@@ -96,6 +125,7 @@ To tune the game, start with `src/data.js`.
 
 One phone runs the zombies and shares them with the others. Phones on the same Wi-Fi or hotspot find each other in the
 Co-op tab; if they do not, pair them with a code or QR. No internet or account is involved.
+Everyone needs the same version of the app.
 
 ### Rebuilding the characters
 
@@ -110,12 +140,12 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 
 | Script | Checks |
 |---|---|
-| `test/rules.py` | Trigger types, gun unlocks, combo order and timing, old saves |
+| `test/rules.py` | Trigger types, ballistics, vests, reloads, districts, influencers, combo, old saves |
 | `test/playthrough.py` | A bot plays from level 1 |
 | `test/boss.py` | A bot with a level 10 build fights Kilo |
 | `test/coop.py` | Three linked players, shared labs and boss, host leaving |
 | `test/touch.py` | Touch movement and SkyTrain travel |
-| `test/guns.py`, `test/figures.py`, `test/renders.py` | Pictures of the models and the README images |
+| `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py` | Pictures of the models and the README images |
 
 ## Known limits
 

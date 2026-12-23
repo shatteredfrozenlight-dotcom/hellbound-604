@@ -9,16 +9,20 @@ export const EDGE={
  frost:{name:'Frost edge',note:'Every hit chills. Three hits freeze.',chill:.36},
  heavy:{name:'Weighted',note:'+35% damage, 15% slower.',dmg:1.35,time:1.15},
  leech:{name:'Bloodletter',note:'Heal 3 per enemy hit.',heal:3}};
+// Real ballistics. v0 muzzle speed m/s, m projectile mass kg, kd speed lost per metre (drag), kg loaded weight,
+// acc mechanical spread rad, hip extra aim error from the hip, rec muzzle climb rad, zero sighted distance m,
+// rl tactical reload s, re reload from empty s (rack the action), shell seconds per shell, stop energy lost per body J,
+// ap goes through soft armour
 export const GUNS={
- pistol:{name:'Service pistol',lvl:1,dmg:36,rpm:330,mag:15,res:90,spread:.008,pel:1,reload:1.2,fov:52,loud:26,note:'9 mm sidearm. Semi-auto, quick to reload.'},
- shotgun:{name:'Pump shotgun',lvl:2,dmg:21,rpm:72,mag:7,res:42,spread:.055,pel:9,reload:2.2,push:2,fov:56,loud:34,note:'12 gauge. Clears a doorway, one pump at a time.'},
- smg:{name:'Submachine gun',lvl:4,dmg:44,rpm:520,mag:30,res:150,spread:.011,pel:1,reload:1.7,fov:46,loud:22,note:'9 mm, semi-auto. As fast as you can tap.'},
- sniper:{name:'Sniper rifle',lvl:6,dmg:330,rpm:46,mag:5,res:35,spread:.0008,hip:.05,pel:1,reload:2.6,pierce:5,fov:13,scope:1,loud:46,note:'.338 bolt action. Goes through a whole line of them.'},
- rifle:{name:'Service rifle',lvl:8,dmg:50,rpm:720,mag:30,res:210,spread:.013,pel:1,reload:2,auto:1,scope:2,fov:24,loud:38,note:'5.56, fully automatic. Hold it down.'}};
+ pistol:{name:'Service pistol',dmg:38,rpm:330,mag:15,res:75,v0:375,m:.008,kd:.0032,kg:.85,acc:.003,hip:.02,rec:.026,zero:25,pel:1,rl:1.7,re:2.1,stop:480,fov:52,loud:28,note:'9 mm, 375 m/s. Light and quick to draw. Police vests stop it.'},
+ shotgun:{name:'Pump shotgun',dmg:19,rpm:72,mag:7,res:35,v0:400,m:.0035,kd:.0105,kg:3.6,acc:.021,hip:.018,rec:.038,zero:25,pel:9,shell:.55,stop:400,push:.9,fov:56,loud:38,note:'12 gauge, nine 00 pellets a shell. Deadly close, weak past 30 m. Loads one shell at a time.'},
+ smg:{name:'Submachine gun',dmg:42,rpm:520,mag:30,res:120,v0:400,m:.008,kd:.0032,kg:2.9,acc:.0024,hip:.017,rec:.0095,zero:50,pel:1,rl:2.3,re:2.8,stop:480,fov:46,loud:26,note:'9 mm, 400 m/s, semi-auto. Barely kicks. Police vests stop it.'},
+ sniper:{name:'Sniper rifle',dmg:340,rpm:46,mag:5,res:30,v0:900,m:.0162,kd:.0006,kg:7.3,acc:.00025,hip:.06,rec:.042,zero:100,pel:1,rl:3,re:3.6,stop:1400,ap:1,fov:13,scope:1,loud:54,note:'.338 bolt action, 900 m/s. Passes through several bodies. Heavy and slow to bring up.'},
+ rifle:{name:'Service rifle',dmg:62,rpm:700,mag:30,res:150,v0:920,m:.004,kd:.0012,kg:3.9,acc:.0012,hip:.02,rec:.014,zero:100,pel:1,rl:2.5,re:3,stop:1100,ap:1,auto:1,scope:2,fov:24,loud:44,note:'5.56, 920 m/s, fully automatic. Punches through vests. Climbs if you hold it down.'}};
 export const GORD=['pistol','shotgun','smg','sniper','rifle'];
 export const GMOD={
  ext:{name:'Extended mag',note:'+50% magazine.',mag:1.5},
- hollow:{name:'Hollow point',note:'+25% damage.',dmg:1.25},
+ hollow:{name:'Hollow point',note:'+25% damage. Stops in the first body, worse against vests.',dmg:1.25,hp:1},
  cryo:{name:'Cryo rounds',note:'Each hit chills.',chill:.14}};
 export const ABIL={
  claw:{name:'Bear claw',cd:7,note:'The bear rakes everything in front of you.'},
@@ -41,5 +45,9 @@ export const ZT=[
  {n:'walker',hp:85,sp:1.9,dmg:9,s:1,r:.42,xp:9},
  {n:'runner',hp:55,sp:5.1,dmg:7,s:.98,r:.38,xp:14},
  {n:'brute',hp:420,sp:2.3,dmg:24,s:1.5,r:.75,xp:45},
- {n:'kilo',hp:11000,sp:3.6,dmg:30,s:2.7,r:1.9,xp:0}];
+ {n:'kilo',hp:11000,sp:3.6,dmg:30,s:2.7,r:1.9,xp:0},
+ {n:'influencer',hp:55,sp:4.7,dmg:0,s:1,r:.36,xp:6}];
+export const FACT=[['The Folded','Hastings is bent in half. Step softly.'],['Office Dead','Wake one and the whole floor follows.'],['Public Servants','Vests stop 9 mm, so aim high. Politicians draw a crowd.']];
+export const BAIT=['Unpopular opinion: rain is a mindset','I moved here Tuesday. Here is what is wrong with Vancouver','Hot take: the seawall is mid','Toronto does it better. Fight me','Ranking every bridge by vibes','Zombies just need a morning routine','Tip 40% or stay home','If you rent, you are renting your life','Nobody actually likes sushi. You like soy sauce','Skiing is just falling with a subscription','Umbrellas are for quitters','I woke up at 3 a.m. and so should you','The mountains are overrated','Got bit. Not sponsored','Your coffee order is why you are poor','Raccoons pay no taxes. Let that sink in','Comment APOCALYPSE for my course','Hockey is just angry ice dancing'];
+export const PANIC=['Chat, clip this!','Do NOT unfollow!','My ring light!','Is this a prank?','I will make a video about you!','Wait, get my good side!'];
 export const MAXL=10,need=l=>90+80*l;
