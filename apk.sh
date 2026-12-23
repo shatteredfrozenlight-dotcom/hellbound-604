@@ -9,7 +9,11 @@ J=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 # Signing key: KEYSTORE and KEY_PASS, or a local test key made on the first run. Neither is committed.
 KS=${KEYSTORE:-$PWD/key.jks}; export KEY_PASS=${KEY_PASS:-hellbound}
 rm -rf out; mkdir -p out/cls assets; cp ../dist/index.html assets/index.html
-javac -nowarn --release 8 -cp "$J" -d out/cls java/ca/hellbound604/*.java
+# the SDK jar in Ubuntu predates this Android 8 class, so compile against a stub; the real one is on the phone
+mkdir -p out/stub/android/webkit out/stubc
+echo 'package android.webkit; public abstract class RenderProcessGoneDetail { public abstract boolean didCrash(); }' > out/stub/android/webkit/RenderProcessGoneDetail.java
+javac -nowarn --release 8 -d out/stubc out/stub/android/webkit/*.java
+javac -nowarn --release 8 -cp "$J:out/stubc" -d out/cls java/ca/hellbound604/*.java
 dalvik-exchange --dex --min-sdk-version=26 --output=out/classes.dex out/cls
 aapt package -f -M AndroidManifest.xml -S res -A assets -I "$J" -F out/u.apk
 (cd out && aapt add u.apk classes.dex >/dev/null)

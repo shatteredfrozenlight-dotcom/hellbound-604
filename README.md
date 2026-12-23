@@ -166,6 +166,7 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 
 | Script | Checks |
 |---|---|
+| `npm test` (`test/regress.py`) | Past bugs: damaged saves, lost upgrades, host handover, leaks, buttons covered on small phones. Fails loudly |
 | `test/rules.py` | Trigger types, ballistics, vests, reloads, districts, influencers, combo, old saves |
 | `test/playthrough.py` | A bot plays from level 1 |
 | `test/boss.py` | A bot with a level 10 build fights Kilo |
@@ -179,6 +180,8 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 
 - It has been tested in a desktop browser engine, not on a range of real phones, so frame rate and load time will vary.
   Lower the quality in Settings if it stutters.
+- Anyone on the same Wi-Fi with the game open can join your squad without asking. Use a private network or hotspot.
+- The app targets Android 14 and is packed as an APK. Google Play would need a newer target and an app bundle.
 - Co-op was tested with three simulated players, not with real phones on real Wi-Fi.
 
 ## Credits

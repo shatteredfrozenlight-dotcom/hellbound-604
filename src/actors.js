@@ -29,40 +29,6 @@ export function weapon(kind,aura='#6cc8ff'){const g=new T.Group(),gm=new T.MeshS
  if(kind=='carbine'){add(new T.BoxGeometry(.05,.075,.32),dark,0,.06,-.1);add(new T.CylinderGeometry(.012,.012,.3,8),dark,0,.07,-.4,1.57);add(new T.BoxGeometry(.044,.05,.2),M('#2f3b40'),0,.07,-.32);add(new T.BoxGeometry(.03,.17,.06),dark,0,-.05,-.13,-.2);add(new T.BoxGeometry(.03,.12,.045),dark,0,-.02,.03,.35);add(new T.BoxGeometry(.035,.08,.2),dark,0,.045,.16);add(new T.BoxGeometry(.03,.035,.09),dark,0,.12,-.08);add(new T.BoxGeometry(.032,.018,.01),glow,0,.12,-.03);muzzle(-.56)}
  if(kind=='bolt'){add(new T.BoxGeometry(.05,.07,.5),dark,0,.05,-.12);add(new T.BoxGeometry(.03,.12,.045),dark,0,-.03,.05,.35);for(const s of[-1,1]){const p=shard(.03,.34,glow);at(p,s*.02,.06,-.34,0,0,-s*1.35);g.add(p)}const p=shard(.02,.42,glow);at(p,0,.095,-.1,-1.57);g.add(p);add(new T.BoxGeometry(.04,.09,.2),wood,0,.02,.18);muzzle(-.55)}
  return g}
-export function hero(load){const root=new T.Group(),coat=M(COATS[load.coat]||'#1b2026',{roughness:.6}),pant=M('#20262b'),gear=M('#0e1114',{roughness:.45,metalness:.2}),skin=M('#c99a7c'),buckle=M('#7c8a92',{metalness:.8,roughness:.3}),hair=M(HAIRS[load.hair]||'#b08a5a',{roughness:.9}),ice=ICE(),aura=AURAS[load.aura]||'#6cc8ff';ice.emissive.set(aura);
- const mk=(p,g,m,x=0,y=0,z=0,rx,ry,rz)=>{const q=new T.Mesh(g,m);at(q,x,y,z,rx,ry,rz);q.castShadow=true;p.add(q);return q};
- const grp=(p,x,y,z)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
- const hips=grp(root,0,.96,0);mk(hips,taper(.34,.22,.32,.22,.2),pant);
- mk(hips,new T.BoxGeometry(.38,.07,.26),gear,0,.1);mk(hips,new T.BoxGeometry(.07,.055,.02),buckle,0,.1,-.135);for(const[x,z]of[[.19,0],[-.19,.03],[.13,.13],[-.1,.14]])mk(hips,new T.BoxGeometry(.075,.13,.07),gear,x,.07,z);
- const spine=grp(hips,0,.1,0);mk(spine,taper(.4,.24,.33,.21,.26),coat,0,.14);mk(spine,taper(.46,.26,.41,.25,.24),coat,0,.38);mk(spine,new T.BoxGeometry(.012,.44,.01),buckle,0,.26,-.133);
- for(const s of[-1,1]){mk(spine,new T.BoxGeometry(.05,.44,.015),gear,s*.12,.3,-.137,0,0,s*.09);mk(spine,new T.BoxGeometry(.055,.04,.03),buckle,s*.115,.36,-.14);mk(spine,new T.BoxGeometry(.05,.42,.015),gear,s*.12,.3,.135);mk(spine,new T.BoxGeometry(.1,.08,.03),gear,s*.12,.2,-.14)}
- for(const[a,w]of[[-1,.13],[1,.13]]){const q=mk(spine,taper(w,.02,w+.03,.03,.15),coat,a*.1,.565,-.04,.12,-a*.65,a*-.18)}mk(spine,taper(.24,.02,.26,.03,.15),coat,0,.57,.08,-.18);
- const head=grp(spine,0,.53,0);mk(head,new T.CylinderGeometry(.062,.07,.12,8),skin,0,.04);mk(head,taper(.165,.19,.115,.15,.21),skin,0,.18,-.005);mk(head,taper(.115,.05,.075,.04,.06),skin,0,.095,-.07);mk(head,taper(.022,.02,.035,.045,.06),skin,0,.165,-.105);
- const eye=new T.MeshBasicMaterial({color:aura});for(const s of[-1,1]){mk(head,new T.BoxGeometry(.034,.012,.01),eye,s*.038,.198,-.099);mk(head,new T.BoxGeometry(.055,.013,.02),hair,s*.04,.222,-.1,0,0,s*.2)}
- mk(head,taper(.17,.19,.18,.2,.07),hair,0,.295,.012);mk(head,taper(.18,.06,.16,.05,.16),hair,0,.22,.085);const hr=(()=>{let s=7;return()=>(s=s*16807%2147483647)/2147483647})();
- for(let i=0;i<34;i++){const a=hr()*6.28,r=.02+hr()*.075,q=new T.Mesh(new T.ConeGeometry(.024,.1+hr()*.05,4),i%5==0?ice:hair);at(q,Math.cos(a)*r,.325+hr()*.02-r*.25,Math.sin(a)*r+.005,Math.sin(a)*.75-.35,0,-Math.cos(a)*.8);head.add(q)}
- const arm=s=>{const sh=grp(spine,s*.26,.45,0);mk(sh,new T.IcosahedronGeometry(.105,1),coat);mk(sh,taper(.125,.13,.1,.11,.29),coat,0,-.15);const el=grp(sh,0,-.3,0);mk(el,new T.IcosahedronGeometry(.055,0),coat);mk(el,taper(.105,.11,.075,.08,.25),coat,0,-.13);mk(el,taper(.095,.1,.088,.095,.11),gear,0,-.2);const h=grp(el,0,-.29,0);mk(h,new T.BoxGeometry(.075,.09,.085),gear);mk(h,new T.BoxGeometry(.07,.04,.075),skin,0,-.055);for(let i=0;i<3;i++){const q=shard(.018,.09,ice);at(q,s*.05,-.12-.05*i,.02,0,0,-s*2);el.add(q)}return{sh,el,h}};
- const L=arm(-1),Rr=arm(1);
- for(const[x,y,z,h,rz,rx]of[[-.02,.05,0,.3,.35,0],[-.07,.04,.05,.22,.75,.3],[.04,.07,.04,.2,.05,.4],[-.06,.04,-.05,.2,.7,-.4],[.02,.06,-.06,.17,.1,-.5]]){const q=shard(.042,h,ice);at(q,x,y,z,rx,0,rz);L.sh.add(q)}
- if(load.patch){const p=mk(Rr.sh,new T.PlaneGeometry(.12,.075),new T.MeshStandardMaterial({map:patchTex(),roughness:.8}),.069,-.1,0,0,PI/2);const q=p.clone();Rr.sh.add(q);q.position.set(.02,-.1,-.071);q.rotation.set(0,PI,0)}
- const leg=s=>{const th=grp(hips,s*.105,-.06,0);mk(th,taper(.17,.19,.125,.14,.42),pant,0,-.2);const kn=grp(th,0,-.42,0);mk(kn,new T.IcosahedronGeometry(.078,1),gear,0,.0,-.025);mk(kn,taper(.125,.14,.1,.11,.34),pant,0,-.18);const ft=grp(kn,0,-.38,0);mk(ft,taper(.115,.13,.12,.15,.17),gear,0,0,.01);mk(ft,taper(.1,.2,.12,.27,.09),gear,0,-.06,-.055);if(s>0){mk(th,new T.BoxGeometry(.06,.15,.13),gear,.1,-.17,0)}else{mk(th,new T.BoxGeometry(.05,.2,.1),gear,-.1,-.13,0);mk(th,new T.BoxGeometry(.17,.03,.18),gear,0,-.24)}return{th,kn,ft}};
- const LL=leg(-1),RL=leg(1);
- let mel=weapon(load.melee,aura),gun=weapon(load.gun,aura);const hold=grp(Rr.h,0,-.02,0);hold.add(mel,gun);
- const O={root,head,aura,mel,gun,ph:0,muzzle:gun.userData.muzzle,swing:null,
- pose(dt,s){ // s: spd,wep,pitch,down,aim,cast,air
-  O.ph+=dt*(4+s.spd*1.35);const w=clamp(s.spd/4),a=Math.sin(O.ph)*.75*w,b=Math.cos(O.ph);const g=!!s.guard;
-  O.d=mix(O.d||0,s.down?1:0,1-Math.exp(-dt*7));O.c=mix(O.c||0,s.cast?1:0,1-Math.exp(-dt*9));const stance=(1-w)*(g?1:.45);
-  LL.th.rotation.set(a+.25*stance,0,-.2*stance);RL.th.rotation.set(-a-.28*stance,0,.26*stance);LL.kn.rotation.x=-Math.max(0,-b)*1.1*w-.35*stance;RL.kn.rotation.x=-Math.max(0,b)*1.1*w-.1*stance;LL.ft.rotation.x=.1*stance;RL.ft.rotation.x=.35*stance;
-  hips.position.y=.96-.06*stance+Math.abs(Math.sin(O.ph))*.04*w-(O.d*.72);hips.rotation.set(-O.d*1.35,g?.35:0,0);spine.rotation.set(-.12*w+(s.pitch||0)*.35-O.c*.18,g?-.2:0,0);head.rotation.set((s.pitch||0)*.45,g?-.1:0,0);
-  mel.visible=s.wep==0;gun.visible=s.wep==1;
-  let rs=[.62,0,-.3],re=.95,ls=[.72,0,.62],le=.9,hr=[-1.35,0,.3];if(g){rs=[.5,0,-.42];re=1.0;hr=[-1.45,0,.55]}
-  if(s.wep==1){const p=1.5+(s.pitch||0)*.65;rs=[p,.0,-.18];re=.08;ls=[p-.05,0,.62];le=.25;hr=[-PI/2-.02,0,0]}
-  if(O.swing){O.swing.t+=dt/O.swing.dur;const t=O.swing.t;if(t>=1)O.swing=null;else{const k=t<.3?t/.3:1,q=t<.3?0:clamp((t-.3)/.35),e=1-Math.pow(1-q,3),dir=O.swing.kind%2?1:-1;
-    if(O.swing.kind>=2){rs=[mix(1,2.9,k)-e*2.4,0,-.1];re=.6-e*.4;ls=[mix(1,2.8,k)-e*2.3,0,.5];le=.7}
-    else{rs=[1.35,(mix(0,-.9,k)+e*1.9)*dir,-.1];re=.5;ls=[1.25,(mix(0,-.7,k)+e*1.5)*dir,.4];le=.7;spine.rotation.y=(mix(0,-.55,k)+e*1.2)*dir}hr=[-1.35-e*.3,0,0]}}
-  const c=O.c;const S=(o,v,z)=>{o.rotation.order='YXZ';o.rotation.set(mix(v[0],.5,c),v[1],mix(v[2],z,c))};
-  S(Rr.sh,rs,.95);S(L.sh,ls,-.95);Rr.el.rotation.x=mix(re,.9,c);L.el.rotation.x=mix(le,.9,c);hold.rotation.set(...hr)},
- dispose(){root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})}};return O}
 // ---- Polar bear carved from ice. Shard fur, facet light, no lightning.
 export function bear(aura){const mat=new T.ShaderMaterial({transparent:true,uniforms:{uO:{value:0},uRise:{value:1},uT:{value:0},uC:{value:new T.Color(aura)}},
  vertexShader:'attribute float k;varying vec3 w,v;varying float vk,h;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;h=p.y;vk=k;vec4 m=viewMatrix*p;v=m.xyz;gl_Position=projectionMatrix*m;}',
@@ -91,27 +57,6 @@ export function bear(aura){const mat=new T.ShaderMaterial({transparent:true,unif
  return{root,mat,set(o){mat.uniforms.uO.value=o.op;mat.uniforms.uRise.value=o.rise??1;mat.uniforms.uT.value=o.t;mat.depthWrite=o.op>.35;root.visible=o.op>.01;const b=Math.sin(o.t*1.3);jaw.rotation.x=-(o.roar||0)*.75-.08;head.rotation.set((o.roar||0)*.12+b*.03,o.turn||0,(o.roar||0)*.05*Math.sin(o.t*40));body.rotation.x=-.12-(o.roar||0)*.08+b*.015;
   L.a.rotation.set(.5+(o.roar||0)*.45+b*.05,0,-.3-(o.roar||0)*.25);Rr.a.rotation.set(.65+(o.roar||0)*.5-b*.05,0,.3+(o.roar||0)*.25);L.f.rotation.x=Rr.f.rotation.x=.7;if(o.lunge)body.rotation.x-=.45*o.lunge;if(o.claw!=null){const q=o.claw,e=o.left?-1:1,A=o.left?L:Rr;A.a.rotation.set(2.7-q*2.7,-e*.5*q,e*(1.05-q*1.6));A.f.rotation.x=.25+.3*(1-q)}}}}
 // ---- Instanced horde
-export class Horde{constructor(scene,max=64){this.max=max;const vc=(g,c)=>{if(g.index)g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const n=g.attributes.position.count,a=new Float32Array(n*3);C.set(c);for(let i=0;i<n;i++)C.toArray(a,i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g},tr=(g,x,y,z,rx=0,rz=0)=>{g.rotateX(rx);g.rotateZ(rz);return g.translate(x,y,z)};
-  const S='#8fa08a',D='#5b2420',J='#77808a',P='#39424c',H='#2b2622';
-  const parts={torso:[vc(tr(taper(.42,.23,.32,.2,.55),0,.33,0),J),vc(tr(taper(.31,.21,.3,.2,.2),0,-.02,0),P),vc(tr(new T.BoxGeometry(.17,.2,.03),.08,.3,-.115,0,.3),D),vc(tr(new T.BoxGeometry(.2,.05,.02),.08,.33,-.13,0,.1),'#c9c2ae'),vc(tr(new T.BoxGeometry(.2,.05,.02),.09,.24,-.128,0,.1),'#c9c2ae')],
-   head:[vc(tr(new T.CylinderGeometry(.05,.06,.12,6),0,.02,0),S),vc(tr(taper(.17,.2,.13,.16,.2),0,.16,-.02),S),vc(tr(taper(.11,.1,.08,.08,.06),0,.03,-.07,-.25),D),vc(tr(taper(.17,.2,.18,.21,.06),.01,.275,0,0,.1),H),vc(tr(new T.BoxGeometry(.1,.06,.03),.04,.23,-.12,0,.5),D)],
-   arm:[vc(tr(taper(.12,.12,.09,.1,.3),0,-.14,0),J),vc(tr(taper(.08,.08,.065,.07,.27),0,-.42,0),S),...[-1,0,1].map(i=>vc(tr(new T.ConeGeometry(.015,.13,4),i*.03,-.61,-.02,PI),S))],
-   leg:[vc(tr(taper(.15,.16,.11,.12,.44),0,-.2,0),P),vc(tr(taper(.1,.11,.09,.1,.36),0,-.6,0),P),vc(tr(taper(.09,.18,.11,.25,.09),0,-.82,-.04),'#17191b')]};
-  const mat=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85});this.m={};const mk=(g,m,n)=>{const i=new T.InstancedMesh(g,m,n);i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.frustumCulled=false;i.castShadow=true;scene.add(i);return i};
-  for(const k in parts)this.m[k]=mk(mergeGeometries(parts[k]),mat,max*(k=='arm'||k=='leg'?2:1));for(const k in this.m)this.m[k].setColorAt(0,C.set('#fff'));
-  const eg=[-1,1].map(s=>tr(new T.BoxGeometry(.035,.022,.02),s*.042,.17,-.125));this.eyes=mk(mergeGeometries(eg),new T.MeshBasicMaterial({color:'#fff'}),max);this.eyes.setColorAt(0,C);this.eyes.castShadow=false;
-  const ig=[];let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<22;i++){const a=r()*6.28,y=r()*1.5,g=new T.ConeGeometry(.08+r()*.07,.4+r()*.35,5);g.translate(0,.12,0);g.rotateX(1.1-y*.65);g.rotateY(a);g.translate(Math.sin(a)*.16,y,Math.cos(a)*.16);ig.push(g)}ig.push(new T.IcosahedronGeometry(.42,0).scale(1,.4,1));this.ice=mk(mergeGeometries(ig.map(g=>g.index?g.toNonIndexed():g)),ICE(),max);this.ice.material.opacity=.7;
-  this.B=new T.Matrix4();this.A=new T.Matrix4();this.e=new T.Euler(0,0,0,'YXZ');this.q=new T.Quaternion();this.v=new T.Vector3();this.s=new T.Vector3()}
- draw(list,ZT,t){let n=0,f=0;const{B,A,e,q,v,s}=this,loc=(m,i,x,y,z,rx,ry=0,rz=0)=>{A.compose(v.set(x,y,z),q.setFromEuler(e.set(rx,ry,rz)),s.set(1,1,1));A.premultiply(B);m.setMatrixAt(i,A)};
-  for(const z of list){if(n>=this.max)break;const k=ZT[z.type],S=k.s,fat=z.type>=2?1.25:1,ph=z.ph||0,w=Math.min(1,(z.v||0)/1.2),run=z.type==1,die=z.die||0;
-   B.compose(v.set(z.x,(z.y||0)-die*die*.5,z.z),q.setFromEuler(e.set(die*1.5*(z.dd||1),z.yaw,0)),s.set(S*fat,S,S*fat));const la=Math.sin(ph)*(run?1:.55)*w,lean=run?-.45:-.18+Math.sin(ph*.5)*.06,at=z.atk>0?Math.sin(Math.min(1,z.atk)*PI):0;
-   loc(this.m.leg,n*2,-.1,.86,0,la);loc(this.m.leg,n*2+1,.1,.86,0,-la);loc(this.m.torso,n,0,.92,0,lean,Math.sin(ph)*.12*w,Math.sin(ph)*.05);const hy=.92+Math.cos(lean)*.6,hz=Math.sin(lean)*.6;loc(this.m.head,n,0,hy,hz,lean*.4+.1,0,.18*Math.sin(z.id*3.1)+.1*Math.sin(ph*.7));loc(this.eyes,n,0,hy,hz,lean*.4+.1,0,.18*Math.sin(z.id*3.1)+.1*Math.sin(ph*.7));
-   const up=run?.9:1.25;loc(this.m.arm,n*2,-.27,hy-.07,hz*.9,up+at*1.1+Math.sin(ph+z.id)*.12,0,-.12);loc(this.m.arm,n*2+1,.27,hy-.07,hz*.9,up*(z.id%3?1:.35)+at*1.1-Math.sin(ph+z.id)*.12,0,.12);
-   const fr=z.fz>0;if(fr)C.setRGB(1.1,1.9,2.6);else{C.setHSL((z.id*.137)%1,.22,.62).multiplyScalar(z.hit>0?2.6:1.25);C.lerp(new T.Color(.7,1.6,2.4),Math.min(1,z.chill||0)*.6)}
-   for(const k of['torso','head'])this.m[k].setColorAt(n,C);for(const k of['arm','leg']){this.m[k].setColorAt(n*2,C);this.m[k].setColorAt(n*2+1,C)}
-   this.eyes.setColorAt(n,die?C.set('#111'):fr?C.set('#bfeaff'):C.set(z.type>=2?'#ff3b1e':'#ffb52e').multiplyScalar(1.6));
-   if(fr&&!die){this.ice.setMatrixAt(f++,B)}n++}
-  for(const k in this.m){const m=this.m[k];m.count=n*(k=='arm'||k=='leg'?2:1);m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}this.eyes.count=n;this.eyes.instanceMatrix.needsUpdate=this.eyes.instanceColor.needsUpdate=true;this.ice.count=f;this.ice.instanceMatrix.needsUpdate=true}}
 // ---- Effects
 export class FX{constructor(scene){this.scene=scene;const N=this.N=700;this.p=[];const g=this.g=new T.BufferGeometry();this.pos=new Float32Array(N*3).fill(-99);this.col=new Float32Array(N*3);g.setAttribute('position',new T.BufferAttribute(this.pos,3));g.setAttribute('color',new T.BufferAttribute(this.col,3));
   const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),r=x.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#fff');r.addColorStop(.4,'rgba(255,255,255,.6)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,32,32);this.tex=new T.CanvasTexture(c);

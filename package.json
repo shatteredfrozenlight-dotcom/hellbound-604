@@ -1,13 +1,14 @@
 {
   "name": "hellbound-604",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "description": "Open-world zombie shooter set in downtown Vancouver, for Android",
   "type": "commonjs",
   "scripts": {
     "build": "node build.mjs",
     "figures": "node tools/sculpt.mjs",
-    "apk": "npm run build && bash apk.sh"
+    "apk": "npm run build && bash apk.sh",
+    "test": "npm run build && python3 test/regress.py"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^5.3.1",

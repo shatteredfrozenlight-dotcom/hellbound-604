@@ -47,4 +47,9 @@ with sync_playwright() as p:
  P[o].evaluate("__fb.net.send('dmg',{id:1,d:4000},[...__fb.net.peers.keys()].concat(__fb.net.id).sort()[0])") if False else P[w].evaluate("()=>{const b=__fb.boss;b.hp=5;b.fz=0;__fb.H.dmg({id:1,d:50},'x')}");rnd(8);
  for g in P:g.wait_for_timeout(900);
  rnd(4);print('beaten on every phone',[g.evaluate('[__fb.S.bs,__fb.arDone]') for g in P])
- P[(w+2)%3].evaluate("__fb.ride(0)");rnd(6);print('all home',[g.evaluate('[__fb.W3.arenaAt(__fb.P.x,__fb.P.z),__fb.W3.district(__fb.P.x,__fb.P.z)]') for g in P]);b.close()
+ P[o].evaluate("__fb.ride(2)");rnd(8);P[w].evaluate("()=>{const f=__fb,A=f.W3.AR[2];for(const z of[...f.Zs.values()])f.drop(z);const z=f.mkZ(1,3,A.x,A.z+10,2);z.hp=z.max=2e4;z.act='';z.cd=1;z.sp=9;z.fight=1;z.aw=1;f.Zs.set(1,z)}");rnd(6)
+ gone=P.pop(w);gone.close();P[0].wait_for_timeout(7500);acts=set()
+ for _ in range(60):
+  rnd(1,4);acts|={g.evaluate("__fb.boss?__fb.boss.act||'-':'no boss'") for g in P}
+ print('host quits mid-fight, boss keeps going',sorted(acts),[g.evaluate('__fb.isW()') for g in P]);o=0
+ P[0].evaluate("__fb.ride(0)");rnd(6);print('all home',[g.evaluate('[__fb.W3.arenaAt(__fb.P.x,__fb.P.z),__fb.W3.district(__fb.P.x,__fb.P.z)]') for g in P]);b.close()

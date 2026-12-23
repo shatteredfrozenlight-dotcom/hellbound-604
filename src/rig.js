@@ -33,7 +33,7 @@ export function charMat(o={}){const u={uFill:{value:new T.Color(o.fill||'#000').
 export function rig(k,mat){const f=FIG[k],B={},L=[];for(const[n,p,o,r]of f.bones){const b=new T.Bone();b.name=n;b.position.set(...o);b.rotation.set(...r);B[n]=b;L.push(b);if(p)B[p].add(b)}const m=new T.SkinnedMesh(geo(k),mat);const root=new T.Group();root.add(B.hips,m);root.updateMatrixWorld(true);m.bind(new T.Skeleton(L),new T.Matrix4());for(const b of L){b.rotation.set(0,0,0);b.rotation.order='YXZ'}B.hips.userData.y=B.hips.position.y;B.hips.userData.z=B.hips.position.z;m.castShadow=true;m.frustumCulled=false;return{root,B,mesh:m,mat}}
 // ---------------- hero
 export function hero(load){const aura=AURAS[load.aura]||'#6cc8ff',mat=charMat({coat:COATS[load.coat]||'#1b2026',hair:HAIRS[load.hair]||'#b08a5a',glow:aura,gk:1.1,det:24,face:facePaint(),fill:'#fff1e6',fk:.25,rim:aura,rk:.34}),R=rig('hero',mat),B=R.B;
- const mel=weapon(load.melee,aura),gun=buildGun(load.gun,aura,load.gmod),hold=new T.Group();hold.position.set(-.005,-.075,-.02);B.hR.add(hold);hold.add(mel,gun);
+ const mel=weapon(load.melee,aura),hold=new T.Group();let gun=buildGun(load.gun,aura,load.gmod);hold.position.set(-.005,-.075,-.02);B.hR.add(hold);hold.add(mel,gun);
  if(load.patch){const p=new T.Mesh(new T.PlaneGeometry(.085,.053),new T.MeshStandardMaterial({map:patch(),roughness:.8,side:2}));p.position.set(.082,-.115,0);p.rotation.y=PI/2;B.shR.add(p)}
  const O={root:R.root,B,mat,aura,mel,gun,ph:0,muzzle:gun.userData.muzzle,swing:null,d:0,c:0,
  pose(dt,s){O.ph+=dt*(4+s.spd*1.35);const w=clamp(s.spd/4),a=Math.sin(O.ph)*.72*w,b=Math.cos(O.ph),g=!!s.guard,ex=k=>1-Math.exp(-dt*k),br=Math.sin((O.t=(O.t||0)+dt)*1.6)*.02;O.d=mix(O.d,s.down?1:0,ex(7));O.c=mix(O.c,s.cast?1:0,ex(9));const st=(1-w)*(g?1:.45),R=(o,x,y=0,z=0)=>o.rotation.set(x,y,z);
@@ -51,7 +51,9 @@ export function hero(load){const aura=AURAS[load.aura]||'#6cc8ff',mat=charMat({c
    const X=(p,q)=>p.map((v,i)=>mix(v,q[i],on));rs=X(rs,r);ls=X(ls,l);hr=X(hr,h);re=mix(re,re2,on);le=mix(le,le2,on);B.spine.rotation.y+=yaw*.55*on;B.chest.rotation.y+=yaw*.5*on;B.head.rotation.y-=yaw*.7*on;B.spine.rotation.x+=lean*.6*on;B.chest.rotation.x+=lean*.4*on;B.head.rotation.x-=lean*.6*on;B.chest.rotation.z+=roll*on;B.hips.rotation.y+=spin+yaw*.25*on;
    const F=K==1||K==3?-1:1,A=F>0?[B.thL,B.knL,B.ftL,B.thR,B.knR,B.ftR]:[B.thR,B.knR,B.ftR,B.thL,B.knL,B.ftL];A[0].rotation.x+=.62*lg;A[1].rotation.x-=.8*lg;A[2].rotation.x+=.18*lg;A[3].rotation.x-=.42*lg;A[4].rotation.x-=.3*lg;A[5].rotation.x+=.5*lg;B.hips.position.y-=.1*lg}}
   const c=O.c,S=(o,v,z)=>o.rotation.set(mix(v[0],.35,c),mix(v[1],0,c),mix(v[2],z,c));S(B.shR,rs,.95);S(B.shL,ls,-.95);R(B.elR,mix(re,.75,c));R(B.elL,mix(le,.75,c));if(w>.1&&s.wep==0&&!O.swing){B.shL.rotation.x=mix(ls[0],-a*.8,w*(1-c));B.shL.rotation.y*=1-w}hold.rotation.set(...hr)},
- dispose(){mat.dispose();R.mesh.skeleton.dispose()}};return O}
+ setGun(l){hold.remove(gun);scrap(gun);gun=O.gun=buildGun(l.gun,aura,l.gmod);hold.add(gun);O.muzzle=gun.userData.muzzle},
+ dispose(){mat.dispose();R.mesh.skeleton.dispose();scrap(gun);scrap(mel)}};return O}
+export const scrap=g=>g.traverse(o=>{if(o.isMesh){if(!o.geometry.userData.keep)o.geometry.dispose();for(const m of[].concat(o.material))m.dispose()}});
 let pt;function patch(){if(pt)return pt;const c=document.createElement('canvas');c.width=192;c.height=120;const g=c.getContext('2d');g.scale(2,2);g.fillStyle='#d8232f';g.fillRect(0,0,96,60);g.fillStyle='#f4f1ea';g.fillRect(24,0,48,60);g.fillStyle='#d8232f';const L=[[0,-22],[4,-14],[9,-17],[7,-6],[13,-12],[15,-8],[21,-9],[18,-2],[21,0],[10,9],[11,13],[1.2,11],[1.2,21]];g.beginPath();L.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](48+x,30+y));[...L].reverse().forEach(([x,y])=>g.lineTo(48-x,30+y));g.fill();pt=new T.CanvasTexture(c);pt.colorSpace=T.SRGBColorSpace;return pt}
 // ---------------- the folded dead. fold 1 = bent double, asleep on their feet; 0 = awake
 export const ZK=['zA','zB','zC','zD'];
