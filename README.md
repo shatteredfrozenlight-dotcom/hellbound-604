@@ -9,6 +9,16 @@ with no server.
 
 ![The hero](docs/hero.jpg)
 
+## Play it
+
+Download `Hellbound604.apk` from the [latest release](https://github.com/shatteredfrozenlight-dotcom/hellbound-604/releases) on an
+Android phone and open it. Android will ask you to allow installs from your browser or file app, because this does not come
+from the Play Store. You need Android 8.0 or newer.
+
+The game is violent: blood, gore and dark jokes. Gore can be turned off in Settings. It collects
+nothing, has no ads or accounts, and never contacts the internet. The network permissions are for finding other players on
+the same Wi-Fi.
+
 ## What is in it
 
 - **Downtown Vancouver**, built from the city's real block outlines: Gastown and the steam clock, Canada Place, the
@@ -224,6 +234,9 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 | `test/boss.py` | A bot with a level 50 build fights Kilo |
 | `test/areas.py` | A bot clears each area and beats its boss |
 | `test/events.py` | Horde nights, party moments, and an area boss with three linked players |
+| `test/fuzz.py` | Hostile co-op messages and Wi-Fi noise cannot freeze, corrupt or script the game |
+| `test/soak.py` | Long sessions: memory and scene size stay level |
+| `test/codes.py` | Pairing two phones by pasted codes |
 | `test/coop.py` | Three linked players, shared labs and boss, host leaving |
 | `test/touch.py` | Touch movement and SkyTrain travel |
 | `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py`, `test/bosses.py`, `test/gore.py`, `test/influence.py`, `test/specials.py`, `test/market.py` | Pictures of the models and the README images |

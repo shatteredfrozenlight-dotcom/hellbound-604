@@ -1,5 +1,5 @@
 export const MELEE={
- longsword:{name:'Runic longsword',dmg:52,reach:3.1,arc:1.0,time:.42,note:'Balanced. Clean three-hit chain.'},
+ longsword:{name:'Runic longsword',dmg:52,reach:3.1,arc:1.0,time:.42,note:'Balanced. Steady through all four hits.'},
  katana:{name:'Katana',dmg:38,reach:2.9,arc:.9,time:.29,note:'Fast cuts, short windup.'},
  axe:{name:'Splitting axe',dmg:88,reach:2.7,arc:.8,time:.66,note:'Slow. Cracks brutes open.'},
  stick:{name:'Hockey stick',dmg:34,reach:3.5,arc:1.35,time:.4,push:3,note:'Widest sweep, sends them flying.'}};

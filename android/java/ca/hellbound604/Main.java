@@ -47,7 +47,7 @@ public class Main extends Activity implements Lan.In {
   @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hide(); }
   @Override protected void onResume() { super.onResume(); if (w != null) w.onResume(); if (lock != null) lock.acquire(); lan.start(); }
   @Override protected void onPause() { super.onPause(); if (w != null) w.onPause(); lan.stop(); if (lock != null && lock.isHeld()) lock.release(); }
-  @Override protected void onDestroy() { if (w != null) w.destroy(); super.onDestroy(); }
+  @Override protected void onDestroy() { if (w != null) { w.destroy(); w = null; } super.onDestroy(); }
   @Override public void onBackPressed() {
     if (w == null) { finish(); return; }
     w.evaluateJavascript("window.onBack?window.onBack():false", new ValueCallback<String>() { public void onReceiveValue(String r) {

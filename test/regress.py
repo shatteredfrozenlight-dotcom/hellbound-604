@@ -20,8 +20,8 @@ with sync_playwright() as p:
  check('unclaimed upgrade survives a restart',g.evaluate("!!__fb.offer"));g.evaluate("__fb.choose(0)")
  g.evaluate("(()=>{"+RIDE%(3,3)+"const z=f.mkZ(1,3,A.x,A.z,3);z.hp=z.max=9e3;z.act='deal';z.fight=1;z.qd=9;z.q=0;f.Zs.set(1,z);f.frame(.02);f.gain(700);f.H.boss({k:'deal',f:3,i:0,j:1,x:z.x,z:z.z},f.net.id);f.choose(2)})()");g.wait_for_timeout(700)
  check('upgrade choice comes back after a boss deal',g.evaluate("!!__fb.offer&&!__fb.offer.deal"));g.evaluate("while(__fb.offer)__fb.choose(0)")
- r=g.evaluate("(()=>{"+RIDE%(1,1)+"const z=f.mkZ(1,3,A.x,A.z,1);z.hp=5e3;z.max=9e3;z.act='';f.Zs.set(1,z);const s=new Set();for(let i=0;i<500;i++){f.frame(.04);const b=f.Zs.get(1);if(b)s.add(b.act)}return[...s]})()")
- check('a boss handed over by a leaving host still attacks',len([a for a in r if a in('throw','slam','charge','swipe')])>1,r)
+ r=g.evaluate("(()=>{"+RIDE%(1,1)+"const z=f.mkZ(1,3,A.x,A.z,1);z.hp=5e3;z.max=9e3;z.act='';f.Zs.set(1,z);const s=new Set();for(let i=0;i<1000;i++){f.P.inv=1e9;f.frame(.04);const b=f.Zs.get(1);if(b)s.add(b.act)}return[...s]})()")
+ check('a boss handed over by a leaving host still attacks',len([a for a in r if a in('throw','slam','charge','swipe','dance')])>2,r)
  g.evaluate("__fb.ride(0)");fr(g,30);r=g.evaluate("(()=>{const f=__fb;const i=f.X.R.info.memory;for(let k=0;k<10;k++){f.nextGun();f.frame(.016)}f.render();const a=i.geometries;for(let k=0;k<100;k++){f.nextGun();f.frame(.016)}f.render();return i.geometries-a})()");check('switching guns does not leak',r<12,r)
  g.context.close()
  for size in[(640,320),(800,360),(915,412)]:

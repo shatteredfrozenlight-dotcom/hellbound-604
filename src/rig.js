@@ -185,7 +185,7 @@ export function fist(mat){const m=new T.Mesh(geo('fist'),mat);m.frustumCulled=fa
 // rigs are made the first time a kind is needed, then reused
 export class ZPool{constructor(scene,cap){this.scene=scene;this.cap=cap;this.f={};this.n=0;for(const k of[...ZK,...SPK,'wA','wB','cop','pol','iA','iB']){this.f[k]=[];this.f[k].push(this.make(k))}}
  make(k){const r=zombie(k,this.n++);r.k=k;r.root.visible=false;this.scene.add(r.root);return r}
- get(z){const k=kindOf(z);let r=this.f[k].pop();if(!r){if(this.n>=this.cap){const o=Object.keys(this.f).filter(q=>q!=k&&this.f[q].length).sort((a,b)=>this.f[b].length-this.f[a].length)[0];if(!o)return null;const d=this.f[o].pop();this.scene.remove(d.root);d.mesh.skeleton.dispose();d.mat.dispose();this.n--}r=this.make(k)}r.root.visible=true;return r}
+ get(z){const k=kindOf(z);let r=this.f[k].pop();if(!r){if(this.n>=this.cap){const o=Object.keys(this.f).filter(q=>q!=k&&this.f[q].length).sort((a,b)=>this.f[b].length-this.f[a].length)[0];if(!o)return null;const d=this.f[o].pop();this.scene.remove(d.root);d.root.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh)o.geometry.dispose()});d.mesh.skeleton.dispose();d.mat.dispose();this.n--}r=this.make(k)}r.root.visible=true;return r}
  put(r){r.root.visible=false;if(r.cut){for(const j of r.cut)r.B[j].scale.setScalar(1);for(const o of r.st)o.removeFromParent();r.cut=r.st=r.jet=null}this.f[r.k].push(r)}}
 
 // the painted layer of the face: brows, stubble, lips, warmth. 0.5 grey = leave the skin alone

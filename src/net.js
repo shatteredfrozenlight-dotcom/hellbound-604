@@ -25,12 +25,12 @@ export class Mesh{
   const s=pc.localDescription.sdp;if(!/typ host/.test(s))throw Error('No local network found. Join the same Wi-Fi or hotspot first.');return s}
  async offer(key='invite'){this.pend.get(key)?.pc.close();const pc=this.pc(),ch=pc.createDataChannel('m');const e={pc,ch,t:Date.now()};this.pend.set(key,e);
   await pc.setLocalDescription(await pc.createOffer());return pack('o',this.id,this.rank,await this.gathered(pc))}
- async answer(code,auto){const o=unpack(code);if(o.kind!='o')throw Error('That is a reply code. Paste it under "Invite" on the device that sent the invite.');
+ async answer(code,auto,lan){const o=unpack(code);if(o.kind!='o')throw Error('That is a reply code. Paste it under "Invite" on the device that sent the invite.');
   if(o.id==this.id)throw Error('This is your own invite. Send it to another device.');
-  const pc=this.pc();if(!auto&&!this.links.size)this.rank=o.rank+1+Math.random();
+  if(this.pend.size>9)throw Error('Too many players are trying to link at once. Try again in a moment.');const pc=this.pc();if(!auto&&!this.links.size)this.rank=o.rank+1+Math.random();
   pc.ondatachannel=e=>this.wire(o.id,pc,e.channel);
-  await pc.setRemoteDescription(o.desc);await pc.setLocalDescription(await pc.createAnswer());
-  this.pend.set('a'+o.id,{pc,t:Date.now()});return pack('a',this.id,this.rank,await this.gathered(pc))}
+  try{await pc.setRemoteDescription(o.desc);await pc.setLocalDescription(await pc.createAnswer())}catch(e){pc.close();throw e}
+  this.pend.set('a'+o.id,{pc,t:Date.now(),keep:auto||lan?12e3:6e5});return pack('a',this.id,this.rank,await this.gathered(pc))}
  async accept(code,key='invite'){const o=unpack(code);if(o.kind!='a')throw Error('That is an invite code. Paste it under "Join" instead.');
   const e=this.pend.get(key);if(!e)throw Error('Create an invite first.');
   this.pend.delete(key);this.wire(o.id,e.pc,e.ch);await e.pc.setRemoteDescription(o.desc)}
@@ -38,19 +38,19 @@ export class Mesh{
   ch.onopen=open;if(ch.readyState=='open')open();
   const drop=()=>{if(this.links.get(id)==l){this.links.delete(id);this.changed()}};
   ch.onclose=drop;pc.onconnectionstatechange=()=>{if(/failed|closed/.test(pc.connectionState))drop()};
-  ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}this.recv(m,id)}}
+  ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}try{this.recv(m,id)}catch{/* a broken message must never stop the game */}}}
  raw(m,skip){const s=JSON.stringify(m);for(const [id,l] of this.links)if(!(skip&&skip(id))&&l.ch.readyState=='open'&&l.ch.bufferedAmount<4e5)try{l.ch.send(s)}catch{}}
  send(t,d,to){const m={i:this.id+(this.n++),f:this.id,t,d,h:3};if(to)m.to=to;const l=to&&this.links.get(to);if(l&&l.up){try{l.ch.send(JSON.stringify(m))}catch{}return}this.raw(m)}
  recv(m,via){if(!m||typeof m.f!='string'||m.f==this.id||this.seen.has(m.i))return;this.seen.add(m.i);if(this.seen.size>4000)this.seen=new Set([...this.seen].slice(2000));
-  if(m.to!=this.id&&m.h>0){const p=this.peers.get(m.f),lk=p?p.links:[];this.raw({...m,h:m.h-1},id=>id==via||id==m.f||(lk.includes(id)&&m.t!='h'))}
+  if(m.to!=this.id&&m.h>0){const p=this.peers.get(m.f),lk=p?p.links:[];this.raw({...m,h:Math.min(3,m.h)-1},id=>id==via||id==m.f||(lk.includes(id)&&m.t!='h'))}
   if(m.to&&m.to!=this.id)return;
-  if(m.t=='h'){let p=this.peers.get(m.f);const isNew=!p;if(!p)this.peers.set(m.f,p={id:m.f});Object.assign(p,{name:String(m.d.n).slice(0,14),load:m.d.load,links:m.d.links||[],rank:+m.d.rank||0,act:!!m.d.act,seen:Date.now()});
+  if(m.t=='h'){if(!m.d||typeof m.d!='object')return;let p=this.peers.get(m.f);if(!p&&this.peers.size>11)return;const isNew=!p;if(!p)this.peers.set(m.f,p={id:m.f});Object.assign(p,{name:String(m.d.n).slice(0,14),load:m.d.load,links:Array.isArray(m.d.links)?m.d.links.slice(0,12):[],rank:+m.d.rank||0,act:!!m.d.act,seen:Date.now()});
    if(isNew){this.hello&&this.hello();this.changed()}
-   if(!this.links.has(m.f)&&this.id<m.f&&!this.pend.has('x'+m.f))this.offer('x'+m.f).then(c=>this.send('sig',c,m.f)).catch(()=>{});}
+   if(!this.links.has(m.f)&&this.id<m.f&&!this.pend.has('x'+m.f)&&this.pend.size<8)this.offer('x'+m.f).then(c=>this.send('sig',c,m.f)).catch(()=>{});}
   else if(m.t=='sig'){const c=m.d;try{const k=unpack(c).kind;if(k=='o')this.answer(c,true).then(a=>this.send('sig',a,m.f)).catch(()=>{});else this.accept(c,'x'+m.f).catch(()=>{})}catch{}}
   else{const p=this.peers.get(m.f);if(p){p.seen=Date.now();this.on(m.t,m.d,m.f)}}}
  tick(){this.hello&&this.links.size&&this.hello();const now=Date.now();let ch=false;
   for(const [id,p] of this.peers)if(now-p.seen>6000){this.peers.delete(id);this.on('gone',null,id);ch=true}
-  for(const [k,e] of this.pend)if(k[0]=='x'&&now-e.t>9000){e.pc.close();this.pend.delete(k)}
+  for(const [k,e] of this.pend)if(k!='invite'&&now-e.t>(e.keep||9000)){e.pc.close();this.pend.delete(k)}
   if(ch)this.changed()}
 }
