@@ -5,9 +5,9 @@ const grab=(s,re)=>(s.match(re)||[])[1]||'';
 function pack(kind,id,rank,sdp){
  const c=[...sdp.matchAll(/a=candidate:\S+ 1 udp \d+ (\S+) (\d+) typ host/gi)].map(m=>(/\.local$/.test(m[1])&&window.Native?window.Native.ip()||m[1]:m[1])+' '+m[2]).filter((v,i,a)=>a.indexOf(v)==i).slice(0,6);
  const fp=grab(sdp,/a=fingerprint:sha-256 (\S+)/i).split(':').map(h=>String.fromCharCode(parseInt(h,16))).join('');
- return 'HB4.'+b64(JSON.stringify([kind,id,+rank.toFixed(3),grab(sdp,/a=ice-ufrag:(\S+)/),grab(sdp,/a=ice-pwd:(\S+)/),btoa(fp),c]));}
+ return 'HB5.'+b64(JSON.stringify([kind,id,+rank.toFixed(3),grab(sdp,/a=ice-ufrag:(\S+)/),grab(sdp,/a=ice-pwd:(\S+)/),btoa(fp),c]));}
 function unpack(code){
- const m=String(code).replace(/\s+/g,'').match(/HB4\.([\w-]+)/); if(!m)throw Error(/HB\d\./.test(code)?'That code is from a different version of Hellbound. Update both phones.':'That is not a Hellbound code.');
+ const m=String(code).replace(/\s+/g,'').match(/HB5\.([\w-]+)/); if(!m)throw Error(/HB\d\./.test(code)?'That code is from a different version of Hellbound. Update both phones.':'That is not a Hellbound code.');
  let a;try{a=JSON.parse(ub64(m[1]))}catch{throw Error('The code is incomplete. Copy all of it.')}
  const [kind,id,rank,u,p,f,c]=a, ok=/^[\w+/=-]+$/;
  if(!/^[oa]$/.test(kind)||!/^\w{4,12}$/.test(id)||!isFinite(rank)||!ok.test(u)||!ok.test(p)||!Array.isArray(c)||c.some(x=>!/^[\w.:-]+ \d+$/.test(x)))throw Error('The code is damaged. Copy it again.');

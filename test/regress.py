@@ -13,12 +13,12 @@ def fresh(b,save=None,opt=None,size=(800,360)):
 RIDE="const f=__fb;f.P.inv=1e9;f.ride(%d);for(let i=0;i<5;i++)f.frame(.04);for(const q of[...f.Zs.values()])f.drop(q);const A=f.W3.AR[%d];"
 with sync_playwright() as p:
  b=p.chromium.launch(args=A)
- for n,s in[('labs null','{"lvl":3,"labs":null}'),('caches number','{"lvl":3,"caches":5}'),('text xp','{"lvl":3,"xp":"abc","up":{"gun":"x"}}'),('not JSON','{{{'),('level 99','{"lvl":99}')]:
+ for n,s in[('labs null','{"lvl":3,"labs":null}'),('caches number','{"lvl":3,"caches":5}'),('text xp','{"lvl":3,"xp":"abc","up":{"gun":"x"}}'),('not JSON','{{{'),('level 99','{"lvl":99}'),('influence junk','{"lvl":3,"v":2,"inf":[1e9,"x"]}')]:
   g=fresh(b,s);check('damaged save loads: '+n,bool(g) and not g.errs);g and g.context.close()
  g=fresh(b,None,'{"sens":"x","q":"ultra","vol":null}');check('damaged settings load',bool(g) and not g.errs);g.context.close()
- g=fresh(b);g.click('#go');fr(g,3);g.evaluate("__fb.gain(200)");g.reload();g.wait_for_function('window.__fb');g.evaluate('window.__stop=1');g.click('#go');fr(g,3)
+ g=fresh(b);g.click('#go');fr(g,3);g.evaluate("__fb.gain(320)");g.reload();g.wait_for_function('window.__fb');g.evaluate('window.__stop=1');g.click('#go');fr(g,3)
  check('unclaimed upgrade survives a restart',g.evaluate("!!__fb.offer"));g.evaluate("__fb.choose(0)")
- g.evaluate("(()=>{"+RIDE%(3,3)+"const z=f.mkZ(1,3,A.x,A.z,3);z.hp=z.max=9e3;z.act='deal';z.fight=1;z.qd=9;z.q=0;f.Zs.set(1,z);f.frame(.02);f.gain(260);f.H.boss({k:'deal',f:3,i:0,j:1,x:z.x,z:z.z},f.net.id);f.choose(2)})()");g.wait_for_timeout(700)
+ g.evaluate("(()=>{"+RIDE%(3,3)+"const z=f.mkZ(1,3,A.x,A.z,3);z.hp=z.max=9e3;z.act='deal';z.fight=1;z.qd=9;z.q=0;f.Zs.set(1,z);f.frame(.02);f.gain(700);f.H.boss({k:'deal',f:3,i:0,j:1,x:z.x,z:z.z},f.net.id);f.choose(2)})()");g.wait_for_timeout(700)
  check('upgrade choice comes back after a boss deal',g.evaluate("!!__fb.offer&&!__fb.offer.deal"));g.evaluate("while(__fb.offer)__fb.choose(0)")
  r=g.evaluate("(()=>{"+RIDE%(1,1)+"const z=f.mkZ(1,3,A.x,A.z,1);z.hp=5e3;z.max=9e3;z.act='';f.Zs.set(1,z);const s=new Set();for(let i=0;i<500;i++){f.frame(.04);const b=f.Zs.get(1);if(b)s.add(b.act)}return[...s]})()")
  check('a boss handed over by a leaving host still attacks',len([a for a in r if a in('throw','slam','charge','swipe')])>1,r)
@@ -28,6 +28,19 @@ with sync_playwright() as p:
   g=fresh(b,None,None,size);g.click('#go');fr(g,5);g.evaluate("(()=>{"+RIDE%(3,3)+"const z=f.mkZ(1,3,A.x,A.z+16,3);z.hp=z.max=9e3;z.act='deal';z.fight=1;z.qd=60;z.q=0;f.Zs.set(1,z);f.frame(.02);f.H.boss({k:'deal',f:3,i:0,j:3,x:z.x,z:z.z},f.net.id);f.frame(.02)})()")
   hit="(q=>[...document.querySelectorAll(q)].every(e=>{const r=e.getBoundingClientRect(),t=(x,y)=>{const h=document.elementFromPoint(x,y);return h&&(h==e||e.contains(h))};return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&t(r.left+6,r.top+8)&&t(r.right-6,r.top+8)&&t(r.right-6,r.bottom-8)}))"
   check(f'every deal button can be tapped at {size[0]}x{size[1]}',g.evaluate(hit+"('#offer button')"));g.evaluate("(()=>{const f=__fb;f.choose(2);f.ride(0);const s=f.W3.STN[0];f.P.x=s.px+1.5;f.P.z=s.pz+1.5;for(let i=0;i<8;i++)f.frame(.05)})()");check(f'every station button can be tapped at {size[0]}x{size[1]}',g.evaluate("document.querySelectorAll('#stn button').length==11")and g.evaluate(hit+"('#stn button')"));check(f'no page errors at {size[0]}x{size[1]}',not g.errs,g.errs);g.context.close()
+ # levels, influence, police ammo, gore and voices
+ g=fresh(b,'{"lvl":10,"xp":5,"up":{"gun":9}}');check('an old level 10 save becomes level 50',g.evaluate("[__fb.S.lvl,__fb.S.v]")==[50,2]);g.reload();g.wait_for_function('window.__fb');check('and is only converted once',g.evaluate("__fb.mend({lvl:12,v:2}).lvl")==12);g.context.close()
+ g=fresh(b);g.click('#go');fr(g,3);check('a new player starts neutral with everyone',g.evaluate("__fb.S.inf")==[0,0,0])
+ check('no two groups can love you, and a perfect friend costs you the rest',g.evaluate("(()=>{const f=__fb,I=f.D.INF;for(let i=0;i<20000;i++){const r=Math.random();f.favour(Math.random()*3|0,...(r<.7?I.kill:r<.9?I.star:I.credit));const q=[...f.S.inf].sort((a,b)=>b-a);if(q[1]>=I.love||q[0]>=99&&q[1]>I.hate)return false}return true})()"))
+ PUT="const f=__fb,P=f.P;f.S.inf=[%s];f.setEv('');for(const q of[...f.Zs.values()])f.drop(q);P.x=200;P.z=138;f.W3.collide(P,.4,0);P.inv=1e9;"
+ check('a killed police zombie always drops ammo',g.evaluate("(()=>{"+PUT%'0,0,0'+"let n=0;for(let i=0;i<20;i++){const q=f.mkZ(700+i*3+1,0,P.x+20,P.z,2);f.Zs.set(q.id,q);const b=f.drops.length;f.H.kill({id:q.id,by:f.net.id,s:i%2,g:i%7,a:0});const d=f.drops.slice(b);if(d.length==1&&!d[0].hp)n++}return n})()")==20)
+ check('zombies that love you follow and fight for you',g.evaluate("(()=>{"+PUT%'90,-60,-60'+"const a=f.mkZ(801,0,P.x+3,P.z,0),e=f.mkZ(802,0,P.x+5,P.z+1,1);a.aw=e.aw=1;f.Zs.set(801,a);f.Zs.set(802,e);const h=e.hp;for(let i=0;i<200&&e.hp==h;i++)f.frame(.04);return a.pal&&!e.pal&&e.hp<h})()"))
+ check('a hated group sends a hunting party',g.evaluate("(()=>{"+PUT%'-90,20,20'+"for(let i=0;i<20;i++)f.frame(.04);f.huntNow();for(let i=0;i<200;i++){f.frame(.04);if([...f.Zs.values()].some(z=>z.hunt&&z.f==0))return true}return false})()"))
+ check('a body that lost its head is whole again when reused',g.evaluate("(()=>{"+PUT%'0,0,0'+"const q=f.mkZ(904,0,P.x+4,P.z,0);q.aw=1;f.Zs.set(904,q);f.frame(.03);const r=q.rig;f.H.kill({id:904,by:0,s:0,g:6,a:0});const cut=(r.cut||[]).length;for(let i=0;i<300;i++)f.frame(.04);return cut>0&&!r.cut&&['head','shL','shR','knL','knR'].every(j=>r.B[j].scale.x>.9)})()"))
+ g.evaluate("document.querySelector('#pad [data-k=menu]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:5}))");g.wait_for_timeout(80);g.evaluate("[...document.querySelectorAll('#tabs button')].find(b=>b.dataset.t=='Settings').click()");g.evaluate("document.querySelector('#gg').click()");g.click('#go')
+ check('blood and gore can be turned off',g.evaluate("(()=>{"+PUT%'0,0,0'+"const q=f.mkZ(907,0,P.x+4,P.z,0);f.Zs.set(907,q);f.frame(.03);f.H.kill({id:907,by:0,s:0,g:6,a:0});for(let i=0;i<5;i++)f.frame(.04);return !f.gore.on&&!f.gore.sp.a.length&&!f.gore.gb.length&&!f.opt.gore})()"))
+ r=g.evaluate("(async()=>{const f=__fb,bad=[];for(const[b,B]of f.D.BOSS.entries())for(const k in B.l)B.l[k].forEach((_,i)=>f.VOICE[''+b+k+i]||bad.push(''+b+k+i));let n=0;for(const k in f.VOICE)try{const d=await f.ac.decodeAudioData(Uint8Array.from(atob(f.VOICE[k]),c=>c.charCodeAt(0)).buffer);if(d.duration>.25)n++}catch{bad.push(k)}return[n,bad]})()")
+ check('every boss line has a recording that plays',r[0]>50 and not r[1],r);g.context.close()
  # two phones near each other appear in each other's game with nothing tapped
  import subprocess
  IP=subprocess.check_output("hostname -I",shell=True,text=True).split()[0]

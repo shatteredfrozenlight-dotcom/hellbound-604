@@ -6,7 +6,8 @@ import {COATS,HAIRS,AURAS} from './data.js';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 const bin=(s,A)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer)};
 const cache={};
-function geo(k){if(cache[k])return cache[k];const f=FIG[k],g=new T.BufferGeometry(),n=f.n;const p=bin(f.p,Int16Array),P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=p[i]/32767*f.ext;const c=bin(f.c,Uint8Array),C=new Float32Array(n*3);for(let i=0;i<n*3;i++)C[i]=(c[i]/255)**2;
+export {FIG};
+export function geo(k){if(cache[k])return cache[k];const f=FIG[k],g=new T.BufferGeometry(),n=f.n;const p=bin(f.p,Int16Array),P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=p[i]/32767*f.ext;const c=bin(f.c,Uint8Array),C=new Float32Array(n*3);for(let i=0;i<n*3;i++)C[i]=(c[i]/255)**2;
  const N3=bin(f.nr,Int8Array),N4=new Float32Array(n*3);for(let i=0;i<n*3;i++)N4[i]=N3[i]/127;
  g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N4,3));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('aux',new T.BufferAttribute(bin(f.a,Uint8Array),4,true));g.setAttribute('skinIndex',new T.BufferAttribute(bin(f.si,Uint8Array),4));g.setAttribute('skinWeight',new T.BufferAttribute(bin(f.sw,Uint8Array),4,true));g.setIndex(new T.BufferAttribute(bin(f.i,Uint16Array),1));return cache[k]=g}
 let nt;const noiseTex=()=>{if(nt)return nt;const n=128,d=new Uint8Array(n*n*4);let s=9;const r=()=>(s=s*16807%2147483647)/2147483647;const h=new Float32Array(n*n);for(let o=1;o<=16;o*=2){const g=n/o/2|0||1,m=Math.ceil(n/g),v=Array.from({length:m*m},r);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const a=x/g,b=y/g,i=a|0,j=b|0,u=a-i,w=b-j,V=(p,q)=>v[(q%m)*m+p%m];h[y*n+x]+=((V(i,j)*(1-u)+V(i+1,j)*u)*(1-w)+(V(i,j+1)*(1-u)+V(i+1,j+1)*u)*w)*(.4+.1*(5-Math.log2(o)))}}let lo=9,hi=-9;for(const v of h){lo=Math.min(lo,v);hi=Math.max(hi,v)}for(let i=0;i<n*n;i++){const v=(h[i]-lo)/(hi-lo)*255;d[i*4]=v;d[i*4+1]=h[(i*7+31)%(n*n)]*60;d[i*4+2]=v;d[i*4+3]=255}nt=new T.DataTexture(d,n,n);nt.wrapS=nt.wrapT=T.RepeatWrapping;nt.magFilter=T.LinearFilter;nt.minFilter=T.LinearMipmapLinearFilter;nt.generateMipmaps=true;nt.needsUpdate=true;return nt};
@@ -138,7 +139,7 @@ export function fist(mat){const m=new T.Mesh(geo('fist'),mat);m.frustumCulled=fa
 export class ZPool{constructor(scene,cap){this.scene=scene;this.cap=cap;this.f={};this.n=0;for(const k of[...ZK,'wA','wB','cop','pol','iA','iB']){this.f[k]=[];this.f[k].push(this.make(k))}}
  make(k){const r=zombie(k,this.n++);r.k=k;r.root.visible=false;this.scene.add(r.root);return r}
  get(z){const k=kindOf(z);let r=this.f[k].pop();if(!r){if(this.n>=this.cap){const o=Object.keys(this.f).filter(q=>q!=k&&this.f[q].length>1).sort((a,b)=>this.f[b].length-this.f[a].length)[0];if(!o)return null;const d=this.f[o].pop();this.scene.remove(d.root);d.mesh.skeleton.dispose();d.mat.dispose();this.n--}r=this.make(k)}r.root.visible=true;return r}
- put(r){r.root.visible=false;this.f[r.k].push(r)}}
+ put(r){r.root.visible=false;if(r.cut){for(const j of r.cut)r.B[j].scale.setScalar(1);for(const o of r.st)o.removeFromParent();r.cut=r.st=r.jet=null}this.f[r.k].push(r)}}
 
 // the painted layer of the face: brows, stubble, lips, warmth. 0.5 grey = leave the skin alone
 const MY=.0843;let fpT;function facePaint(){if(fpT)return fpT;const W=1024,H=1536,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),X=x=>(x+.1)/.2*W,Y=y=>H-(y/.3)*H,S=W/.2;let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;g.fillStyle='rgb(128,128,128)';g.fillRect(0,0,W,H);

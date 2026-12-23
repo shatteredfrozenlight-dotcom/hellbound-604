@@ -2,7 +2,7 @@
 
 An open-world zombie shooter set in downtown Vancouver, for Android. You are a lone operator with a runic sword, a
 spectral polar bear and five guns. The dead are folded over all along Hastings, the office towers are full of suits that
-never clocked out, and influencers are live-streaming the whole thing. The ape who caused it is waiting at the docks. He only comes out for a level 10 player.
+never clocked out, and influencers are live-streaming the whole thing. The ape who caused it is waiting at the docks. He only comes out for a level 50 player.
 
 It is an experiment, not a finished product. It runs offline, and up to a few friends can play together phone to phone
 with no server.
@@ -21,7 +21,10 @@ with no server.
 - **The bear.** When your meter is full he freezes everything in sight, then claws through it until it shatters.
 - **A boss for every area**: Richmond, Burnaby, Surrey and North Vancouver each have their own arena, fight and trophy.
 - **Horde nights and party moments**: the city swings between everyone waking up at once and pure nonsense.
-- **Ten levels with upgrades**, five labs to destroy, supply caches and a final fight against Kilo in Vancouver.
+- **Fifty levels**, with an upgrade to pick every third one, five labs to destroy, supply caches and a final fight against Kilo in Vancouver.
+- **Influence, not money.** Every group of the dead has an opinion of you, and pleasing one annoys the rest.
+- **Blood and gore**: spray, pools, chunks, and limbs that come off where you hit. There is a switch in Settings.
+- **Bosses that talk**, with recorded lines and subtitles.
 - **Offline co-op** over a phone-to-phone mesh. Players near each other see each other in the game, with nothing to set up.
 - **Customization**: blade, blade edge, gun, gun mod, ability, bear move, coat, hair and aura colour.
 
@@ -35,12 +38,31 @@ with no server.
 |---|---|---|
 | The Folded | All of Hastings, Gastown, Chinatown, the Downtown Eastside | Asleep on their feet, bent double. Step softly |
 | Office Dead | The business core, Waterfront, Coal Harbour | Shuffle along staring at their phones. Wake one and the rest follow |
-| Public Servants | The courts at Robson Square, Canada Place, Main and Cordova | Police vests stop 9 mm and buckshot. Politicians cannot talk, but still draw a crowd |
+| Public Servants | The courts at Robson Square, Canada Place, Main and Cordova | Police vests stop 9 mm and buckshot, and every one you put down drops ammo. Politicians cannot talk, but still draw a crowd |
 | Influencers | Everywhere | Alive, and killable like anything else. Their posts wake nearby dead, who go for them before you |
 
 The West End, Yaletown and Davie get a mix. All characters are invented; none is based on a real person.
 
 ![The districts](docs/districts.jpg)
+
+### Influence
+
+![The Folded fighting on the player's side](docs/influence.jpg)
+
+The three groups (Folded, Office, Public) each rate you from -100 to 100. Everyone starts neutral.
+
+- Putting down a member of one group lowers you with them and raises you a little with the other two.
+- Ending an influencer's stream annoys the Office Dead, who were watching.
+- After a lab or an area boss, you choose who gets the credit.
+- **Hated** (-45 or lower): bigger crowds on their turf, they notice you from further off, and hunting parties come after
+  you anywhere downtown.
+- **Loved** (55 or higher): they leave you alone, up to six at a time follow you, and they fight the others. They carry a green marker.
+  Shoot one and the rest turn on you.
+- Nobody can be loved by two groups at once. At 100 with one group, both others are at -60 or worse.
+
+In co-op everyone has their own influence, so a zombie can follow one player and go for another. It does not apply in the boss areas.
+
+![Blood and gore](docs/gore.jpg)
 
 ### Area bosses
 
@@ -51,12 +73,12 @@ earns a permanent upgrade and takes 7% off Kilo's health. If you go down, the bo
 
 | Area | Boss | Level | Their trick | Your opening |
 |---|---|---|---|---|
-| Richmond, Night Market | Chairman Fabulous | 2+ | Mandatory dance breaks. Stand on the colour he calls | He is dizzy after every dance |
-| Burnaby, The Mega Mall | Baron Burgundy | 4+ | Doorbuster stampedes and antler charges | Make him charge into a wall |
-| Surrey, The Lot | Lowball | 6+ | Haggles mid-fight. Take a deal, or say no and annoy him | Pick the right deal |
-| North Vancouver, The Quay | Comrade Porkington | 8+ | "Tax season": pulls in you, your health and your ammo | Hit him hard enough to interrupt it |
+| Richmond, Night Market | Chairman Fabulous | 6+ | Mandatory dance breaks. Stand on the colour he calls | He is dizzy after every dance |
+| Burnaby, The Mega Mall | Baron Burgundy | 17+ | Doorbuster stampedes and antler charges | Make him charge into a wall |
+| Surrey, The Lot | Lowball | 28+ | Haggles mid-fight. Take a deal, or say no and annoy him | Pick the right deal |
+| North Vancouver, The Quay | Comrade Porkington | 39+ | "Tax season": pulls in you, your health and your ammo | Hit him hard enough to interrupt it |
 
-A dizzy boss takes double damage. Levels are suggestions; only Kilo's gate is locked, until level 10.
+A dizzy boss takes double damage. Levels are suggestions; only Kilo's gate is locked, until level 50. Saves from before version 0.7 are converted: level 10 becomes level 50.
 
 ![The four fights](docs/areas.jpg)
 
@@ -139,6 +161,8 @@ The app needs Android 8.0 or newer.
 | `src/actors.js` | Blades, the bear, ice, shards, tracers and the blade trail |
 | `src/rig.js` | Characters: skinning, poses, the hero's face, zombies, Kilo |
 | `src/world.js` | The city, landmarks, collision, street names and pathfinding |
+| `src/gore.js` | Blood, chunks and limbs |
+| `src/voice.json` | The bosses' recorded lines, made by `tools/voice.py` |
 | `src/gfx.js` | Renderer: wet-street reflections, bloom, colour grade, frost |
 | `src/net.js` | The co-op mesh (WebRTC data channels) |
 | `android/` | The app shell: a full-screen WebView, plus `Lan.java`, which finds nearby phones over Wi-Fi |
@@ -166,6 +190,10 @@ they are.
 `node tools/sculpt.mjs hero,fist`. The head comes from `tools/head.json`, which `tools/head/head.py` makes from the
 [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh and targets.
 
+### Changing what the bosses say
+
+The lines are in `src/data.js`. After changing one, run `tools/voice.py` to record it again; the top of that file says what it needs.
+
 ## Tests
 
 The tests drive the real game in headless Chromium. They need Python and `pip install playwright pillow`, then
@@ -173,15 +201,15 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 
 | Script | Checks |
 |---|---|
-| `npm test` (`test/regress.py`) | Past bugs: damaged saves, lost upgrades, host handover, leaks, buttons covered on small phones. Fails loudly |
+| `npm test` (`test/regress.py`) | Past bugs: damaged saves, lost upgrades, host handover, leaks, influence rules, police ammo, gore, voices, buttons covered on small phones. Fails loudly |
 | `test/rules.py` | Trigger types, ballistics, vests, reloads, districts, influencers, combo, old saves |
 | `test/playthrough.py` | A bot plays from level 1 |
-| `test/boss.py` | A bot with a level 10 build fights Kilo |
+| `test/boss.py` | A bot with a level 50 build fights Kilo |
 | `test/areas.py` | A bot clears each area and beats its boss |
 | `test/events.py` | Horde nights, party moments, and an area boss with three linked players |
 | `test/coop.py` | Three linked players, shared labs and boss, host leaving |
 | `test/touch.py` | Touch movement and SkyTrain travel |
-| `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py`, `test/bosses.py` | Pictures of the models and the README images |
+| `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py`, `test/bosses.py`, `test/gore.py`, `test/influence.py` | Pictures of the models and the README images |
 
 ## Known limits
 
