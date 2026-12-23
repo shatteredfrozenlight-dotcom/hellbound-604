@@ -45,6 +45,19 @@ The West End, Yaletown and Davie get a mix. All characters are invented; none is
 
 ![The districts](docs/districts.jpg)
 
+### Regional zombies
+
+![The dead up close, and the four regional types](docs/regional.jpg)
+
+Each boss area mixes its own kind in with the usual crowd. Once you have beaten an area, a few of them start turning up downtown.
+
+| Area | Who | What to know |
+|---|---|---|
+| Richmond | Lost Luggage: holiday-makers who never left the airport | The suitcase stops bullets from the front until it bursts. Aim for the head or legs, get behind, or use steel |
+| Burnaby | Mannequins from the Mega Mall | They only move when nobody is looking, and then they move fast. No blood, they shatter |
+| Surrey | Stinkers from Lowball's dumpsters | Standing close makes you choke, and they leave a gas cloud when they die. Freeze them first and there is no gas |
+| North Vancouver | Frostbitten skiers | Your cold does nothing to them, and their hits slow you down |
+
 ### Influence
 
 ![The Folded fighting on the player's side](docs/influence.jpg)
@@ -169,6 +182,8 @@ The app needs Android 8.0 or newer.
 | `tools/sculpt.mjs` | Sculpts the characters into `src/figs.json` |
 | `geo/prep.py` | Turns city block outlines into `src/geo.json` |
 
+Each zombie is sculpted twice, a detailed model for up close and a light one for further away.
+
 To tune the game, start with `src/data.js`.
 
 ### Co-op
@@ -209,7 +224,7 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 | `test/events.py` | Horde nights, party moments, and an area boss with three linked players |
 | `test/coop.py` | Three linked players, shared labs and boss, host leaving |
 | `test/touch.py` | Touch movement and SkyTrain travel |
-| `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py`, `test/bosses.py`, `test/gore.py`, `test/influence.py` | Pictures of the models and the README images |
+| `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py`, `test/bosses.py`, `test/gore.py`, `test/influence.py`, `test/specials.py` | Pictures of the models and the README images |
 
 ## Known limits
 
