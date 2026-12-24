@@ -9,3 +9,4 @@ android/assets/
 *.keystore
 __pycache__/
 .DS_Store
+release-notes.md

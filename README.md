@@ -10,6 +10,8 @@ stand in the streets, doubled over, until something wakes them. You have a runic
 [**Releases and downloads**](https://github.com/shatteredfrozenlight-dotcom/hellbound-604/releases) ·
 [What's new](CHANGELOG.md) · [For developers](docs/DEVELOPMENT.md) · [Report a problem](https://github.com/shatteredfrozenlight-dotcom/hellbound-604/issues/new/choose)
 
+[![Build the APK](https://github.com/shatteredfrozenlight-dotcom/hellbound-604/actions/workflows/build.yml/badge.svg)](https://github.com/shatteredfrozenlight-dotcom/hellbound-604/actions/workflows/build.yml)
+
 > **Early test version.** It has had a lot of automated testing, but not yet on a range of real phones. If it stutters, set
 > Graphics to Fast in Settings and let me know which phone you have.
 

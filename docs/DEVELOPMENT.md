@@ -3,6 +3,7 @@
 The game is three.js bundled into one HTML file, inside a small Android WebView app.
 
 - [Build it](#build-it)
+- [Building and releasing on GitHub](#building-and-releasing-on-github)
 - [How it fits together](#how-it-fits-together)
 - [How co-op works](#how-co-op-works)
 - [Rebuilding the characters](#rebuilding-the-characters)
@@ -34,6 +35,20 @@ installs an update over an existing copy if both were signed with the same key. 
 The app needs Android 8.0 or newer.
 
 The app targets Android 14 and is packed as an APK. Google Play would need a newer target and an app bundle.
+
+## Building and releasing on GitHub
+
+Every change to the game on `main` is built, tested and packed by [the build workflow](../.github/workflows/build.yml). The APK is
+at the bottom of each run's page under **Artifacts**.
+
+To publish a version:
+
+1. Raise `versionCode` and `versionName` in `android/AndroidManifest.xml`, and add a section to `CHANGELOG.md`.
+2. Go to **Actions > Build the APK > Run workflow**, tick **Publish**, and run it.
+
+Publishing needs one repository secret, `SIGNING_KEY`: the keystore as base64 text (`base64 -w0 key.jks`). Add `KEY_PASS` too if the
+keystore has its own password. Without the secret, builds are signed with a throwaway key and cannot be published. A copy of the
+project with its own key must also change the fingerprint in `.github/pack.sh`.
 
 ## How it fits together
 

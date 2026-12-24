@@ -1,0 +1,110 @@
+name: Build the APK
+
+# Every change to the game is built and tested, and the APK is kept on the run's page.
+# To put a version on the Releases page: Actions > Build the APK > Run workflow, and tick "Publish".
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', '.github/ISSUE_TEMPLATE/**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish this version on the Releases page
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+jobs:
+  game:
+    name: Build and test the game
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - name: Get a browser for the tests
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py"
+          "$RUNNER_TEMP/py/bin/pip" install -q playwright pillow
+          "$RUNNER_TEMP/py/bin/playwright" install --with-deps chromium
+      - name: Test the game
+        run: |
+          "$RUNNER_TEMP/py/bin/python" test/regress.py
+          "$RUNNER_TEMP/py/bin/python" test/fuzz.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: game
+          path: dist/index.html
+          if-no-files-found: error
+          retention-days: 7
+
+  # The signing key is only ever on this machine, which runs no downloaded npm code.
+  apk:
+    name: Pack and sign the APK
+    needs: game
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      signed: ${{ steps.pack.outputs.signed }}
+      version: ${{ steps.pack.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: game
+          path: dist
+      - name: Install the Android tools
+        run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends aapt apksigner zipalign dalvik-exchange libandroid-23-java default-jdk-headless
+      - name: Pack and sign
+        id: pack
+        env:
+          SIGNING_KEY: ${{ github.event_name != 'pull_request' && secrets.SIGNING_KEY || '' }}
+          KEY_PASS: ${{ github.event_name != 'pull_request' && secrets.KEY_PASS || '' }}
+          PUBLISH: ${{ inputs.publish || false }}
+        run: bash .github/pack.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.pack.outputs.signed == 'true' && 'Hellbound604' || 'Hellbound604-test-key' }}
+          path: |
+            Hellbound604.apk
+            release-notes.md
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish on the Releases page
+    needs: apk
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && needs.apk.outputs.signed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Hellbound604
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.apk.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "::error::Version $VERSION is already on the Releases page. Raise the version in android/AndroidManifest.xml first."; exit 1
+          fi
+          gh release create "v$VERSION" Hellbound604.apk --title "Hellbound 604 v$VERSION" --notes-file release-notes.md --target "$GITHUB_SHA" --prerelease
