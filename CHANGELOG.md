@@ -1,5 +1,10 @@
 # What's new
 
+## 0.13.0
+- Clips. Tap the camera button and the last 10 seconds go to your gallery as a video with sound, ready to share. The buttons
+  and bars stay out of the picture; speech bubbles, boss names and shouts stay in.
+- The new Clips tab in the menu plays your latest clips and lets you switch to filming the next 10 seconds, or turn it off.
+
 ## 0.12.1
 - No more black flash when the game adjusts itself to your phone.
 - No more freezes when you switch guns, call the bear or meet a new zombie: all of it is prepared on the loading screen.

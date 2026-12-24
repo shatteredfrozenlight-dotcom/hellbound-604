@@ -65,6 +65,7 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 |---|---|
 | `src/main.js` | Game loop, player, combat, levels, menus, HUD, sound |
 | `src/data.js` | All the numbers: weapons, combo steps, abilities, upgrades, enemies |
+| `src/clip.js` | The 10-second clip recorder: rolling video and sound store, MP4 on tap |
 | `src/guns.js` | The five firearms and their moving parts |
 | `src/actors.js` | Blades, the bear, ice, shards, tracers and the blade trail |
 | `src/rig.js` | Characters: skinning, poses, the skin and cloth material, zombies, bosses |

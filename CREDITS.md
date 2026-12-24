@@ -4,6 +4,7 @@
 |---|---|---|
 | 3D engine | [three.js](https://threejs.org) | MIT |
 | QR codes | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | MIT |
+| Packing clips into MP4 | [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) | MIT |
 | Mesh simplification (build only) | [meshoptimizer](https://github.com/zeux/meshoptimizer) | MIT |
 | Bundler (build only) | [esbuild](https://esbuild.github.io) | MIT |
 | Fonts | Barlow Condensed, Big Shoulders Stencil Display, through [Fontsource](https://fontsource.org) | SIL Open Font License 1.1 |

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ca.hellbound604" android:versionCode="15" android:versionName="0.12.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ca.hellbound604" android:versionCode="16" android:versionName="0.13.0">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
  <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
  <uses-permission android:name="android.permission.INTERNET"/>
@@ -7,6 +7,8 @@
  <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
  <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
  <uses-permission android:name="android.permission.VIBRATE"/>
+ <!-- only Android 8 and 9 need this, to put a clip in the gallery -->
+ <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
  <application android:label="Hellbound 604" android:icon="@mipmap/icon" android:theme="@style/Game" android:hardwareAccelerated="true" android:allowBackup="true" android:isGame="true">
   <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>

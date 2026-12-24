@@ -32,6 +32,7 @@ players on the same Wi-Fi.
 - **Downtown Vancouver from real block outlines**: Gastown and the steam clock, Hastings, Canada Place, the Lions Gate
   Bridge and the North Shore mountains. SkyTrain stations are your fast travel.
 - **Four more areas**, each with its own boss: Richmond, Burnaby, Surrey and North Vancouver.
+- **Clips**: tap the camera button to save the last 10 seconds to your gallery, with sound.
 - **50 levels**, five drug labs to destroy, and Kilo, the ape who started it all, waiting at the docks for a level 50 player.
 - **First or third person**, switched with one button.
 
