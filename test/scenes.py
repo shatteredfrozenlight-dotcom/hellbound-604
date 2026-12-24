@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFont
 FT='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 def lab(d,x,y,t,s=24,a='la'):d.text((x,y),t,font=ImageFont.truetype(FT,s),fill='#f2efe9',anchor=a,stroke_width=3,stroke_fill='#0b0d12')
 with sync_playwright() as p:
- b=p.chromium.launch(args=A);g=mk(b,'high',1170,540,device_scale_factor=1.5);g.evaluate("__fb.X.R.setPixelRatio(1.5)");g.click('#go');out=[]
+ b=p.chromium.launch(args=A);g=mk(b,'high',1170,540,device_scale_factor=1.5);g.click('#go');out=[]
  g.evaluate("()=>{const f=__fb;document.querySelector('#toast').style.visibility='hidden';f.P.inv=1e9;f.setGun('rifle');f.P.wep=1}")
  for i,(x,z,yaw,tp,aw) in enumerate([(330,147,1.47,0,0),(-250,-10,-2.35,0,0),(-366,112,None,0,0),(4,8,-1.25,1,1)]):
   g.evaluate("""([x,z,yaw,tp,aw])=>{const f=__fb,P=f.P;for(const q of[...f.Zs.values()])f.drop(q);P.x=x;P.z=z;P.y=0;for(let i=0;i<4;i++)f.W3.collide(P,.4,0);f.opt.tp=!!tp;const X=P.x,Z=P.z;let best=yaw;{let bd=0;for(let a=yaw==null?0:yaw-.35;a<(yaw==null?6.28:yaw+.35);a+=.07){const d=f.W3.ray({x:X,y:1.5,z:Z},{x:-Math.sin(a),y:0,z:-Math.cos(a)},60);if(d>bd){bd=d;best=a}}}P.yaw=best;P.pitch=-.05;const go=n=>{for(let i=0;i<n;i++){P.x=X;P.z=Z;P.yaw=best;P.pitch=-.05;f.frame(.03)}};go(240);

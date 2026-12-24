@@ -2,7 +2,7 @@
 from shot import *
 from PIL import Image
 with sync_playwright() as p:
- b=p.chromium.launch(args=A);g=mk(b,'high',1280,640,device_scale_factor=1.5);g.evaluate("__fb.X.R.setPixelRatio(1.5)");g.click('#go');fr(g,3)
+ b=p.chromium.launch(args=A);g=mk(b,'high',1280,640,device_scale_factor=1.5);g.click('#go');fr(g,3)
  g.evaluate("""()=>{const f=__fb,P=f.P;f.load.name='Bear';for(const z of[...f.Zs.values()])f.drop(z);P.inv=1e9;f.opt.tp=true;P.wep=0;P.x=36;P.z=10.4;P.yaw=-1.25;P.pitch=0;const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
   window.pin=[[-1.9,1.35,0,0],[-2.3,-1.5,0,0],[-3.3,2.7,0,1],[-3.6,.35,0,1],[-4.4,-2.5,0,2],[-4.9,1.7,0,2],[-6,3.6,0,0],[-6.6,-.9,0,0],[-7.8,2.2,0,0]].map(([d,s,t,c],i)=>{const q=f.mkZ(900+i*7+(c==2?i%3:0),t,P.x+fx*d-fz*s,P.z+fz*d+fx*s,c);q.aw=1;q.fold=.22;q.yaw=P.yaw+(i%2?.12:-.15);f.Zs.set(q.id,q);return[q,q.x,q.z,q.yaw]});
   for(let i=0;i<46;i++){P.x=36;P.z=10.4;P.vx=P.vz=0;P.yaw=-1.25;for(const[z,x,y,a]of pin){z.x=x;z.z=y;z.yaw=a;z.v=1;z.atk=0;z.chill=0}for(const z of[...f.Zs.values()])if(!pin.some(q=>q[0]==z))f.drop(z);f.frame(.033)}

@@ -62,13 +62,17 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/world.js` | The city, landmarks, collision, street names and pathfinding |
 | `src/gore.js` | Blood, chunks and limbs |
 | `src/voice.json` | The bosses' recorded lines, made by `tools/voice.py` |
-| `src/gfx.js` | Renderer: wet-street reflections, bloom, colour grade, frost |
+| `src/gfx.js` | Renderer: wet-street reflections, bloom, colour grade, frost, upscaling to the screen's own resolution |
 | `src/net.js` | The co-op mesh (WebRTC data channels) |
 | `android/` | The app shell: a full-screen WebView, plus `Lan.java`, which finds nearby phones over Wi-Fi |
 | `tools/sculpt.mjs` | Sculpts the characters into `src/figs.json` |
 | `geo/prep.py` | Turns city block outlines into `src/geo.json` |
 
-Each zombie is sculpted twice, a detailed model for up close and a light one for further away.
+Each zombie is sculpted twice, a detailed model for up close and a light one for further away. Trees and cars work the same way.
+
+The world is drawn at up to 2.4x (Best), 1.85x (Balanced) or 1.25x (Fast) the page size, then upscaled and sharpened to the
+screen's real resolution. `pace()` in `src/main.js` lowers that a step when frames are slow and raises it again later; it
+never changes the saved setting.
 
 To tune the game, start with `src/data.js`.
 

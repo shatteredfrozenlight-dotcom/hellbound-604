@@ -22,7 +22,7 @@ with sync_playwright() as p:
  check('upgrade choice comes back after a boss deal',g.evaluate("!!__fb.offer&&!__fb.offer.deal"));g.evaluate("while(__fb.offer)__fb.choose(0)")
  r=g.evaluate("(()=>{"+RIDE%(1,1)+"const z=f.mkZ(1,3,A.x,A.z,1);z.hp=5e3;z.max=9e3;z.act='';f.Zs.set(1,z);const s=new Set();for(let i=0;i<1000;i++){f.P.inv=1e9;f.frame(.04);const b=f.Zs.get(1);if(b)s.add(b.act)}return[...s]})()")
  check('a boss handed over by a leaving host still attacks',len([a for a in r if a in('throw','slam','charge','swipe','dance')])>2,r)
- g.evaluate("__fb.ride(0)");fr(g,30);r=g.evaluate("(()=>{const f=__fb;const i=f.X.R.info.memory;for(let k=0;k<10;k++){f.nextGun();f.frame(.016)}f.render();const a=i.geometries;for(let k=0;k<100;k++){f.nextGun();f.frame(.016)}f.render();return i.geometries-a})()");check('switching guns does not leak',r<12,r)
+ g.evaluate("__fb.ride(0)");fr(g,30);r=g.evaluate("(()=>{const f=__fb;const i=f.X.R.info.memory;const go=()=>{for(let k=0;k<100;k++){f.nextGun();f.frame(.016);if(k%9==0)f.render()}f.render();return i.geometries};go();go();const a=go();return go()-a})()");check('switching guns does not leak',r<8,r)
  g.context.close()
  for size in[(640,320),(800,360),(915,412)]:
   g=fresh(b,None,None,size);g.click('#go');fr(g,5);g.evaluate("(()=>{"+RIDE%(3,3)+"const z=f.mkZ(1,3,A.x,A.z+16,3);z.hp=z.max=9e3;z.act='deal';z.fight=1;z.qd=60;z.q=0;f.Zs.set(1,z);f.frame(.02);f.H.boss({k:'deal',f:3,i:0,j:3,x:z.x,z:z.z},f.net.id);f.frame(.02)})()")
@@ -69,6 +69,12 @@ with sync_playwright() as p:
    P[0].wait_for_timeout(130)
    if near and all(g.evaluate("[...__fb.pl.values()].some(o=>o.h.root.visible)") for g in P):break
   return P
+ # the picture on a real phone: full resolution, and one hiccup never costs it for good
+ for o,want in(('{"q":"low"}',['med',2]),('{"q":"low","gv":2}',['low',2])):
+  c=b.new_context(viewport={'width':800,'height':360},device_scale_factor=2.5);g=c.new_page();c.add_init_script("if(!sessionStorage.z){sessionStorage.z=1;localStorage.setItem('hb_opt',"+json.dumps(o)+")}");g.goto(F+'?dev');g.wait_for_function('window.__fb',timeout=60000);g.evaluate('window.__stop=1');r=g.evaluate('[__fb.opt.q,__fb.opt.gv]');check('graphics setting after the update: '+want[0],r==want,r)
+  r=g.evaluate("[document.querySelector('#c').width,document.querySelector('#c').height]");check('drawn at the full size of the screen: '+want[0],r==[2000,900],r)
+  g.click('#go');g.wait_for_timeout(300);r=g.evaluate("""()=>{const f=__fb,X=f.X,q=f.opt.q,o=[];const run=(s,fn)=>{let t=0;while(t<s){const r=fn();t+=r;f.pace(r)}o.push(+(X.scale||1).toFixed(2))};f.pace(3);f.pace(.5);run(20,()=>.012);run(60,()=>.012+.02*(X.scale||1)**2);run(120,()=>.012);run(40,()=>.045);return[o,f.opt.q==q,(JSON.parse(localStorage.hb_opt||'{}').q||q)==q,!!X.lite]}""")
+  check('slow phone gets a smaller picture, then its sharpness back: '+want[0],r[0][0]==1 and .6<=r[0][1]<.9 and r[0][2]==1 and r[0][3]>=.6 and r[1] and r[2],r);c.close()
  P=pair(1);check('nearby players see each other without tapping anything',all(g.evaluate("[...__fb.pl.values()].some(o=>o.h.root.visible)") for g in P))
  P[0].evaluate("__fb.ride(2)")
  for _ in range(12):

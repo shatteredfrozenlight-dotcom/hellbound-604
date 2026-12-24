@@ -25,7 +25,7 @@ with sync_playwright() as p:
  M=Image.new('RGB',(2340,1080));d=ImageDraw.Draw(M)
  for i,c in enumerate(cs):M.paste(Image.open(c).convert('RGB'),(i%2*1170,i//2*540));lab(d,i%2*1170+26,i//2*540+22,['1  Slash','2  Backhand','3  Rising cut','4  Spinning finisher'][i],30)
  M.save(ROOT+'/docs/combo.jpg',quality=90);g.close()
- g=mk(b,'high',1170,540,device_scale_factor=1.5);g.evaluate("__fb.X.R.setPixelRatio(1.5)");g.click('#go');g.evaluate("""()=>{const f=__fb;document.querySelector('#toast').style.visibility='hidden';f.setS({lvl:50});f.P.x=30;f.P.z=8.5;f.P.yaw=-1.25;f.P.pitch=-.03;f.P.inv=1e9;f.P.hp=100;[[7,1],[9,-2],[12,2.5],[15,0],[19,3],[10,.4]].forEach(([a,c],i)=>{const q=f.mkZ(200+i,0,30+a*.95-c*.3,8.5+a*.31+c*.95);q.hp=9e5;f.Zs.set(q.id,q)})}""");im=[]
+ g=mk(b,'high',1170,540,device_scale_factor=1.5);g.click('#go');g.evaluate("""()=>{const f=__fb;document.querySelector('#toast').style.visibility='hidden';f.setS({lvl:50});f.P.x=30;f.P.z=8.5;f.P.yaw=-1.25;f.P.pitch=-.03;f.P.inv=1e9;f.P.hp=100;[[7,1],[9,-2],[12,2.5],[15,0],[19,3],[10,.4]].forEach(([a,c],i)=>{const q=f.mkZ(200+i,0,30+a*.95-c*.3,8.5+a*.31+c*.95);q.hp=9e5;f.Zs.set(q.id,q)})}""");im=[]
  for k,ad in[('rifle',0),('shotgun',0),('sniper',1),('smg',1)]:
   g.evaluate(f"__fb.setGun('{k}');__fb.P.wep=1;__fb.P.aimT={ad}");fr(g,16)
   if not ad:g.evaluate("__fb.P.sw=0;__fb.shoot()");fr(g,1,.012)

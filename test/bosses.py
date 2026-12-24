@@ -3,7 +3,7 @@ from shot import *
 from PIL import Image,ImageDraw,ImageFont
 FT='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 with sync_playwright() as p:
- b=p.chromium.launch(args=A);g=mk(b,'high',1170,540,device_scale_factor=1.5);g.evaluate("__fb.X.R.setPixelRatio(1.5)");g.click('#go')
+ b=p.chromium.launch(args=A);g=mk(b,'high',1170,540,device_scale_factor=1.5);g.click('#go')
  g.evaluate("()=>{const f=__fb;for(const i of['#toast','#card'])document.querySelector(i).style.visibility='hidden';f.setS({lvl:39});f.setGun('rifle');f.P.hp=135}")
  for i,act,d,q,tp,n in[(1,'dance',9,.42,1,100),(2,'sale',10,.5,0,34),(3,'deal',8.5,.3,1,40),(4,'tax',9.5,.35,1,44)]:
   g.evaluate("i=>__fb.ride(i)",i)

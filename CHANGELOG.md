@@ -1,5 +1,13 @@
 # What's new
 
+## 0.10.0
+- Much sharper on real phones. The game used to draw a small picture and stretch it; now it fills the whole screen.
+- One stutter no longer drops you to the lowest graphics for good. If the phone struggles, the picture softens a little and
+  sharpens again when it can. Phones already stuck on Fast are put back on Balanced.
+- New trees, cars, influencers, gloves and pavement.
+- Shadows on Balanced as well as Best.
+- Fire and lights no longer wash out what is next to them.
+
 ## 0.9.1
 - A full audit. One bad co-op message could freeze the game; now they are ignored.
 - Fake join requests on the same Wi-Fi are capped.
