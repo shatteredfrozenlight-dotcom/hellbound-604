@@ -21,6 +21,8 @@ public class Main extends Activity implements Lan.In {
       WindowManager.LayoutParams p = getWindow().getAttributes();
       WindowManager.LayoutParams.class.getField("layoutInDisplayCutoutMode").setInt(p, 1); getWindow().setAttributes(p);
     } catch (Exception e) { }
+    // 60 steady frames beat 90 or 120 uneven ones, and keep the phone cooler
+    { WindowManager.LayoutParams p = getWindow().getAttributes(); p.preferredRefreshRate = 60f; getWindow().setAttributes(p); }
     WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
     if (wm != null) { lock = wm.createMulticastLock("hellbound"); lock.setReferenceCounted(false); }
     lan = new Lan(this);

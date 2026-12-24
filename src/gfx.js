@@ -1,43 +1,66 @@
 // renderer, light, reflections, grading
 import * as T from 'three';
-import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js';
-import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import {FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import * as W3 from './world.js';
+import {CAST} from './rig.js';
+// seven point lights sit in the scene, but most pixels are out of reach of all of them: skip the ones that add nothing
+{const k='lights_fragment_begin',c=T.ShaderChunk[k],i=c.indexOf('i < NUM_POINT_LIGHTS'),e='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );',j=c.indexOf(e,i);if(i>0&&j>0)T.ShaderChunk[k]=c.slice(0,j)+'if(directLight.visible){'+e+'}'+c.slice(j+e.length);else console.warn('light skip missing')}
+// How hard the phone is asked to work. main.js walks down this list until the frame rate holds, and every step eases both chips:
+// s drawing size, m reflection (2 every frame, 1 every other, 0 none), md how far it reaches, sh frames between shadow updates (0 none),
+// near how close a zombie must be to get its full-detail body, far how far small street things are drawn, crowd zombies wanted, dp sharpest canvas
+export const LV={high:{s:1,m:2,md:520,sh:1,near:18,far:230,crowd:1,dp:3},med:{s:1,m:1,md:200,sh:2,near:11,far:160,crowd:1,dp:3},low:{s:1,m:0,md:0,sh:0,near:7,far:110,crowd:1,dp:2}};
+export const STEP=[{},{s:.88,sh:2,near:.85},{s:.78,m:1,md:.7,sh:2,near:.75,far:.85,dp:2.2},{s:.7,m:1,md:.5,sh:3,near:.65,far:.75,crowd:.85,dp:2},{s:.64,m:0,sh:3,near:.55,far:.7,crowd:.75,dp:1.75},{s:.6,m:0,sh:0,near:.5,far:.65,crowd:.65,dp:1.5},{s:.52,m:0,sh:0,near:.45,far:.6,crowd:.55,dp:1.25}];
 export function gfx(canvas,q){const R=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.2;R.shadowMap.type=T.PCFShadowMap;R.info.autoReset=true;
  const scene=new T.Scene();scene.fog=new T.FogExp2('#2a3340',.0019);const cam=new T.PerspectiveCamera(74,1,.08,6500);cam.rotation.order='YXZ';cam.layers.enable(1);scene.add(cam);
  const hemi=new T.HemisphereLight('#93aed0','#4a3a34',1.4);scene.add(hemi);hemi.layers.enable(1);const moon=new T.DirectionalLight('#c3d6f2',2.1);scene.add(moon,moon.target);moon.shadow.mapSize.set(1024,1024);Object.assign(moon.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:10,far:150});moon.shadow.bias=-.0006;moon.shadow.normalBias=.05;
  const rim=new T.DirectionalLight('#ff9a5c',1.35);rim.position.set(-80,24,34);scene.add(rim);
  const pool=Array.from({length:4},()=>{const l=new T.PointLight('#ff9a45',0,24,1.6);scene.add(l);return l}),ice=new T.PointLight('#6cc8ff',0,18,1.7),flash=new T.PointLight('#ffd39a',0,14,1.8),green=new T.PointLight('#7dff3a',0,18,1.6);scene.add(ice,flash,green);
- const world=W3.buildWorld(scene);
+ const k0=new Set(scene.children),world=W3.buildWorld(scene);
+ // The city never moves, so its thousands of pieces are placed once and left out of the per-frame bookkeeping
+ {const st=new T.Group(),mv=new Set([world.sky,W3.L.fw]);st.name='still';for(const o of[...scene.children])if(!k0.has(o)&&!mv.has(o))st.add(o);scene.add(st);st.updateMatrixWorld(true);st.traverse(o=>{o.matrixAutoUpdate=false});st.updateMatrixWorld=()=>{};W3.L.still=st}
+ scene.matrixWorldAutoUpdate=false;
+ // zombies cast shadows with their light bodies: at this size nobody can tell, and it is a fifth of the work
+ {const f=R.shadowMap.render;R.shadowMap.render=(l,s,c)=>{const ch=[];if(R.shadowMap.needsUpdate){for(const q of W3.L.lod)if(q.hi.visible){ch.push(q.hi,q.hi.geometry);q.hi.geometry=q.lo.geometry}for(const r of CAST)if(r.root.visible&&r.mesh.geometry!=r.far){ch.push(r.mesh,r.mesh.geometry);r.mesh.geometry=r.far}}f.call(R.shadowMap,l,s,c);for(let i=0;i<ch.length;i+=2)ch[i].geometry=ch[i+1]}}
  {const es=new T.Scene();es.background=new T.Color('#1a2430');const b=(c,x,y,z,w,h,k)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};b('#7fa8d8',0,9,-17,40,12,1.1);b('#ff9450',-17,4,6,18,7,1.9);b('#a9c8f4',-4,18,6,22,14,1.5);b('#ffd0a0',9,3,14,6,8,1.3);b('#ff6a30',17,4,-5,8,5,1.2);const g=new T.PMREMGenerator(R);scene.environment=g.fromScene(es,.03).texture;scene.environmentIntensity=.6}
- let comp,bloom,grade,up,rt;const mir=new T.PerspectiveCamera();mir.layers.set(0);mir.layers.enable(2);const o={R,scene,cam,hemi,moon,rim,pool,ice,flash,green,world,q,pr:1,
+ const gl=R.getContext(),HF=T.HalfFloatType,small=!!gl.getExtension('EXT_color_buffer_float'),fq=new FullScreenQuad(),quad=(m,t)=>{fq.material=m;R.setRenderTarget(t);fq.render(R)},hdr=(w,h,o={})=>new T.WebGLRenderTarget(w,h,small?{type:T.UnsignedInt101111Type,format:T.RGBFormat,...o}:{type:HF,...o});let bloom,grade,up,rt,sc,ldr,ms=-1;const mir=new T.PerspectiveCamera();mir.layers.set(0);mir.layers.enable(2);const o={R,scene,cam,hemi,moon,rim,pool,ice,flash,green,world,q,pr:1,
  // The world is drawn at a comfortable size for the phone, then a last pass rebuilds it at the screen's own resolution:
  // smooth along edges, crisp across them. The scale moves up and down by itself to hold the frame rate (see main.js)
- resize(q){o.q=q;const w=innerWidth,h=innerHeight,dp=Math.min(devicePixelRatio||1,3),lite=q=='low'||o.lite;o.pr=Math.min(dp,q=='high'?2.4:q=='med'?1.85:1.25)*(o.scale||1);for(const m of W3.L.mt||[])m.layers.set(q=='high'?0:1);R.setPixelRatio(dp);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
-  if(!comp){comp=new EffectComposer(R,new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4}));comp.addPass(new RenderPass(scene,cam));bloom=new UnrealBloomPass(new T.Vector2(128,128),.42,.6,1.05);{const m=bloom.materialHighPassFilter,a='vec4 texel = clamp( texture2D( tDiffuse, vUv ), 0.0, 65504.0 );';if(m.fragmentShader.includes(a))m.fragmentShader=m.fragmentShader.replace(a,a+'texel.rgb*=min(1.,2.6/max(max(texel.r,texel.g),max(texel.b,.001)));');else console.warn('bloom clamp missing')}comp.addPass(bloom);
-    grade=new ShaderPass({uniforms:{tDiffuse:{value:null},uT:W3.TM,uCold:{value:0},uHurt:{value:0},uD:W3.DAWN},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform sampler2D tDiffuse;uniform float uT,uCold,uHurt,uD;varying vec2 v;
+ resize(q){o.q=q;const w=innerWidth,h=innerHeight,B=LV[q],k=STEP[o.lv||=0],full=Math.min(devicePixelRatio||1,3);const L=o.L={s:B.s*(k.s||1),m:Math.min(B.m,k.m??9),md:B.md*(k.md||1),sh:B.sh&&(k.sh==null?B.sh:k.sh&&Math.max(B.sh,k.sh)),near:B.near*(k.near||1),far:B.far*(k.far||1),crowd:B.crowd*(k.crowd||1)};
+  o.pr=Math.min(full,q=='high'?2.4:q=='med'?1.85:1.35)*L.s;const dp=Math.max(o.pr,Math.min(full,B.dp,k.dp||3));for(const m of W3.L.mt||[])m.layers.set(q=='high'?0:1);R.setPixelRatio(dp);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  if(!bloom){bloom=new UnrealBloomPass(new T.Vector2(128,128),.42,.6,1.05);{const m=bloom.materialHighPassFilter,a='vec4 texel = clamp( texture2D( tDiffuse, vUv ), 0.0, 65504.0 );';if(m.fragmentShader.includes(a))m.fragmentShader=m.fragmentShader.replace(a,a+'texel.rgb*=min(1.,2.6/max(max(texel.r,texel.g),max(texel.b,.001)));');else console.warn('bloom clamp missing')}bloom.compositeMaterial.uniforms.bloomStrength.value=bloom.strength;bloom.compositeMaterial.uniforms.bloomRadius.value=bloom.radius;bloom.compositeMaterial.uniforms.bloomTintColors.value=bloom.bloomTintColors;
+    const pass=d=>new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,...d});
+    grade=pass({uniforms:{tDiffuse:{value:null},tB:{value:null},uT:W3.TM,uCold:{value:0},uHurt:{value:0},uD:W3.DAWN},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform sampler2D tDiffuse,tB;uniform float uT,uCold,uHurt,uD;varying vec2 v;
     vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-    void main(){vec2 c=v-.5;float r=dot(c,c);vec2 o=c*r*.0035;vec3 t=vec3(texture2D(tDiffuse,v+o).r,texture2D(tDiffuse,v).g,texture2D(tDiffuse,v-o).b);t=aces(t*.92);float l=dot(t,vec3(.299,.587,.114));vec3 sh=mix(vec3(.93,.98,1.12),vec3(1.09,.99,.9),smoothstep(.08,.6,l));t*=mix(sh,vec3(1.),uD);t=mix(vec3(l),t,1.1);t=mix(t,t*vec3(.82,1.,1.2)+vec3(0.,.012,.03),uCold);t=mix(t,t*vec3(1.2,.55,.5),uHurt*.7);t*=1.-r*1.05;t=pow(max(t,0.),vec3(1./2.2));t=mix(t,t*t*(3.-2.*t),.22);gl_FragColor=vec4(t,1.);}`});comp.addPass(grade);o.grade=grade;
-    up=new ShaderPass({uniforms:{tDiffuse:{value:null},uS:{value:new T.Vector2()},uK:{value:.5},uT:W3.TM},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 uS;uniform float uK,uT;varying vec2 v;
+    void main(){vec2 c=v-.5;float r=dot(c,c);vec2 o=c*r*.0035;vec3 t=vec3(texture2D(tDiffuse,v+o).r,texture2D(tDiffuse,v).g,texture2D(tDiffuse,v-o).b)+texture2D(tB,v).rgb;t=aces(t*.92);float l=dot(t,vec3(.299,.587,.114));vec3 sh=mix(vec3(.93,.98,1.12),vec3(1.09,.99,.9),smoothstep(.08,.6,l));t*=mix(sh,vec3(1.),uD);t=mix(vec3(l),t,1.1);t=mix(t,t*vec3(.82,1.,1.2)+vec3(0.,.012,.03),uCold);t=mix(t,t*vec3(1.2,.55,.5),uHurt*.7);t*=1.-r*1.05;t=pow(max(t,0.),vec3(1./2.2));t=mix(t,t*t*(3.-2.*t),.22);gl_FragColor=vec4(t,1.);}`});o.grade=grade;
+    up=pass({defines:{},uniforms:{tDiffuse:{value:null},uS:{value:new T.Vector2()},uK:{value:.5},uE:{value:.85},uT:W3.TM},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 uS;uniform float uK,uT,uE;varying vec2 v;
     vec3 S(vec2 p){return texture2D(tDiffuse,p).rgb;}float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
-    void main(){vec2 px=1./uS,p=v*uS,c=floor(p-.5)+.5,f=p-c;
-     // Catmull-Rom from five bilinear reads
-     vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w12=w1+w2,t0=(c-1.)*px,t3=(c+2.)*px,t12=(c+w2/w12)*px;
-     vec3 a=S(vec2(t12.x,t0.y)),b=S(vec2(t0.x,t12.y)),m=S(t12),d=S(vec2(t3.x,t12.y)),e=S(vec2(t12.x,t3.y));float wa=w12.x*w0.y,wb=w0.x*w12.y,wm=w12.x*w12.y,wd=w3.x*w12.y,we=w12.x*w3.y;
-     vec3 k=(a*wa+b*wb+m*wm+d*wd+e*we)/(wa+wb+wm+wd+we);
+    void main(){vec2 px=1./uS;
      // the four neighbours give the slope of any edge here, and the range the result may not leave
-     vec3 n=S(v+vec2(0.,px.y)),s=S(v-vec2(0.,px.y)),r=S(v+vec2(px.x,0.)),l=S(v-vec2(px.x,0.));float ln=L(n),ls=L(s),lr=L(r),ll=L(l),lm=L(m);vec2 g=vec2(lr-ll,ln-ls);float gl=length(g),hi=max(max(max(ln,ls),max(lr,ll)),lm),lo=min(min(min(ln,ls),min(lr,ll)),lm);
-     vec2 q=vec2(-g.y,g.x)/max(gl,1e-4)*px;float ed=smoothstep(.06,.3,gl)*.55;k=mix(k,(S(v+q*.75)+S(v-q*.75))*.5,ed);
-     vec3 av=(n+s+r+l)*.25;float am=uK*(1.-ed)*(1.-smoothstep(.25,.75,hi-lo));k+=(k-av)*am;k=clamp(k,min(min(min(n,s),min(r,l)),m)-.03,max(max(max(n,s),max(r,l)),m)+.03);
-     k+=(fract(sin(dot(v*987.+uT,vec2(12.9,78.2)))*43758.5)-.5)*.016;gl_FragColor=vec4(k,1.);}`});comp.addPass(up);o.up=up}
-  comp.setPixelRatio(o.pr);comp.setSize(w,h);const bs=q=='low'?.34:.5;bloom.setSize(w*o.pr*bs,h*o.pr*bs);up.uniforms.uS.value.set(Math.floor(w*o.pr),Math.floor(h*o.pr));up.uniforms.uK.value=.95;
-  if(!lite){const s=q=='high'?.75:.5;rt?.dispose();rt=new T.WebGLRenderTarget(Math.round(w*s),Math.round(h*s),{type:T.HalfFloatType});W3.REF.uR.value=rt.texture;W3.REF.uRefl.value=1}else W3.REF.uRefl.value=0;
-  const sh=!lite;if(moon.castShadow!=sh){moon.castShadow=R.shadowMap.enabled=sh;const z=q=='high'?2048:1024;if(moon.shadow.mapSize.x!=z){moon.shadow.mapSize.set(z,z);moon.shadow.map?.dispose();moon.shadow.map=null}scene.traverse(m=>{if(m.material)[].concat(m.material).forEach(x=>x.needsUpdate=true)})}},
- render(){o.n=(o.n||0)+1;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=moon.castShadow&&(o.q=='high'||o.n%2==0);
-  if(o.q!='low'&&!o.lite&&(!o.skip||o.n%2)){cam.updateMatrixWorld();mir.projectionMatrix.copy(cam.projectionMatrix);mir.projectionMatrixInverse.copy(cam.projectionMatrixInverse);const S=new T.Matrix4().makeScale(1,-1,1);mir.matrixAutoUpdate=false;mir.matrixWorldAutoUpdate=false;mir.matrixWorld.multiplyMatrices(S,cam.matrixWorld).multiply(new T.Matrix4().makeScale(1,-1,1));mir.matrixWorldInverse.copy(mir.matrixWorld).invert();
+     vec3 m=S(v),n=S(v+vec2(0.,px.y)),s=S(v-vec2(0.,px.y)),r=S(v+vec2(px.x,0.)),l=S(v-vec2(px.x,0.));float ln=L(n),ls=L(s),lr=L(r),ll=L(l),lm=L(m);vec2 g=vec2(lr-ll,ln-ls);float gl=length(g),hi=max(max(max(ln,ls),max(lr,ll)),lm),lo=min(min(min(ln,ls),min(lr,ll)),lm);vec3 k=m;
+     // flat areas are done already; only where there is detail is it worth six or nine more reads
+     if(hi-lo>.03){
+      // Catmull-Rom from five bilinear reads
+      vec2 p=v*uS,c=floor(p-.5)+.5,f=p-c,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w12=w1+w2,t0=(c-1.)*px,t3=(c+2.)*px,t12=(c+w2/w12)*px;
+      float wa=w12.x*w0.y,wb=w0.x*w12.y,wm=w12.x*w12.y,wd=w3.x*w12.y,we=w12.x*w3.y;
+      k=(S(vec2(t12.x,t0.y))*wa+S(vec2(t0.x,t12.y))*wb+S(t12)*wm+S(vec2(t3.x,t12.y))*wd+S(vec2(t12.x,t3.y))*we)/(wa+wb+wm+wd+we);
+      float ed=smoothstep(.05,.2,gl);
+      // slide along the edge, further the closer it lies to level or upright, which is where the stairs are longest
+      if(ed>.01){vec2 t=vec2(-g.y,g.x);t=clamp(t/(min(abs(t.x),abs(t.y))+gl*.06),-6.,6.)*px;vec3 A=(S(v+t*.17)+S(v-t*.17))*.5,Z=A*.5+(S(v+t*.5)+S(v-t*.5))*.25;float lz=L(Z);k=mix(k,lz<lo||lz>hi?A:Z,ed*uE);}
+      float am=uK*(1.-ed*uE)*(1.-smoothstep(.25,.75,hi-lo));k+=(k-(n+s+r+l)*.25)*am;k=clamp(k,min(min(min(n,s),min(r,l)),m)-.03,max(max(max(n,s),max(r,l)),m)+.03);}
+     k+=(fract(sin(dot(v*987.+uT,vec2(12.9,78.2)))*43758.5)-.5)*.016;gl_FragColor=vec4(k,1.);}`});o.up=up}
+  const W=o.w=Math.floor(w*o.pr),H=o.h=Math.floor(h*o.pr),n=q=='high'&&o.lv<2?4:0;if(n!=ms){sc?.dispose();sc=hdr(4,4,{samples:n});ms=n}ldr??=new T.WebGLRenderTarget(4,4,{depthBuffer:false});sc.setSize(W,H);ldr.setSize(W,H);bloom.setSize(W*.5,H*.5);up.uniforms.uS.value.set(W,H);up.uniforms.uK.value=.95;up.uniforms.uE.value=n?.55:.9;
+  if(L.m){const z=q=='high'?.75:.5,a=Math.round(w*z),b=Math.round(h*z);if(!rt)rt=hdr(a,b);else rt.setSize(a,b);W3.REF.uR.value=rt.texture;W3.REF.uRefl.value=1}else W3.REF.uRefl.value=0;
+  const sh=!!L.sh;if(moon.castShadow!=sh){moon.castShadow=R.shadowMap.enabled=sh;scene.traverse(m=>{if(m.material)[].concat(m.material).forEach(x=>x.needsUpdate=true)})}const z=q=='high'?2048:1024;if(moon.shadow.mapSize.x!=z){moon.shadow.mapSize.set(z,z);moon.shadow.map?.dispose();moon.shadow.map=null}},
+ render(){o.n=(o.n||0)+1;R.shadowMap.autoUpdate=false;const L=o.L;R.shadowMap.needsUpdate=!!L.sh&&(o.n%L.sh==0||!moon.shadow.map);scene.updateMatrixWorld();R.info.autoReset=false;R.info.reset();
+  if(L.m&&(L.m>1||o.n%2)){mir.projectionMatrix.copy(cam.projectionMatrix);mir.projectionMatrixInverse.copy(cam.projectionMatrixInverse);const S=new T.Matrix4().makeScale(1,-1,1);mir.matrixAutoUpdate=false;mir.matrixWorldAutoUpdate=false;mir.matrixWorld.multiplyMatrices(S,cam.matrixWorld).multiply(new T.Matrix4().makeScale(1,-1,1));mir.matrixWorldInverse.copy(mir.matrixWorld).invert();
    // flipping y twice keeps winding intact; the lookup flips it back
    W3.REF.uRM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mir.projectionMatrix).multiply(mir.matrixWorldInverse);
-   const tm=R.toneMapping,sn=R.shadowMap.needsUpdate;R.toneMapping=T.NoToneMapping;R.shadowMap.needsUpdate=false;const vis=o.vm&&o.vm.visible;if(o.vm)o.vm.visible=false;const cx=cam.position.x,cz=cam.position.z;W3.farCull(cx,cz,o.q=='high'?520:220);R.setRenderTarget(rt);R.clear();R.render(scene,mir);W3.farCull(cx,cz,cam.position.y>20?1e9:1150);R.setRenderTarget(null);if(o.vm)o.vm.visible=vis;R.toneMapping=tm;R.shadowMap.needsUpdate=sn}
-  comp.render()}};return o}
+   const tm=R.toneMapping,sn=R.shadowMap.needsUpdate;R.toneMapping=T.NoToneMapping;R.shadowMap.needsUpdate=false;const vis=o.vm&&o.vm.visible;if(o.vm)o.vm.visible=false;const cx=cam.position.x,cz=cam.position.z;W3.farCull(cx,cz,L.md+90);W3.nearCull(cx,cz,Math.min(L.md,L.far));R.setRenderTarget(rt);R.clear();R.render(scene,mir);if(o.vm)o.vm.visible=vis;R.toneMapping=tm;R.shadowMap.needsUpdate=sn}
+  {const p=cam.position,hi=p.y>20;W3.farCull(p.x,p.z,hi?1e9:1240);W3.nearCull(p.x,p.z,hi?1e9:L.far)}
+  const u=bloom,h=u.renderTargetsHorizontal,v=u.renderTargetsVertical;R.setRenderTarget(sc);R.clear();R.render(scene,cam);
+  // depth is finished with: telling the chip saves it writing the whole thing out to memory
+  if(!sc.samples)gl.invalidateFramebuffer(gl.FRAMEBUFFER,[gl.DEPTH_ATTACHMENT]);
+  const tm=R.toneMapping;R.toneMapping=T.NoToneMapping;u.highPassUniforms.tDiffuse.value=sc.texture;u.highPassUniforms.luminosityThreshold.value=u.threshold;quad(u.materialHighPassFilter,u.renderTargetBright);let a=u.renderTargetBright;
+  for(let i=0;i<u.nMips;i++){const m=u.separableBlurMaterials[i],c=m.uniforms;c.colorTexture.value=a.texture;c.direction.value=UnrealBloomPass.BlurDirectionX;quad(m,h[i]);c.colorTexture.value=h[i].texture;c.direction.value=UnrealBloomPass.BlurDirectionY;quad(m,v[i]);a=v[i]}
+  quad(u.compositeMaterial,h[0]);grade.uniforms.tDiffuse.value=sc.texture;grade.uniforms.tB.value=h[0].texture;quad(grade,ldr);up.uniforms.tDiffuse.value=ldr.texture;quad(up,null);R.toneMapping=tm}};return o}
