@@ -1,5 +1,13 @@
 # What's new
 
+## 0.12.1
+- No more black flash when the game adjusts itself to your phone.
+- No more freezes when you switch guns, call the bear or meet a new zombie: all of it is prepared on the loading screen.
+- Zombies move smoothly. Their limbs no longer snap, they step over curbs instead of jumping, and they never spawn inside
+  each other. Any that turn up in front of you climb out of the ground.
+- Walking along the water no longer shakes the view.
+- Steadier shadows and reflections while you move.
+
 ## 0.12.0
 - Much faster. The same picture now takes about a third of the work, with every character kept at full detail up close.
 - When a phone still struggles, the game eases reflections, shadows, distance and crowd size along with sharpness, and
