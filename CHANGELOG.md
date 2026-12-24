@@ -1,5 +1,9 @@
 # What's new
 
+## 0.13.1
+- Zombies you shoot or cut down keep their clothes and wounds. Their bodies used to turn into pale, blank figures.
+- The flash when a hit lands is softer.
+
 ## 0.13.0
 - Clips. Tap the camera button and the last 10 seconds go to your gallery as a video with sound, ready to share. The buttons
   and bars stay out of the picture; speech bubbles, boss names and shouts stay in.
