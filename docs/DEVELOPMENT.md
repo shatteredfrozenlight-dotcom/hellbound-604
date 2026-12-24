@@ -58,17 +58,19 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/data.js` | All the numbers: weapons, combo steps, abilities, upgrades, enemies |
 | `src/guns.js` | The five firearms and their moving parts |
 | `src/actors.js` | Blades, the bear, ice, shards, tracers and the blade trail |
-| `src/rig.js` | Characters: skinning, poses, the hero's face, zombies, Kilo |
+| `src/rig.js` | Characters: skinning, poses, the skin and cloth material, zombies, bosses |
+| `src/figs.js` | Unpacks the models and their textures |
 | `src/world.js` | The city, landmarks, collision, street names and pathfinding |
 | `src/gore.js` | Blood, chunks and limbs |
 | `src/voice.json` | The bosses' recorded lines, made by `tools/voice.py` |
 | `src/gfx.js` | Renderer: wet-street reflections, bloom, colour grade, frost, upscaling to the screen's own resolution |
 | `src/net.js` | The co-op mesh (WebRTC data channels) |
 | `android/` | The app shell: a full-screen WebView, plus `Lan.java`, which finds nearby phones over Wi-Fi |
-| `tools/sculpt.mjs` | Sculpts the characters into `src/figs.json` |
+| `tools/people.py` | Builds the characters into `src/people.json` |
+| `tools/sculpt.mjs` | Sculpts the cars into `src/figs.json` |
 | `geo/prep.py` | Turns city block outlines into `src/geo.json` |
 
-Each zombie is sculpted twice, a detailed model for up close and a light one for further away. Trees and cars work the same way.
+Each zombie has two models, a detailed one for up close and a light one for further away. Trees and cars work the same way.
 
 The world is drawn at up to 2.4x (Best), 1.85x (Balanced) or 1.25x (Fast) the page size, then upscaled and sharpened to the
 screen's real resolution. `pace()` in `src/main.js` lowers that a step when frames are slow and raises it again later; it
@@ -89,9 +91,18 @@ capped. `test/fuzz.py` checks this. When a message changes shape, raise the `HB5
 
 ## Rebuilding the characters
 
-`src/figs.json` is already built. If you change `tools/sculpt.mjs`, run `npm run figures`, or name the ones to rebuild:
-`node tools/sculpt.mjs hero,fist`. The head comes from `tools/head.json`, which `tools/head/head.py` makes from the
-[MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh and targets.
+`src/people.json` is already built. To change someone, edit `tools/cast.py` and run `npm run people`, or name the ones to rebuild:
+`python3 tools/people.py hero fist`. The top of `tools/people.py` lists what it needs, including where to get the MakeHuman models.
+
+| File | Job |
+|---|---|
+| `tools/cast.py` | Who is who: build, face, clothes, hair, wounds |
+| `tools/people.py` | Shapes the body, fits the clothes and the skeleton, bakes the textures, trims the model |
+| `tools/paint.py` | Skin, rot, blood, cloth and hair |
+| `tools/gear.py` | Hats, vests, belts and the hero's kit |
+| `tools/beast.py` | The bosses' heads, outfits and fur |
+
+Only assets on MakeHuman's own CC0 list are allowed; `people.py` refuses anything else.
 
 ## Changing what the bosses say
 

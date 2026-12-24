@@ -1,0 +1,297 @@
+"""Hats, vests, belts, armour: modelled as solids wrapped around the dressed body, then cut out, unwrapped and painted."""
+import numpy as np,xatlas
+from scipy.spatial import cKDTree
+from skimage.measure import marching_cubes
+import paint
+sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+mx=np.maximum;mn=np.minimum
+def smin(a,b,k):h=np.clip(.5+.5*(b-a)/k,0,1);return b+(a-b)*h-k*h*(1-h)
+def rbox(p,c,s,r=.004,ry=0,rx=0,rz=0):
+  q=p-np.asarray(c)
+  for a,i,j in((ry,0,2),(rx,1,2),(rz,0,1)):
+    if a:ca,sa=np.cos(a),np.sin(a);q=q.copy();q[:,i],q[:,j]=ca*q[:,i]-sa*q[:,j],sa*q[:,i]+ca*q[:,j]
+  d=np.abs(q)-np.asarray(s)+r;return np.linalg.norm(mx(d,0),axis=1)+mn(d.max(1),0)-r
+def cap(p,a,b,r,r2=None):
+  a=np.asarray(a,float);b=np.asarray(b,float);ab=b-a;t=np.clip(((p-a)@ab)/(ab@ab),0,1);return np.linalg.norm(p-a-t[:,None]*ab,axis=1)-(r if r2 is None else r+(r2-r)*t)
+def ell(p,c,r):q=(p-np.asarray(c))/np.asarray(r);l=np.linalg.norm(q,axis=1);return (l-1)*min(r)
+def cone(p,a,b,r):a=np.asarray(a,float);b=np.asarray(b,float);ab=b-a;L=np.linalg.norm(ab);u=ab/L;t=(p-a)@u;w=np.linalg.norm(p-a-t[:,None]*u,axis=1);return mx(w-r*(1-t/L),mx(-t,t-L))
+class Wrap:
+  """signed distance to what the figure is already wearing"""
+  def __init__(s,parts,kinds=('skin','cloth','shoe')):
+    P=[];N=[]
+    for p in parts:
+      if p.kind not in kinds or p.name in('mouth','sock'):continue
+      T=np.concatenate([p.F[:,[0,1,2]],p.F[:,[0,2,3]]]) if p.F.shape[1]==4 else p.F;A=p.P[T];n=p.N[T];
+      for w in((1,0,0),(0,1,0),(0,0,1),(.33,.33,.34),(.5,.5,0),(0,.5,.5),(.5,0,.5),(.66,.17,.17),(.17,.66,.17),(.17,.17,.66)):w=np.array(w)[None,:,None];P.append((A*w).sum(1));N.append((n*w).sum(1))
+    s.P=np.concatenate(P);s.N=np.concatenate(N);s.N/=np.maximum(np.linalg.norm(s.N,axis=1,keepdims=True),1e-9);s.t=cKDTree(s.P)
+  def __call__(s,p,k=6):
+    d,i=s.t.query(p,k=k);e=((p[:,None]-s.P[i])*s.N[i]).sum(2);w=1/(d+1e-4);side=(e*w).sum(1)/w.sum(1);out=side>0;return np.where(out,mn(d[:,0],np.abs(side)+d[:,0]*.4),-d[:,0])
+def solid(f,lo,hi,res):
+  lo=np.asarray(lo,float);n=np.ceil((np.asarray(hi)-lo)/res).astype(int)+1;g=np.stack(np.meshgrid(*[lo[i]+np.arange(n[i])*res for i in range(3)],indexing='ij'),-1).reshape(-1,3);d=np.empty(len(g))
+  for i in range(0,len(g),400000):d[i:i+400000]=f(g[i:i+400000])
+  v,t,_,_=marching_cubes(d.reshape(n),0,spacing=(res,)*3);v=v+lo
+  # pull vertices onto the surface and read true normals
+  e=res*.35;G=lambda p:np.stack([f(p+np.eye(3)[i]*e)-f(p-np.eye(3)[i]*e) for i in range(3)],1)
+  for _ in range(2):N=G(v);N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9);v=v-N*np.clip(f(v),-res,res)[:,None]*.8
+  N=G(v);N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9);t=t[:,::-1] if np.einsum('ij,ij->i',np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]),N[t[:,0]]).sum()<0 else t;return v,t,N
+def trim(v,t,N,n):
+  import json,subprocess,os;import people as K
+  if len(t)<=n:return v,t,N
+  np.concatenate([v,N,np.zeros((len(v),2))],1).astype(np.float32).tofile('/tmp/_v.bin');t.astype(np.uint32).tofile('/tmp/_i.bin');np.zeros(len(t),np.uint32).tofile('/tmp/_p.bin');json.dump(dict(target=int(n),w=[1]),open('/tmp/_j.json','w'));subprocess.check_call(['node',K.HERE+'/simplify.mjs',K.MO]);T=np.fromfile('/tmp/_o.bin',np.uint32).reshape(-1,3);u,i=np.unique(T,return_inverse=True);return v[u],i.reshape(-1,3),N[u]
+def part(name,f,lo,hi,res,tri,col,W,size=(200,200),weights=None,bone=None,rough=.6,metal=0,pat=None,mats=None,slot=0,glow=0,wrap=None):
+  """f: solid. col or mats(P,N)->rgb,height,rough. W: skin weights from the nearest clothing, or one bone"""
+  import people as K
+  v,t,N=trim(*solid(f,lo,hi,res),tri);vm,ix,uv=xatlas.parametrize(v.astype(np.float32),t.astype(np.uint32),N.astype(np.float32));P=v[vm];N=N[vm]
+  if bone:w=np.zeros((len(P),17));w[:,K.BI[bone]]=1
+  else:d,i=W['tree'].query(P,k=6);k=1/(d+1e-3)**2;w=(W['w'][i]*k[...,None]).sum(1);w/=w.sum(1,keepdims=True)
+  def pt(p,o,src,P,N,ao,L,K):
+    s=o.get('seed',1)+11
+    P0=P+np.array([0,L['lo'],0],np.float32)
+    if mats:c,h=mats(P0,N,K,L)
+    else:c=np.repeat(K.hx(col)[None],len(P),0);h=np.full(len(P),.5,np.float32)
+    n2=K.fbm(P,70,4,0,s);n=K.fbm(P,16,4,0,s+1);c=c*(.86+.28*n2)[:,None];h=h+(n2-.5)*.12;ed=sm(.55,.85,n2);c=K.mix(c,c*1.5+.03,ed*.22)
+    if o.get('dead',1)>0:
+      c=K.mix(c,c*np.array([.45,.38,.30],np.float32)+np.array([.02,.016,.01],np.float32),sm(.45,.7,n)*.75*o.get('dirt',.8));b,fr=paint.blood(P,L,o,K);c=K.mix(c,K.mix(np.array([.11,.010,.008],np.float32)[None].repeat(len(P),0),np.array([.32,.02,.015],np.float32),fr),b*.85)
+      if o.get('frost'):f_=sm(.5,.8,n*.55+mx(N[:,1],0)*.5+n2*.2)*o['frost'];c=K.mix(c,np.array([.82,.91,.97],np.float32),f_*.85)
+    return np.concatenate([paint.shade(c,ao,1.,(.6,.6,.7)).clip(0,1),np.ones((len(P),1),np.float32)],1),h
+  print('     +',name,len(P),'v',len(ix),'t');return K.Part(name,P,ix.astype(int),uv.astype(float),None,w,slot,size,N=N,kind='gear',rough=rough,metal=metal,paint=pt,col=np.ones(3),glow=glow)
+def ctx(V,Vg,Nf,parts):
+  import people as K
+  P=np.concatenate([p.P for p in parts if p.kind in('skin','cloth','shoe') and p.name not in('mouth','sock')]);w=np.concatenate([p.W for p in parts if p.kind in('skin','cloth','shoe') and p.name not in('mouth','sock')]);_,J=K.skeleton(Vg);e=[p for p in parts if p.kind=='eye'][0].P;hd=Vg[(K.BW[:,K.BI['head']]>.9)][:];hd=hd[:];b=Vg[np.unique(K.BF[K.REG=='head'])];b=b[b[:,1]>J['head'][1]+.06]
+  return dict(tree=cKDTree(P),w=w,J=J,eL=e[e[:,0]<0].mean(0),eR=e[e[:,0]>0].mean(0),top=b[:,1].max(),front=b[:,2].min(),back=b[:,2].max(),side=np.abs(b[(b[:,1]>e[:,1].mean()+.03)][:,0]).max(),D=Wrap(parts),H=Wrap([p for p in parts if p.name=='head']))
+WEB=lambda f=900:(lambda P,K:.5+.12*np.sin(P[:,1]*f)*np.sin((P[:,0]+P[:,2])*f))
+# ---------------------------------------------------------------- things to wear
+def beanie(c1,c2=None,slouch=.0):
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);y0=C['eL'][1]+.032;zc=(C['front']+C['back'])/2;top=C['top'];D=C['H']
+    def f(p):
+      d=D(p);tilt=(p[:,2]-zc)*.38;yy=p[:,1]+tilt;rib=.0016*np.sin(np.arctan2(p[:,0],p[:,2]-zc)*46);crown=ell(p,[0,top-.075,zc],[C['side']+.013,.098+slouch,(C['back']-C['front'])/2+.010]);sh=mn(d-.012,crown)-rib;cuff=mx(d-.021-rib,np.abs(yy-y0-.022)-.026);return mx(smin(mx(sh,-(yy-y0-.004)),cuff,.006),-(d-.001))
+    return[part('beanie',f,[-.12,y0-.09,C['front']-.05],[.12,top+.06+slouch,C['back']+.05],.0045,900,c1,C,(150,150),bone='head',rough=.92,mats=lambda P,N,K,L:(np.where(((P[:,1]+(P[:,2]-zc)*.38)<y0+.048)[:,None],K.hx(c2 or c1),K.hx(c1))*np.ones((len(P),1),np.float32),.5+.18*np.sin(np.arctan2(P[:,0],P[:,2]-zc)*46*2)+.1*np.sin(P[:,1]*1500)))]
+  return g
+def bucket(c1,c2):
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);y0=C['eL'][1]+.045;zc=(C['front']+C['back'])/2;top=C['top'];a=C['side']+.012;b=(C['back']-C['front'])/2+.008
+    def f(p):
+      q=np.hypot(p[:,0]/a,(p[:,2]-zc)/b);r=(q-1)*a;tp=.012*np.clip((p[:,1]-y0)/.09,0,1);crown=mx(r+tp,mx(p[:,1]-top-.014,y0-p[:,1]))-.003;th=np.arctan2(p[:,0],p[:,2]);br=mx(np.abs(p[:,1]-(y0+.006-np.clip(r,0,1)*.62+.004*np.sin(th*5)))-.0026,mx(r-.052,-r-.004));ins=mx(r+tp+.006,p[:,1]-top-.006);return mx(smin(crown,br,.006),-ins)
+    def m(P,N,K,L):
+      band=np.abs(P[:,1]-y0-.02)<.010;r=(np.hypot(P[:,0]/a,(P[:,2]-zc)/b)-1)*a;st=.5+.16*np.sin(r*900)*(r>.004)+.06*np.sin(P[:,1]*1400);return np.where(band[:,None],K.hx(c2),K.hx(c1)).astype(np.float32),st.astype(np.float32)
+    return[part('bucket',f,[-.17,y0-.05,C['front']-.08],[.17,top+.03,C['back']+.08],.0045,1300,c1,C,(180,150),bone='head',rough=.85,mats=m)]
+  return g
+def shades(frame,lens,h=.019,rnd=.011):
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);e=(C['eL']+C['eR'])/2;w=abs(C['eR'][0]);zf=min(C['eL'][2],C['eR'][2])-.021
+    def lensf(p,g=0.):
+      q=p.copy();q[:,0]=np.abs(q[:,0]);cz=zf+q[:,0]**2*3.4;return mx(rbox(np.stack([q[:,0],q[:,1],q[:,2]*0],1),[w+.001,e[1]-.002,0],[.027+g,h+g,1],rnd),np.abs(q[:,2]-cz)-.0026-g*.35)
+    def fr(p):
+      q=p.copy();q[:,0]=np.abs(q[:,0]);rim=mx(lensf(p,.0032),-lensf(p,-.0004)-0*q[:,0]);br=cap(q,[0,e[1]+.005,zf],[w-.024,e[1]+.005,zf+.001],.0026);xt=w+.031;tm=cap(q,[xt,e[1]+.006,zf+xt**2*3.4],[C['side']+.004,e[1]+.004,e[2]+.095],.0026,.0032);return mn(mn(rim,br),tm)
+    def lens_():
+      # two smooth curved sheets, rather than carved solids, so the reflections run clean
+      import people as K
+      P=[];N=[];F=[];U=[]
+      for s in(-1,1):
+        o=len(P);nr,na=5,28
+        for r in range(nr+1):
+          for a in range(na):
+            t=a/na*2*np.pi;c,q=np.cos(t),np.sin(t);k=4.5;m=(abs(c)**k+abs(q)**k)**(-1/k);u,v=c*m*r/nr,q*m*r/nr;x=w+.001+u*.0275;y=e[1]-.002+v*h*1.02;P.append([s*x,y,zf+x*x*3.4-.001]);n=np.array([-s*0-s*x*-6.8*1,-v*.25,-1.]);n[0]=s*(x*6.8+u*.25);N.append(n/np.linalg.norm(n));U.append([u*.5+.5,v*.5+.5])
+        for r in range(nr):
+          for a in range(na):
+            b=(a+1)%na;i,j,k_,l=o+r*na+a,o+r*na+b,o+(r+1)*na+b,o+(r+1)*na+a;F+=[[i,j,k_],[i,k_,l]] if s<0 else[[i,k_,j],[i,l,k_]]
+      P=np.array(P);W=np.zeros((len(P),17));W[:,K.BI['head']]=1
+      def pt(p,o,src,P_,N_,ao,L,K):g=sm(-.02,.02,P_[:,1]+L['lo']-e[1])[:,None].astype(np.float32);c=K.hx(lens)*(.7+g*1.5);return np.concatenate([c.clip(0,1).astype(np.float32),np.ones((len(P_),1),np.float32)],1),np.full(len(P_),.5,np.float32)
+      return K.Part('lens',P,np.array(F),np.array(U),None,W,0,(60,40),N=np.array(N),kind='gear',rough=.08,metal=.35,paint=pt,col=np.ones(3),glow=0)
+    lo=[-.10,e[1]-.045,zf-.02];hi=[.10,e[1]+.04,e[2]+.11];return[lens_(),part('frame',fr,lo,hi,.0024,900,frame,C,(70,50),bone='head',rough=.3)]
+  return g
+def goggles(strap,lens):
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);e=(C['eL']+C['eR'])/2;D=C['H'];z0=e[2]-.02
+    def f(p):q=p.copy();q[:,0]=np.abs(q[:,0]);d=D(p);return mx(mx(d-.026,-(d-.002)),mx(rbox(np.stack([q[:,0],q[:,1],q[:,2]*0],1),[0,e[1]+.002,0],[.078,.040,1],.028),q[:,2]-e[2]-.035))
+    def ln(p):q=p.copy();q[:,0]=np.abs(q[:,0]);d=D(p);return mx(mx(d-.031,-(d-.02)),mx(rbox(np.stack([q[:,0],q[:,1],q[:,2]*0],1),[0,e[1]+.002,0],[.068,.031,1],.022),q[:,2]-e[2]-.02))
+    def st(p):d=D(p);return mx(mx(d-.009,-(d-.001)),mx(np.abs(p[:,1]-e[1]-.002)-.017,-(p[:,2]-e[2]-.015)))
+    lo=[-.12,e[1]-.06,C['front']-.06];hi=[.12,e[1]+.06,C['back']+.03];return[part('gogframe',f,lo,hi,.0042,500,'#17191d',C,(70,60),bone='head',rough=.5),part('goglens',ln,lo,hi,.004,260,lens,C,(70,50),bone='head',rough=.05,metal=.7),part('gogstrap',st,lo,hi,.004,320,strap,C,(120,40),bone='head',rough=.9)]
+  return g
+def policecap(c='#141a26'):
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);y0=C['eL'][1]+.046;zc=(C['front']+C['back'])/2;a=C['side']+.008;b=(C['back']-C['front'])/2+.006
+    def f(p):
+      th=(p[:,2]-zc)*.16;y=p[:,1]+th;q=np.hypot(p[:,0]/a,(p[:,2]-zc)/b);r=(q-1)*a;band=mx(np.abs(y-y0-.018)-.020,mx(r-.004,-r-.004));cr=mx(np.hypot(mx(r-.022,0),(y-y0-.052)*1.5)-.020,-99);disc=mx(r-.024,np.abs(y-y0-.054)-.0135)-.004;slope=mx(mx(r-.004-(y-y0-.03)*1.1,y-y0-.056),y0+.03-y);v=mx(mx(np.abs(y-y0-.004+np.clip(-(p[:,2]-zc)-b*.72,0,1)*.62)-.0024,r-.046+np.abs(p[:,0])**2*4.2),mx(-r-.002,p[:,2]-zc+b*.42));return mn(smin(mn(band,slope),disc,.006),v)
+    def bd(p):return mn(ell(p,[0,y0+.044,zc-b-.018],[.014,.019,.006]),1e9)
+    def m(P,N,K,L):
+      y=P[:,1]+(P[:,2]-zc)*.16;q=np.hypot(P[:,0]/a,(P[:,2]-zc)/b);r=(q-1)*a;band=(np.abs(y-y0-.018)<.013)&(np.abs(r)<.008);vis=(y<y0+.006)&(P[:,2]<zc-b*.4)&(r>.004);col=np.where(band[:,None],K.hx('#7a1c22'),np.where(vis[:,None],K.hx('#08090b'),K.hx(c))).astype(np.float32);return col,(.5+.05*np.sin(P[:,1]*1500)).astype(np.float32)
+    lo=[-.16,y0-.05,C['front']-.09];hi=[.16,y0+.11,C['back']+.06];return[part('pcap',f,lo,hi,.0045,1500,c,C,(200,160),bone='head',rough=.6,mats=m),part('badge',bd,[-.03,y0,zc-b-.05],[.03,y0+.08,zc-b+.01],.003,90,'#c9a24a',C,(30,34),bone='head',rough=.28,metal=.9)]
+  return g
+def vest(c='#12161c',pouch=True,plate=True,hi=.0,label=None,trimc=None,mol=True):
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=C['D'];J=C['J'];ys=J['shL'][1];yb=J['spine'][1]-.005;xs=abs(J['shL'][0])
+    def body(p):
+      d=D(p);ax=np.abs(p[:,0]);arm=mx(ax-(xs-.028)-np.clip(ys-.10-p[:,1],0,.10)*.55,-99);neck=np.hypot(p[:,0]*1.0,(p[:,1]-(ys+.075))*.85+np.clip(-p[:,2]-.02,0,1)*.9)-.092;return mx(mx(d-.026,-(d-.003)),mx(mx(arm,yb-p[:,1]),mx(p[:,1]-ys-.075,-neck)))
+    P=[];pl=[]
+    def plates(p):
+      o=np.full(len(p),9.);d=D(p)
+      if plate:
+        for s in(-1,1):o=mn(o,mx(mx(d-.041,-(d-.02)),mx(rbox(np.stack([p[:,0],p[:,1],p[:,2]*0],1),[0,(ys+yb)/2+.012,0],[.112,.128,1],.03),p[:,2]*s+.02)))
+      if pouch:
+        for x,w,h,y in((-.078,.030,.052,yb+.072),(-.008,.030,.052,yb+.072),(.062,.030,.052,yb+.072),(.082,.022,.030,ys-.075)):o=mn(o,mx(mx(d-.066,-(d-.03)),mx(rbox(np.stack([p[:,0],p[:,1],p[:,2]*0],1),[x,y,0],[w,h,1],.008),p[:,2]+.03)))
+      return o
+    f=lambda p:mn(body(p),plates(p))
+    def m(P_,N,K,L):
+      d=np.zeros(len(P_));col=np.repeat(K.hx(c)[None],len(P_),0);y=P_[:,1];h=.5+.10*np.sin(P_[:,0]*1900)*np.sin(y*1900)
+      if mol:r=((y-yb)/.026)%1;w=sm(.0,.12,r)*sm(.62,.5,r);inn=(np.abs(P_[:,0])<.115)&(y<ys-.02);st=sm(.42,.5,np.abs(((P_[:,0]/.038)%1)-.5));h=h+np.where(inn,w*.35-w*st*.25,0);col=K.mix(col,col*.62,np.where(inn,(1-w)*.75+w*st*.4,0).astype(np.float32))
+      if hi:s=np.abs(y-(yb+.155))<.018;col[s]=K.hx('#cfd6d8')
+      if trimc:s=(np.abs(P_[:,0])>.118)&(np.abs(P_[:,0])<.126);col[s]=K.hx(trimc)
+      if label:
+        import cv2
+        for s,(tx,yy,ww) in label.items():
+          im=np.zeros((64,256),np.uint8);(tw,th),_=cv2.getTextSize(tx,cv2.FONT_HERSHEY_DUPLEX,1.7,4);cv2.putText(im,tx,((256-tw)//2,(64+th)//2),cv2.FONT_HERSHEY_DUPLEX,1.7,255,4,cv2.LINE_AA);yc=yb+yy;ok=(P_[:,2]*s>.03)&(np.abs(y-yc)<ww/8)&(np.abs(P_[:,0])<ww/2)&(N[:,2]*s>.3);u=((P_[:,0]*s)/ww+.5)*255;v=(.5-(y-yc)/(ww/4))*63;a=im[v.clip(0,63).astype(int),u.clip(0,255).astype(int)]/255.;pn=(np.abs(y-yc)<ww/8)&ok;col[pn]=K.hx('#0b0d10');h=np.where(pn,.62,h);col=K.mix(col,K.hx('#dfe6ea'),np.where(ok,a,0).astype(np.float32))
+      return col.astype(np.float32),h.astype(np.float32)
+    lo=[-.26,yb-.02,-.26];hi_=[.26,ys+.10,.26];return[part('vest',f,lo,hi_,.0062,3200,c,C,(330,330),rough=.8,mats=m)]
+  return g
+def belt(c='#15120f',kit=True,y=.055,buckle='#8d949a',w=.022):
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=C['D'];yc=C['J']['hips'][1]+y;tl=lambda p:p[:,1]-yc+p[:,2]*.10
+    def f(p):
+      d=D(p);o=mx(mx(d-.012,-(d+.004)),np.abs(tl(p))-w)
+      if kit:
+        for a,ww,hh,t in((-1.25,.030,.045,.050),(-.62,.026,.036,.040),(.62,.026,.036,.040),(1.35,.034,.075,.052),(2.5,.030,.040,.044),(-2.4,.034,.030,.044)):
+          an=np.arctan2(p[:,0],-p[:,2]);da=(an-a+np.pi)%(2*np.pi)-np.pi;o=mn(o,mx(mx(d-t,-(d-.004)),mx(np.abs(da)*.155-ww,np.abs(p[:,1]-yc+hh*.35)-hh)))
+      return o
+    r=[part('belt',f,[-.27,yc-.14,-.27],[.27,yc+.07,.27],.0055,1500 if kit else 600,c,C,(230,110),rough=.42)]
+    zf=None;q=C['D'].P;k=(np.abs(q[:,0])<.03)&(np.abs(q[:,1]-yc)<.02);zf=q[k][:,2].min();r.append(part('buckle',lambda p:rbox(p,[0,yc,zf-.014],[.024,w*.95,.005],.003),[-.04,yc-.04,zf-.03],[.04,yc+.04,zf+.01],.0035,60,buckle,C,(30,26),bone='hips',rough=.25,metal=.9));return r
+  return g
+def pillow(c):
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);n=C['J']['head']+[0,-.045,.012]
+    def f(p):q=np.hypot(p[:,0],(p[:,2]-n[2])*.95);a=np.hypot(q-.088,(p[:,1]-n[1]-.0+p[:,2]*-.25)*.92)-.043;gap=mx(-(p[:,2]-n[2]+.075),np.abs(p[:,0])-.030);return mx(a,-gap)
+    return[part('pillow',f,[-.16,n[1]-.09,n[2]-.16],[.16,n[1]+.09,n[2]+.16],.006,900,c,C,(130,130),bone='chest',rough=.95)]
+  return g
+def chain(c='#d9a441'):
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=C['D'];ys=C['J']['shL'][1]
+    def f(p):
+      ax=np.abs(p[:,0]);yl=ys+.035-.165*np.clip(1-ax/.115,0,1)**.8;d=D(p);s=np.arctan2(ax,1)*300;return mx(mx(d-.010,-(d-.001)),mx(np.abs(p[:,1]-yl)-.011-.003*np.sin(p[:,1]*330+ax*200),np.maximum(p[:,2],ax-.13)))
+    q=D.P;k=(np.abs(q[:,0])<.03)&(np.abs(q[:,1]-(ys-.155))<.03);z=q[k][:,2].min();md=lambda p:mx(np.hypot(p[:,0],p[:,1]-(ys-.155))-.032,np.abs(p[:,2]-z+.008)-.006)
+    return[part('chain',f,[-.17,ys-.17,-.25],[.17,ys+.08,.05],.0042,900,c,C,(110,90),rough=.25,metal=.95),part('medal',md,[-.05,ys-.2,z-.03],[.05,ys-.1,z+.01],.004,140,c,C,(44,44),bone='chest',rough=.22,metal=.95)]
+  return g
+
+# ---------------------------------------------------------------- the hero's kit
+def _strap(d,t0,t1,x,w):return mx(mx(d-t1,-(d-t0)),np.abs(x)-w)
+def collar(c):
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);n=C['J']['head'];ys=C['J']['shL'][1]
+    def f(p):
+      z=p[:,2]-n[2]-.004;y=p[:,1];r=np.hypot(p[:,0]*1.0,z*.94);t=np.clip((y-ys-.02)/.10,0,1);an=np.arctan2(p[:,0],-z);R=.082+.016*t+.012*np.exp(-(an/.5)**2)*t;top=ys+.118-.030*np.exp(-(an/.55)**2)+.012*np.cos(an);op=(.010+.055*np.clip((y-ys-.03)/.09,0,1))-np.abs(p[:,0]);op=np.where(z<0,op,-1);return mx(mx(np.abs(r-R)-.0055,mx(y-top,ys+.005-y)),op)
+    def m(P,N,K,L):
+      y=P[:,1];z=P[:,2]-n[2]-.004;an=np.arctan2(P[:,0],-z);st=np.abs(((y-ys)/.026)%1-.5)>.46;h=.5+.05*np.sin(y*1500)-.2*st;return np.repeat(K.hx(c)[None],len(P),0)*(1-.35*st)[:,None].astype(np.float32),h.astype(np.float32)
+    return[part('collar',f,[-.14,ys-.01,n[2]-.14],[.14,ys+.15,n[2]+.14],.0042,1500,c,C,(200,110),bone='chest',rough=.72,mats=m,slot=2)]
+  return g
+def harness(c='#17181b',b='#8f979c'):
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=C['D'];ys=C['J']['shL'][1];yb=C['J']['spine'][1];x0=.092
+    def f(p):
+      d=D(p);ax=np.abs(p[:,0]);o=mx(_strap(d,.001,.009,ax-x0-.018*np.clip((ys-p[:,1])/.3,-.5,1),.019),mx(yb-.02-p[:,1],-9));ch=mx(_strap(d,.001,.009,p[:,1]-(ys-.115),.014),ax-.10);bk=mx(_strap(d,.001,.010,p[:,1]-(ys-.10),.017),mx(ax-.11,-p[:,2]));o=mn(mn(o,ch),bk)
+      for y in(ys-.055,ys-.175):o=mn(o,mx(mx(d-.015,-(d-.004)),mx(np.abs(ax-x0-.004)-.024,np.abs(p[:,1]-y)-.013)))
+      o=mn(o,mx(mx(d-.034,-(d-.004)),mx(np.abs(p[:,0]-.112)-.022,mx(np.abs(p[:,1]-ys+.235)-.036,p[:,2]))));o=mn(o,mx(mx(d-.030,-(d-.004)),mx(np.abs(p[:,0]+.112)-.026,mx(np.abs(p[:,1]-ys+.240)-.030,p[:,2]))));return o
+    def m(P,N,K,L):
+      ax=np.abs(P[:,0]);y=P[:,1];col=np.repeat(K.hx(c)[None],len(P),0);h=.5+.12*np.sin(y*1500)*np.sin(P[:,0]*1500)
+      for yy in(ys-.055,ys-.175):k=(np.abs(ax-x0-.004)<.026)&(np.abs(y-yy)<.0145);kk=k&((np.abs(y-yy)>.007)|(np.abs(ax-x0-.004)>.017));col[kk]=K.hx(b);h=np.where(kk,.7,h)
+      st=(np.abs(np.abs(ax-x0-.018*np.clip((ys-y)/.3,-.5,1))-.0145)<.0012);col=K.mix(col,K.hx('#4a4e54'),(st*.8).astype(np.float32));return col,h.astype(np.float32)
+    return[part('harness',f,[-.20,yb-.03,-.24],[.20,ys+.09,.22],.0048,4200,c,C,(330,240),rough=.55,mats=m)]
+  return g
+def kneepads(c='#131518'):
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=C['D'];out=[]
+    for S,s in(('L',-1),('R',1)):
+      k=C['J']['kn'+S]+[0,.015,0]
+      def f(p,k=k):
+        d=D(p);x=p[:,0]-k[0];y=p[:,1]-k[1];e=np.sqrt((x/.062)**2+(y/.088)**2)-1;fr=p[:,2]-k[2]+.01;pad=mx(mx(d-.016-.016*np.clip(-e,0,1)**.5,-(d-.001)),mx(e*.06,fr));rim=mx(mx(d-.021,-(d-.001)),mx(np.abs(e+.10)*.06-.006,fr));cap_=mx(mx(d-.036,-(d-.01)),mx((np.sqrt((x/.036)**2+((y-.004)/.050)**2)-1)*.04,fr));o=smin(mn(pad,rim),cap_,.006)
+        for yy in(.052,-.056):o=mn(o,mx(_strap(d,.0,.0075,y-yy,.013),np.abs(x)-.09))
+        return o
+      def m(P,N,K,L,k=k):
+        x=P[:,0]-k[0];y=P[:,1]-k[1];e=np.sqrt((x/.062)**2+(y/.088)**2)-1;hard=(e<-.02)&(P[:,2]<k[2]-.012);col=np.where(hard[:,None],K.hx(c)*1.5,K.hx('#1a1b1e')).astype(np.float32);sc=K.sm(.80,.9,K.fbm(P,(160,30,160),3,1,77));col=K.mix(col,col*2.4+.05,(sc*hard*.7).astype(np.float32));return col,np.where(hard,.55,.5+.12*np.sin(y*1400)).astype(np.float32)
+      out.append(part('knee'+S,f,[k[0]-.11,k[1]-.12,k[2]-.16],[k[0]+.11,k[1]+.12,k[2]+.14],.0048,1300,c,C,(130,130),rough=.42,mats=m))
+    return out
+  return g
+def boots(c='#1c1c20',top=.235):
+  def g(V,Vg,Nf,parts):
+    import people as K
+    leg=K.BF[(K.BG=='body')][Vg[K.BF[K.BG=='body']][:,:,1].mean(1)<Vg[:,1].min()+.55];NN=K.normals(Vg,leg);NN=np.concatenate([NN,np.zeros((len(Vg)-len(NN),3))]);LG=type('q',(),dict(P=Vg,F=leg,N=NN,kind='skin',name='leg'))
+    C=ctx(V,Vg,Nf,parts);D=Wrap([LG]);lo=min(p.P[:,1].min() for p in parts);out=[]
+    for S,s in(('L',-1),('R',1)):
+      a=C['J']['ft'+S]
+      def f(p,a=a):
+        d=D(p);y=p[:,1]-lo;fold=.0022*np.sin(y*95+np.sin(p[:,0]*40)*1.2)*sm(.08,.14,y)*sm(top,.2,y);sh=mx(d-.015-fold-.004*sm(top-.035,top-.012,y),y-top-.012*np.cos((p[:,2]-a[2])*20));sole=mx(d-.026,y-.034);heel=mx(mx(d-.027,y-.046),-(p[:,2]-a[2]+.005));toe=mx(d-.021,mx(y-.062,p[:,2]-a[2]+.125));lug=.0035*((np.sin(p[:,2]*260)>.2)&(y<.014));return mx(mn(smin(sh,toe,.005),mn(sole,heel)),-(y+.004-lug))
+      def m(P,N,K,L,a=a):
+        y=P[:,1]-lo;x=P[:,0]-a[0];z=P[:,2]-a[2];col=np.repeat(K.hx(c)[None],len(P),0);n=K.fbm(P,(50,90,50),4,1,91);h=.5+(n-.6)*.35;sole=y<.029;col[sole]=K.hx('#0a0a0b');fr=(z<-.02)&(np.abs(x)<.030)&(y>.075)&(y<top-.01)&(N[:,2]<-.15)|((np.abs(x)<.026)&(y>.06)&(y<.12)&(z<-.02)&(z>-.13)&(N[:,1]>.3));t=np.where(z>-.045,y,.075+(-.045-z)*.75);la=np.abs(((t+np.abs(x)*.42)/.0165)%1-.5)<.17;col=np.where((fr&la)[:,None],K.hx('#3a3c40'),np.where(fr[:,None],K.hx('#0d0d0f'),col)).astype(np.float32);h=np.where(fr&la,.85,np.where(fr,.35,h));e=np.abs(np.abs(x)-.031)<.004;col[e&(y>.075)&(y<top-.01)&(z<-.01)&(np.abs(((t)/.0165)%1-.5)<.2)]=K.hx('#8a8f94');w=np.abs(y-.031)<.0022;col[w]=K.hx('#3a3a38');sc=K.sm(.55,.8,K.fbm(P,40,4,0,93))*(y<.09);col=K.mix(col,col*1.9+.03,(sc*.45).astype(np.float32));return col.astype(np.float32),h.astype(np.float32)
+      out.append(part('boot'+S,f,[a[0]-.11,lo-.008,a[2]-.27],[a[0]+.11,lo+top+.03,a[2]+.13],.0052,2600,c,C,(240,240),rough=.40,mats=m))
+    return out
+  return g
+def cargo(c='#1d1f23'):
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=C['D'];J=C['J'];out=[];tl,tr=J['thL'],J['thR'];kl,kr=J['knL'],J['knR'];y1=tl[1]-.17;y2=tr[1]-.165
+    def pk(p):d=D(p);x=p[:,0]-tl[0];z=p[:,2]-tl[2];an=np.arctan2(-x,-z);da=an-1.25;b=mx(mx(d-.026,-(d-.0)),mx(np.abs(da)*.085-.056,np.abs(p[:,1]-y1)-.076));fl=mx(mx(d-.032,-(d-.0)),mx(np.abs(da)*.085-.060,np.abs(p[:,1]-y1-.052)-.026));return mx(mn(b,fl),x+.005)
+    def pm(P,N,K,L):y=P[:,1]-y1;h=.5+(K.fbm(P,(60,30,60),4,1,95)-.6)*.4;col=np.repeat(K.hx(c)[None],len(P),0);x=P[:,0]-tl[0];z=P[:,2]-tl[2];da=np.arctan2(-x,-z)-1.25;st=(np.abs(np.abs(da)*.085-.050)<.0012)|(np.abs(y-.032)<.0012);col=K.mix(col,K.hx('#44474c'),(st*.7).astype(np.float32));b=(np.hypot(np.abs(np.abs(da)*.085-.034),y-.041)<.006);col[b]=K.hx('#7d8388');return col,h.astype(np.float32)
+    out.append(part('cargo',pk,[tl[0]-.16,y1-.10,tl[2]-.15],[tl[0]+.02,y1+.10,tl[2]+.15],.005,700,c,C,(130,130),rough=.85,mats=pm))
+    def ho(p):
+      d=D(p);x=p[:,0]-tr[0];z=p[:,2]-tr[2];an=np.arctan2(x,-z);da=an-1.55;y=p[:,1]-y2;pl=mx(mx(d-.012,-(d-.0)),mx(np.abs(da)*.085-.058,np.abs(y)-.078));hb=mx(mx(d-.050,-(d-.004)),mx(np.abs(da-.05+y*1.2)*.09-.030,np.abs(y+.012)-.072));gr=mx(mx(d-.046,-(d-.016)),mx(np.abs(da-.42-y*2.0)*.09-.019,np.abs(y-.092)-.040));o=mn(mn(pl,hb),gr)
+      for yy in(.030,-.052):o=mn(o,_strap(d,.0,.0075,y-yy,.014))
+      return mx(o,-(x+.105))
+    def hm(P,N,K,L):y=P[:,1]-y2;x=P[:,0]-tr[0];d=np.hypot(x,P[:,2]-tr[2]);h=.5+.1*np.sin(y*1400);col=np.repeat(K.hx('#141517')[None],len(P),0);gr=(y>.066);col[gr]=K.hx('#24272b');h=np.where(gr,.5+.3*(np.sin(y*900)*np.sin(P[:,2]*900)),h);return col,h.astype(np.float32)
+    out.append(part('holster',ho,[tr[0]-.11,y2-.11,tr[2]-.16],[tr[0]+.17,y2+.15,tr[2]+.16],.005,1700,c,C,(180,150),rough=.5,mats=hm));return out
+  return g
+def knuckles(c='#1b1d21'):
+  """a moulded guard across the back of each hand"""
+  def g(V,Vg,Nf,parts):
+    import people as K
+    C=ctx(V,Vg,Nf,parts);out=[];Gm=np.array([-.1,.1,-.1]);jt=lambda b,e='head':Vg[K.JV[K.SK['bones'][b][e]]].mean(0);H=Wrap([p for p in parts if p.name=='hand'])
+    for S in'RL':# MakeHuman's own left and right, which match ours after turning round
+      w=jt('wrist.'+S);kn=[jt(f'finger{i}-1.{S}') for i in(2,3,4,5)];mid=(kn[1]+kn[2])/2;n=np.cross(kn[0]-w,kn[3]-w);n/=np.linalg.norm(n);tip=jt('finger3-3.'+S,'tail')
+      if n@(tip-mid)>0:n=-n
+      def f(p,kn=kn,n=n,mid=mid,w=w):
+        d=H(p);o=np.full(len(p),9.)
+        for q in kn:o=mn(o,mx(np.linalg.norm(p-q-n*.004,axis=1)-.0135,d-.013))
+        u=(w-mid)/np.linalg.norm(w-mid);t=(p-mid)@u;o=smin(o,mx(mx(np.abs(t-.032)-.018,d-.0085),np.linalg.norm(p-mid-u*.03-n*.012,axis=1)-.034),.004);return mx(mx(o,-(d-.0005)),-((p-mid)@n-.002))
+      a=np.array(kn+[w]);out.append(part('knuck'+S,f,a.min(0)-.035,a.max(0)+.035,.0030,420,c,C,(60,60),bone='h'+S,rough=.35))
+    return out
+  return g
+def sheath(c='#14171c'):
+  def g(V,Vg,Nf,parts):return[]
+  return g
+
+def tousle(n=300,length=.040,seed=3):
+  """loose, layered tufts over the hair cap, swept up and forward"""
+  def g(V,Vg,Nf,parts):
+    import people as K
+    hp=[p for p in parts if p.kind=='hair'][0];rng=np.random.default_rng(seed);T=np.concatenate([hp.F[:,[0,1,2]],hp.F[:,[0,2,3]]]) if hp.F.shape[1]==4 else hp.F;C=ctx(V,Vg,Nf,parts);eye=C['eL'];zc=(C['front']+C['back'])/2;top=C['top'];cen=np.array([0,top-.085,zc])
+    A=hp.P[T];ct=A.mean(1);ok=(ct[:,1]>eye[1]+.045);T=T[ok];ct=ct[ok];ar=np.linalg.norm(np.cross(hp.P[T[:,1]]-hp.P[T[:,0]],hp.P[T[:,2]]-hp.P[T[:,0]]),axis=1);up=np.clip((ct[:,1]-eye[1]-.03)/.09,.12,1);i=rng.choice(len(T),n,p=ar*up/(ar*up).sum());P=[];N=[];F=[];U=[]
+    for j in i:
+      w=rng.dirichlet([1,1,1]);r=(hp.P[T[j]]*w[:,None]).sum(0);o=r-cen;o/=np.linalg.norm(o);r=r-o*.006;t=np.clip((r[1]-eye[1]-.05)/.07,0,1);fr=np.clip((zc-r[2])/.09,-1,1);tg=np.array([.10*np.sign(r[0]),.10*t-.55*(1-t),-.95*t+.35*(1-t)]);tg-=o*(tg@o);d=o*(.30+.16*t*rng.random())+tg*.95+np.array([0,.26*t*(fr>.35),0])+rng.normal(0,.17,3);d/=np.linalg.norm(d);L=length*(.55+.75*rng.random())*(.45+.75*t)*(1+.25*max(fr,0));wd=.0062*(.7+.7*rng.random());side=np.cross(d,o);side/=np.linalg.norm(side)+1e-9;nn=np.cross(side,d);bend=(o*-.35+np.array([0,-.35,0])+rng.normal(0,.22,3))*L*.5;b=len(P);S=4
+      for k in range(S+1):
+        u=k/S;c=r+d*L*u+bend*u*u;hw=wd*(1-u)**.75*(.75+.5*np.sin(min(u*2.2,1.57)))
+        for q,lift in((-1,0),(0,.0022*(1-u)),(1,0)):P.append(c+side*hw*q+nn*lift);m=nn*.8+side*q*.7+o*.6;N.append(m/np.linalg.norm(m));U.append([(q+1)/2*.9+.05,u])
+      for k in range(S):
+        for q in(0,1):a=b+k*3+q;F+=[[a,a+1,a+4],[a,a+4,a+3]]
+      U[b:]=[[x*.045+((b//15)%20)*.05,y] for x,y in U[b:]]
+    P=np.array(P);W=np.zeros((len(P),17));W[:,K.BI['head']]=1
+    def pt(p,o,src,P_,N_,ao,L_,K):
+      U0=p.at(np.array(p.uv[:,0]));V0=p.at(np.array(p.uv[:,1]));n1=K.fbm(np.stack([U0*420,V0*3,U0*0],1),1.,3,0,7);n2=K.fbm(P_,30,2,0,8);u=V0;c=(.30+.85*n1)*(.60+.75*u)*(.8+.4*n2);return np.concatenate([np.repeat((c*(.55+.45*ao))[:,None],3,1).clip(0,1),np.ones((len(P_),1))],1).astype(np.float32),(.35+.3*n1).astype(np.float32)
+    print('     + tousle',len(P),'v',len(F),'t');return[K.Part('tousle',P,np.array(F),np.array(U),None,W,3,(260,120),N=np.array(N),kind='gear',rough=.78,metal=0,paint=pt,col=np.ones(3),glow=0)]
+  return g
+
+def cuffs(c='#191a1d'):
+  """strapped leather over the end of each sleeve"""
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=Wrap([p for p in parts if p.kind=='cloth' or p.name=='hand']);out=[]
+    for S in'LR':
+      e,h=C['J']['el'+S],C['J']['h'+S];u=(e-h)/np.linalg.norm(e-h);z=np.array([0,0,-1.]);z=z-u*(z@u);z/=np.linalg.norm(z);x=np.cross(u,z)
+      def q(p,h=h,u=u,z=z,x=x):r=p-h;return r@u,np.arctan2(r@x,r@z),r
+      def f(p,q=q):
+        t,a,r=q(p);d=D(p);o=mx(mx(d-.0065,-(d-.0005)),np.abs(t-.052)-.036);o=mx(o,-(np.abs(((a+np.pi)%(2*np.pi))-np.pi-2.2)*.035-.004))
+        for y in(.034,.070):o=mn(o,mx(mx(d-.0115,-(d-.002)),np.abs(t-y)-.0075));o=mn(o,mx(mx(d-.0165,-(d-.005)),mx(np.abs(t-y)-.0105,np.abs(a-.35)*.035-.009)))
+        return o
+      def m(P,N,K,L,q=q):
+        t,a,r=q(P);col=np.repeat(K.hx(c)[None],len(P),0);h_=.5+(K.fbm(P,(90,90,90),4,1,121)-.6)*.4
+        for y in(.034,.070):k=np.abs(t-y)<.0085;col[k]=K.hx('#0e0f11');b=(np.abs(t-y)<.0115)&(np.abs(a-.35)*.035<.010);b2=b&((np.abs(t-y)>.0055)|(np.abs(a-.35)*.035>.0055));col[b2]=K.hx('#9aa2a8');h_=np.where(b2,.75,h_)
+        for y in(.022,.052,.082):s=np.hypot(t-y,((a*7/3.1416)%1-.5)*.014)<.0026;col[s]=K.hx('#858d93');h_=np.where(s,.85,h_)
+        e_=np.minimum(np.abs(t-.0185),np.abs(t-.0855))<.0016;col=K.mix(col,K.hx('#4a4d52'),(e_*.8).astype(np.float32));w=K.sm(.6,.85,K.fbm(P,50,4,0,122));return K.mix(col,col*2.+.02,(w*.4).astype(np.float32)),h_.astype(np.float32)
+      out.append(part('cuff'+S,f,np.minimum(h,h+u*.1)-.07,np.maximum(h,h+u*.1)+.07,.0036,1500,c,C,(170,110),rough=.45,mats=m))
+    return out
+  return g

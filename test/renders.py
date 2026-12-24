@@ -15,12 +15,12 @@ with sync_playwright() as p:
  g=mk(b,'high',1170,540);g.click('#go');g.evaluate("""()=>{const f=__fb;document.querySelector('#toast').style.visibility='hidden';f.setS({lvl:50});window.Y0=f.P.yaw;f.P.pitch=-.03;f.P.inv=1e9;f.P.hp=100;f.P.wep=0;f.opt.tp=true}""");fr(g,10)
  W,H=960,540;cs=[];T=[.44,.44,.5,.52]
  for k in range(4):
-  g.evaluate("()=>{const f=__fb;for(const z of[...f.Zs.values()])z.x+=60;f.P.x=f.W3.START.x;f.P.z=f.W3.START.z;f.P.yaw=Y0;f.P.sw=0;f.P.click=1;f.frame(.012)}")
+  g.evaluate("()=>{const f=__fb;for(const z of[...f.Zs.values()])f.drop(z);f.gore.clear();f.P.x=f.W3.START.x;f.P.z=f.W3.START.z;f.P.yaw=Y0;f.P.sw=0;f.P.click=1;f.frame(.012)}")
   for i in range(90):
    s=g.evaluate("(()=>{const q=__fb.me.swing;return q?[q.kind,q.t]:null})()")
    if not s or s[1]>=T[k]:break
-   fr(g,1,.012)
-  g.evaluate("""()=>{const f=__fb;for(const i of['#hud','#pad','#stick'])document.querySelector(i).style.display='none';const c=f.X.cam,P=f.P,y=P.yaw,fx=-Math.sin(y),fz=-Math.cos(y),rx=Math.cos(y),rz=-Math.sin(y);c.clearViewOffset();c.position.set(P.x+fx*2.9+rx*1.1,1.45,P.z+fz*2.9+rz*1.1);c.lookAt(P.x+fx*.4,1.2,P.z+fz*.4);c.fov=54;c.updateProjectionMatrix();f.X.vm.visible=false}""");sh(g,f'q{k}');cs.append(f'/tmp/q{k}.png')
+   g.evaluate('for(const z of[...__fb.Zs.values()])__fb.drop(z)');fr(g,1,.012)
+  g.evaluate("""()=>{const f=__fb;for(const i of['#hud','#pad','#stick'])document.querySelector(i).style.display='none';const c=f.X.cam,P=f.P,y=P.yaw,fx=-Math.sin(y),fz=-Math.cos(y),rx=Math.cos(y),rz=-Math.sin(y);c.clearViewOffset();c.position.set(P.x+fx*2.9+rx*1.1,1.45,P.z+fz*2.9+rz*1.1);c.lookAt(P.x+fx*.4,1.2,P.z+fz*.4);c.fov=54;c.updateProjectionMatrix();f.X.vm.visible=false;for(const z of f.Zs.values())if(z.rig)z.rig.root.visible=false}""");sh(g,f'q{k}');cs.append(f'/tmp/q{k}.png')
   while g.evaluate("__fb.P.sw>0"):fr(g,1,.012)
  M=Image.new('RGB',(2340,1080));d=ImageDraw.Draw(M)
  for i,c in enumerate(cs):M.paste(Image.open(c).convert('RGB'),(i%2*1170,i//2*540));lab(d,i%2*1170+26,i//2*540+22,['1  Slash','2  Backhand','3  Rising cut','4  Spinning finisher'][i],30)

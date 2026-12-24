@@ -1,12 +1,13 @@
 {
   "name": "hellbound-604",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "Open-world zombie shooter set in Vancouver, for Android. Offline, with phone-to-phone co-op.",
   "type": "commonjs",
   "scripts": {
     "build": "node build.mjs",
-    "figures": "node tools/sculpt.mjs",
+    "cars": "node tools/sculpt.mjs",
+    "people": "python3 tools/people.py",
     "apk": "npm run build && bash apk.sh",
     "test": "npm run build && python3 test/regress.py"
   },

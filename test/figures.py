@@ -17,6 +17,6 @@ S={'p1':"window.__nf=1;shot(1600,1100,[-.62,1.66,-1.25],[.05,1.5,0],36,o=>{const
 'roar':"shot(1300,1000,[-1.4,.7,-4.6],[0,1.3,0],44,o=>{const k=H.kilo();k.pose(1,{act:'roar',q:.5});o.add(k.root)})"}
 want=sys.argv[1].split(',') if len(sys.argv)>1 else S
 with sync_playwright() as p:
- b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);g=b.new_page();g.on('console',lambda m:m.type=='error' and print(m.text[:1200]));g.on('pageerror',lambda e:print('ERR',e.message,e.stack[:500]));g.goto('file:///tmp/v.html');g.wait_for_function("document.title=='ok'")
+ b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);g=b.new_page();g.on('console',lambda m:m.type=='error' and print(m.text[:1200]));g.on('pageerror',lambda e:print('ERR',e.message,e.stack[:500]));g.goto('file:///tmp/v.html');g.wait_for_function("document.title=='ok'");g.evaluate("async()=>{const R={initTexture(){}};await H.dress(R);for(const k of['kilo','panda','stag','coon','pig'])await H.dressBoss(R,k)}")
  for k in want:
   g.evaluate('()=>{'+S[k]+'}');g.locator('canvas').screenshot(path=f'/tmp/{k}.png')

@@ -75,6 +75,15 @@ with sync_playwright() as p:
   r=g.evaluate("[document.querySelector('#c').width,document.querySelector('#c').height]");check('drawn at the full size of the screen: '+want[0],r==[2000,900],r)
   g.click('#go');g.wait_for_timeout(300);r=g.evaluate("""()=>{const f=__fb,X=f.X,q=f.opt.q,o=[];const run=(s,fn)=>{let t=0;while(t<s){const r=fn();t+=r;f.pace(r)}o.push(+(X.scale||1).toFixed(2))};f.pace(3);f.pace(.5);run(20,()=>.012);run(60,()=>.012+.02*(X.scale||1)**2);run(120,()=>.012);run(40,()=>.045);return[o,f.opt.q==q,(JSON.parse(localStorage.hb_opt||'{}').q||q)==q,!!X.lite]}""")
   check('slow phone gets a smaller picture, then its sharpness back: '+want[0],r[0][0]==1 and .6<=r[0][1]<.9 and r[0][2]==1 and r[0][3]>=.6 and r[1] and r[2],r);c.close()
+ # characters: everyone arrives dressed, bosses load when you travel, and only one boss holds graphics memory at a time
+ for q,w in(('med',1024),('low',512)):
+  c=b.new_context(viewport={'width':640,'height':320});g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(e.message[:160]));g.goto(F+'?dev&q='+q);g.wait_for_function('window.__fb',timeout=90000);g.evaluate('window.__stop=1');g.click('#go')
+  r=g.evaluate("""()=>{const f=__fb,o=[];for(let i=0;i<14;i++){const t=[0,0,0,0,0,0,0,0,0,4,0,0,0,0][i],q=f.mkZ(5000+i,t,f.P.x+2+i*.3,f.P.z-3,[0,0,0,0,1,1,2,2,3,3,4,5,6,7][i]);q.aw=1;f.Zs.set(q.id,q)}f.P.inv=1e9;f.frame(.03);f.render();for(const z of f.Zs.values()){const u=z.rig?.mat.userData.u;o.push([u?.uMap.value?.image?.width||0,u?.uHgt.value?.image?.width||0])}return o}""");check('every character has a skin at the right size: '+q,len(r)>=14 and all(x==[w,w] for x in r if x!=[0,0]) and sum(x==[0,0] for x in r)<3,r)
+  M=[]
+  for _ in range(3):
+   for i in(3,4,2,1):g.evaluate('i=>__fb.ride(i)',i);g.wait_for_timeout(1500);g.evaluate('__fb.frame(.03);__fb.render()')
+   M.append(g.evaluate('__fb.X.R.info.memory.textures'))
+  check('travelling between bosses does not pile up textures: '+q,M[2]-M[1]<=2,M);check('no errors with the new characters: '+q,not er,er);c.close()
  P=pair(1);check('nearby players see each other without tapping anything',all(g.evaluate("[...__fb.pl.values()].some(o=>o.h.root.visible)") for g in P))
  P[0].evaluate("__fb.ride(2)")
  for _ in range(12):

@@ -1,5 +1,12 @@
 # What's new
 
+## 0.11.0
+- Every character rebuilt on realistic human models, with real skin, clothes, hair and teeth.
+- The hero has a new face, a tactical jacket and harness, knee pads and laced boots.
+- New zombies on every street, each with their own wounds, stains and torn clothes. The city specials are redone too.
+- The bosses wear tailored outfits, and their fur is made of real strands.
+- New sleeves, gloves and cuffs in first person.
+
 ## 0.10.0
 - Much sharper on real phones. The game used to draw a small picture and stretch it; now it fills the whole screen.
 - One stutter no longer drops you to the lowest graphics for good. If the phone struggles, the picture softens a little and

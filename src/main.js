@@ -5,7 +5,7 @@ import * as W3 from './world.js';
 import {gfx} from './gfx.js';
 import {weapon,bear,FX,Trail} from './actors.js';
 import {buildGun} from './guns.js';
-import {hero,scrap,zpose,ipose,kindOf,kilo,areaBoss,dpose,BK,fist,charMat,ZPool,RIM} from './rig.js';
+import {hero,scrap,zpose,ipose,kindOf,kilo,areaBoss,dpose,BK,fist,armMat,dress,dressBoss,ZPool,RIM} from './rig.js';
 import {Mesh as Net} from './net.js';
 import {Gore} from './gore.js';
 import VOICE from './voice.json';
@@ -47,7 +47,7 @@ function setGun(k){if(!D.GUNS[k]||k==load.gun)return;(P.am2??={})[load.gun]=[P.a
 function nextGun(){if(!inGame||P.cast)return;P.wep=1;setGun(D.GORD[(D.GORD.indexOf(load.gun)+1)%D.GORD.length]);snd('click');icons()}
 spawnMe(true);
 function buildMe(){if(me){scene.remove(me.root);me.dispose()}me=hero(load);scene.add(me.root);const c=D.AURAS[load.aura];if(!meBear){meBear=bear(c);scene.add(meBear.root)}meBear.mat.uniforms.uC.value.set(c);W3.FCOL.value.set(c);X.ice.color.set(c);
- if(vm){cam.remove(vm.g);scrap(vm.gw);scrap(vm.mw.children[0])}const g=new T.Group(),am=charMat({coat:D.COATS[load.coat],glow:c,gk:1.5,det:30,fine:1,rim:'#8fb4d8',rk:.16,env:1.25,fill:'#dfe8ff',fk:.3}),arm=l=>{const a=fist(am);if(l)a.scale.x=-1;const h=new T.Group();h.add(a);return h};
+ if(vm){cam.remove(vm.g);scrap(vm.gw);scrap(vm.mw.children[0])}const g=new T.Group(),am=armMat(load.coat),arm=l=>{const a=fist(am);if(l)a.scale.x=-1;const h=new T.Group();h.add(a);return h};
  const mel=new T.Group(),mw=new T.Group(),mr=weapon(load.melee,c);mr.userData.glow.emissiveIntensity=.3;mw.add(mr);const a1=arm(),a2=arm(1);mw.add(a1,a2);a1.position.set(0,-.02,0);a2.position.set(0,-.125,0);mel.add(mw);
  vm={g,mel,mw,a1,a2,arm,c};g.add(mel);vmGun();cam.add(g);X.vm=g}
 function vmGun(){const{arm,c,g}=vm;if(vm.gun){g.remove(vm.gun);scrap(vm.gw)}
@@ -113,7 +113,7 @@ const H={
  haggle(d){if(!isW()||!boss||boss.f!=3||boss.act=='die')return;const b=boss,k=d.k;if(k=='off')b.hp=Math.max(b.max*.02,b.hp-b.max*.15);if(k=='heal'||k=='vouch')b.hp=Math.min(b.max,b.hp+b.max*.08);if(k=='dbl')bc('boss',{k:'hot',x:b.x,z:b.z});if(k=='crew')for(const z of[...Zs.values()])if(z.type<3)slay(z,0,1);if(b.act=='deal'){if(k=='none'){b.say=null;b.mad=1;bc('boss',{k:'mad',x:r2(b.x),z:r2(b.z)})}if(pl.size==0||k=='none')b.q=1}},
  ev(d){const E=Object.hasOwn(D.EV,d.k)?D.EV[d.k]:null;ev={k:E?d.k:'',t:E?num(d.d)||E.d:0};if(E){card(E.n,E.t,1);snd(d.k=='horde'?'siren':'level')}if(d.k=='horde'&&isW())for(const z of Zs.values())if(z.type<3&&!z.aw)rouse(z,.2+Math.random()*5)},
  hunt(d){if(d.to==net.id){toast(D.GRP[clamp(d.g|0,0,2)].n+' are hunting you',2600);snd('groan')}},
- ride(d,f){const i=clamp(d.i|0,0,4);if(f!=net.id){const o=pl.get(f);if(o&&inGame&&i!=here())invite(o,i);return}home=i;retryAt=0;retryHp=1;supT=0;callT=0;$('#call').hidden=true;arDone=0;ar=null;ev={k:'',t:0};if(isW())for(const z of[...Zs.values()])drop(z);boss=null;for(const q of ramps)q.b.set({op:0,t:time});ramps=[];novas=[];P.cast=0;P.bt=9;P.slow=0;hz=[];proj.forEach(p=>p.g&&scene.remove(p.g));proj=[];shots=[];for(const q of drops)scene.remove(q.g);drops=[];if(offer?.deal)setOffer(null);const t=i?W3.AR[i].sp:[W3.START.x,W3.START.z];P.x=t[0]+rand(-3,3);P.z=t[1]+rand(-2,1);P.y=0;P.vx=P.vz=P.kx=P.kz=0;P.inv=2.5;P.yaw=i?0:-.7;P.pitch=0;first=true;ft=0;stS='';$('#stn').hidden=true;if(P.down){P.down=0;P.hp=maxHp()}snd('level');fzS=i?null:fzS;if(i){$('#toast').classList.remove('on');card(W3.AR[i].n,D.BOSS[i].t,1)}else toast('Back downtown');$('#fade').classList.remove('go');void $('#fade').offsetWidth;$('#fade').classList.add('go')},
+ ride(d,f){const i=clamp(d.i|0,0,4);if(f!=net.id){const o=pl.get(f);if(o&&inGame&&i!=here())invite(o,i);return}home=i;dressBoss(X.R,i?BK[i]:'kilo');retryAt=0;retryHp=1;supT=0;callT=0;$('#call').hidden=true;arDone=0;ar=null;ev={k:'',t:0};if(isW())for(const z of[...Zs.values()])drop(z);boss=null;for(const q of ramps)q.b.set({op:0,t:time});ramps=[];novas=[];P.cast=0;P.bt=9;P.slow=0;hz=[];proj.forEach(p=>p.g&&scene.remove(p.g));proj=[];shots=[];for(const q of drops)scene.remove(q.g);drops=[];if(offer?.deal)setOffer(null);const t=i?W3.AR[i].sp:[W3.START.x,W3.START.z];P.x=t[0]+rand(-3,3);P.z=t[1]+rand(-2,1);P.y=0;P.vx=P.vz=P.kx=P.kz=0;P.inv=2.5;P.yaw=i?0:-.7;P.pitch=0;first=true;ft=0;stS='';$('#stn').hidden=true;if(P.down){P.down=0;P.hp=maxHp()}snd('level');fzS=i?null:fzS;if(i){$('#toast').classList.remove('on');card(W3.AR[i].n,D.BOSS[i].t,1)}else toast('Back downtown');$('#fade').classList.remove('go');void $('#fade').offsetWidth;$('#fade').classList.add('go')},
  reset(){if(boss&&!boss.f&&boss.fight)kiloHp=clamp(boss.hp/boss.max+.2,.4,1);if(boss?.f)retryHp=clamp(boss.hp/boss.max+.12,.3,1);ar=null;boss=null;ev={k:'',t:0};if(offer?.deal)setOffer(null);for(const z of[...Zs.values()])drop(z);novas=[];ramps=[];hz=[];proj.forEach(p=>p.g&&scene.remove(p.g));proj=[];dead=false;$('#over').hidden=true;spawnMe(true)}};
 net.on=(t,d,f)=>{if(!['p','gone','z','dmg','vat','kill','hurt','fx','cast','boss','ramp','say','ev','ride','haggle','hunt'].includes(t))return;if(/^(kill|vat|boss|ramp|say|ev|hunt)$/.test(t)&&f!=wardenId())return;if(/^(z|kill|cast|fx|vat|boss|say|ev|ride|haggle)$/.test(t)&&!inGame)return;if(t=='ramp'){if(d)H.cast(d,d.by);return}if(d||t=='gone')H[t](d||{},f)};
 net.changed=()=>{drawSquad();const e=$('#squadn');if(e)e.textContent=net.peers.size?net.peers.size+1:''};
@@ -435,5 +435,6 @@ const FT=[];let paceT=-6,bad=0,good=0,lock=0,was=null;function pace(raw){if(raw>
  if(m>.0235){good=0;if(++bad>=2&&lock<=0&&!was){bad=0;const s=X.scale||1;if(s>.62){was={m,s,n:4};X.scale=Math.max(.6,s*.82);resize()}else if(!X.lite&&opt.q!='low'&&m>.034){X.lite=true;X.scale=.8;resize()}}}
  else{bad=0;if(m<.0185&&(X.scale||1)<1&&++good>=8){good=0;X.scale=Math.min(1,(X.scale||1)*1.09);resize()}}}
 
+await dress(X.R,opt.q=='low');dressBoss(X.R,'kilo');
 if(Q.has('dev'))window.__fb={pace,P,Zs,net,pl,keys,frame,render:X.render,opt,W3,X,H,mkZ,swing,shoot,ultimate,ability,choose,isW,mb,load,buildMe,labs,get me(){return me},fx,get shots(){return shots},ride,get ev(){return ev},get drops(){return drops},setEv:k=>bc('ev',{k,d:D.EV[k]?.d}),get ar(){return ar},get arDone(){return arDone},dirNow:()=>{dirT=0},star4,drop,nextGun,setGun,ramps:()=>ramps,novas:()=>novas,spawnMe,gain,resize,get hz(){return hz},D,rouse,stick,get S(){return S},setS:o=>{Object.assign(S,o);syncLabs()},get offer(){return offer},get dead(){return dead},get boss(){return boss},gore,favour,talk,VOICE,get ac(){return ac},corpses:()=>corpses,mend,get credQ(){return credQ},set credQ(v){credQ=v},huntNow:()=>{huntT=0},H2:()=>infS};
 resize();draw();icons();document.body.classList.add('menu','ready');$('#boot')?.remove();frame(.016);requestAnimationFrame(loop);
