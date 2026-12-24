@@ -36,6 +36,15 @@ The app needs Android 8.0 or newer.
 
 The app targets Android 14 and is packed as an APK. Google Play would need a newer target and an app bundle.
 
+## Keeping it fast
+
+`LV` in `src/gfx.js` is what each Graphics setting starts from, and `STEP` is the list the game walks down when a phone cannot hold about
+45 frames a second. The step that held is remembered on the phone; the player's setting is never changed. **Settings > Show speed**
+prints frames a second, the step, the drawing size, time spent on game logic and drawing, and the graphics chip.
+
+The city is merged into large blocks, placed once and then left out of the per-frame updates. Anything in it that moves must be listed in
+`gfx.js` next to `still`, or it will appear frozen; `npm test` checks this, and that no street takes too many pieces to draw.
+
 ## Building and releasing on GitHub
 
 Every change to the game on `main` is built, tested and packed by [the build workflow](../.github/workflows/build.yml). The APK is

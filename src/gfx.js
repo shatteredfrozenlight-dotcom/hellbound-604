@@ -18,7 +18,7 @@ export function gfx(canvas,q){const R=new T.WebGLRenderer({canvas,antialias:fals
  const pool=Array.from({length:4},()=>{const l=new T.PointLight('#ff9a45',0,24,1.6);scene.add(l);return l}),ice=new T.PointLight('#6cc8ff',0,18,1.7),flash=new T.PointLight('#ffd39a',0,14,1.8),green=new T.PointLight('#7dff3a',0,18,1.6);scene.add(ice,flash,green);
  const k0=new Set(scene.children),world=W3.buildWorld(scene);
  // The city never moves, so its thousands of pieces are placed once and left out of the per-frame bookkeeping
- {const st=new T.Group(),mv=new Set([world.sky,W3.L.fw]);st.name='still';for(const o of[...scene.children])if(!k0.has(o)&&!mv.has(o))st.add(o);scene.add(st);st.updateMatrixWorld(true);st.traverse(o=>{o.matrixAutoUpdate=false});st.updateMatrixWorld=()=>{};W3.L.still=st}
+ {const st=new T.Group(),mv=new Set([world.sky,W3.L.fw,W3.L.Q]);st.name='still';for(const o of[...scene.children])if(!k0.has(o)&&!mv.has(o))st.add(o);scene.add(st);st.updateMatrixWorld(true);st.traverse(o=>{o.matrixAutoUpdate=false});st.updateMatrixWorld=()=>{};W3.L.still=st}
  scene.matrixWorldAutoUpdate=false;
  // zombies cast shadows with their light bodies: at this size nobody can tell, and it is a fifth of the work
  {const f=R.shadowMap.render;R.shadowMap.render=(l,s,c)=>{const ch=[];if(R.shadowMap.needsUpdate){for(const q of W3.L.lod)if(q.hi.visible){ch.push(q.hi,q.hi.geometry);q.hi.geometry=q.lo.geometry}for(const r of CAST)if(r.root.visible&&r.mesh.geometry!=r.far){ch.push(r.mesh,r.mesh.geometry);r.mesh.geometry=r.far}}f.call(R.shadowMap,l,s,c);for(let i=0;i<ch.length;i+=2)ch[i].geometry=ch[i+1]}}

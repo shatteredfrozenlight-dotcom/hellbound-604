@@ -1,5 +1,11 @@
 # What's new
 
+## 0.12.0
+- Much faster. The same picture now takes about a third of the work, with every character kept at full detail up close.
+- When a phone still struggles, the game eases reflections, shadows, distance and crowd size along with sharpness, and
+  remembers what worked for next time.
+- Settings has a Show speed switch: frames a second, drawing size and the phone's graphics chip.
+
 ## 0.11.0
 - Every character rebuilt on realistic human models, with real skin, clothes, hair and teeth.
 - The hero has a new face, a tactical jacket and harness, knee pads and laced boots.
