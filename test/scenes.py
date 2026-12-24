@@ -1,4 +1,4 @@
-# Renders docs/cast.jpg and docs/districts.jpg. Run figures.py cast first.
+# Renders docs/districts.jpg and /tmp/cast.jpg. Run figures.py cast first.
 from shot import *
 from PIL import Image,ImageDraw,ImageFont
 FT='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
@@ -17,4 +17,4 @@ with sync_playwright() as p:
  M.save(ROOT+'/docs/districts.jpg',quality=90);b.close()
 c=Image.open('/tmp/cast.png').convert('RGB');d=ImageDraw.Draw(c)
 for x,t in zip((232,540,810,1085,1395,1680),('Office dead','Office dead','Police','Politician','Influencer','Influencer')):lab(d,x,800,t,25,'ma')
-c.save(ROOT+'/docs/cast.jpg',quality=91)
+c.save('/tmp/cast.jpg',quality=91)

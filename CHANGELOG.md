@@ -1,0 +1,36 @@
+# What's new
+
+## 0.9.1
+- A full audit. One bad co-op message could freeze the game; now they are ignored.
+- Fake join requests on the same Wi-Fi are capped.
+- Bosses find their way around stalls, tables and cars instead of getting stuck.
+- Memory use stays level over long sessions.
+
+## 0.9
+- Richmond rebuilt as a night market, with food stalls, lanterns and a Ferris wheel.
+- Chairman Fabulous now runs a lantern show instead of a dance floor.
+
+## 0.8
+- Every zombie rebuilt: torn clothes, wounds, real faces and hands, and no two stained alike.
+- A special zombie for each boss area: Lost Luggage, Mannequins, Stinkers and the Frostbitten.
+
+## 0.7
+- 50 levels. Older saves are converted, so level 10 becomes level 50.
+- Influence between the groups of the dead.
+- Police zombies drop ammo. Blood and gore, with a switch in Settings.
+- Bosses speak, with subtitles.
+
+## 0.6
+- Nearby players find each other by themselves and appear in each other's city.
+- Each area is its own world, so nobody is dragged along when a friend leaves.
+
+## 0.5
+- Bosses for Richmond, Burnaby, Surrey and North Vancouver.
+- Horde Nights and party moments.
+
+## 0.4
+- Different dead in different neighbourhoods, and influencers in the streets.
+- Real-world ballistics, and all five guns from the start.
+
+## 0.3
+- First version on GitHub: downtown Vancouver, the four-hit combo and the bear.

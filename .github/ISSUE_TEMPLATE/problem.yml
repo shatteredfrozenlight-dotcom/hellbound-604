@@ -1,0 +1,35 @@
+name: Report a problem
+description: Something broke, stuttered or looked wrong
+body:
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model and Android version
+      placeholder: For example, Pixel 8, Android 16
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      placeholder: For example, 0.9.1
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Where you were, what you were doing, and what went wrong. Screenshots help.
+    validations:
+      required: true
+  - type: dropdown
+    id: graphics
+    attributes:
+      label: Graphics setting
+      options: [Fast, Balanced, Best, Not sure]
+  - type: checkboxes
+    id: coop
+    attributes:
+      label: Co-op
+      options:
+        - label: I was playing with someone else

@@ -1,119 +1,49 @@
+![Hellbound 604](docs/banner.jpg)
+
 # Hellbound 604
 
-An open-world zombie shooter set in downtown Vancouver, for Android. You are a lone operator with a runic sword, a
-spectral polar bear and five guns. The dead are folded over all along Hastings, the office towers are full of suits that
-never clocked out, and influencers are live-streaming the whole thing. The ape who caused it is waiting at the docks. He only comes out for a level 50 player.
+An open-world zombie shooter set in Vancouver, for Android. A drug called Fold bent the city in half, and its dead still
+stand in the streets, doubled over, until something wakes them. You have a runic sword, five guns and a spectral polar bear.
 
-It is an experiment, not a finished product. It runs offline, and up to a few friends can play together phone to phone
-with no server.
+**No ads. No accounts. No internet needed.** Play alone, or with friends nearby, phone to phone.
 
-![The hero](docs/hero.jpg)
+[**Releases and downloads**](https://github.com/shatteredfrozenlight-dotcom/hellbound-604/releases) ·
+[What's new](CHANGELOG.md) · [For developers](docs/DEVELOPMENT.md) · [Report a problem](https://github.com/shatteredfrozenlight-dotcom/hellbound-604/issues/new/choose)
 
-## Play it
+> **Early test version.** It has had a lot of automated testing, but not yet on a range of real phones. If it stutters, set
+> Graphics to Fast in Settings and let me know which phone you have.
 
-Download `Hellbound604.apk` from the [latest release](https://github.com/shatteredfrozenlight-dotcom/hellbound-604/releases) on an
-Android phone and open it. Android will ask you to allow installs from your browser or file app, because this does not come
-from the Play Store. You need Android 8.0 or newer.
+## Install
 
-The game is violent: blood, gore and dark jokes. Gore can be turned off in Settings. It collects
-nothing, has no ads or accounts, and never contacts the internet. The network permissions are for finding other players on
-the same Wi-Fi.
+1. On an Android phone (8.0 or newer), open [Releases](https://github.com/shatteredfrozenlight-dotcom/hellbound-604/releases) and download `Hellbound604.apk`.
+2. Open the file. Android will ask you to allow installs from your browser or file app, and may warn that it does not know
+   the developer. That is normal for apps outside the Play Store.
+3. Updates install over the top and keep your progress.
 
-## What is in it
+**Content:** violence, blood and gore, and dark jokes. Gore can be turned off in Settings.
 
-- **Downtown Vancouver**, built from the city's real block outlines: Gastown and the steam clock, Canada Place, the
-  Lions Gate Bridge, the North Shore mountains and more. SkyTrain stations work as fast travel.
+**Privacy:** the game collects nothing and never contacts the internet. Its network permissions are only for finding other
+players on the same Wi-Fi.
+
+## The city
+
+- **Downtown Vancouver from real block outlines**: Gastown and the steam clock, Hastings, Canada Place, the Lions Gate
+  Bridge and the North Shore mountains. SkyTrain stations are your fast travel.
+- **Four more areas**, each with its own boss: Richmond, Burnaby, Surrey and North Vancouver.
+- **50 levels**, five drug labs to destroy, and Kilo, the ape who started it all, waiting at the docks for a level 50 player.
 - **First or third person**, switched with one button.
-- **A four-hit sword combo**: slash, backhand, rising cut, then a spinning finisher that hits all around you and freezes
-  whatever it touches.
-- **Five guns with real-world ballistics**, all yours from the start.
-- **Three kinds of dead, by neighbourhood**, and living influencers whose posts wake them up.
-- **The bear.** When your meter is full he freezes everything in sight, then claws through it until it shatters.
-- **A boss for every area**: Richmond, Burnaby, Surrey and North Vancouver each have their own arena, fight and trophy.
-- **Horde nights and party moments**: the city swings between everyone waking up at once and pure nonsense.
-- **Fifty levels**, with an upgrade to pick every third one, five labs to destroy, supply caches and a final fight against Kilo in Vancouver.
-- **Influence, not money.** Every group of the dead has an opinion of you, and pleasing one annoys the rest.
-- **Blood and gore**: spray, pools, chunks, and limbs that come off where you hit. There is a switch in Settings.
-- **Bosses that talk**, with recorded lines and subtitles.
-- **Offline co-op** over a phone-to-phone mesh. Players near each other see each other in the game, with nothing to set up.
-- **Customization**: blade, blade edge, gun, gun mod, ability, bear move, coat, hair and aura colour.
-
-![The four-hit combo](docs/combo.jpg)
-
-### Who walks where
-
-![The cast](docs/cast.jpg)
-
-| Who | Where | What to know |
-|---|---|---|
-| The Folded | All of Hastings, Gastown, Chinatown, the Downtown Eastside | Asleep on their feet, bent double. Step softly |
-| Office Dead | The business core, Waterfront, Coal Harbour | Shuffle along staring at their phones. Wake one and the rest follow |
-| Public Servants | The courts at Robson Square, Canada Place, Main and Cordova | Police vests stop 9 mm and buckshot, and every one you put down drops ammo. Politicians cannot talk, but still draw a crowd |
-| Influencers | Everywhere | Alive, and killable like anything else. Their posts wake nearby dead, who go for them before you |
-
-The West End, Yaletown and Davie get a mix. All characters are invented; none is based on a real person.
-
-![The districts](docs/districts.jpg)
 
 ![The Richmond night market](docs/market.jpg)
 
-### Regional zombies
+## Fighting
 
-![The dead up close, and the four regional types](docs/regional.jpg)
+- **A four-hit sword combo** that ends in a freezing spin.
+- **The bear.** When your meter fills, he freezes everything in sight, then claws through it until it shatters.
+- **Five guns that behave like guns**: bullets drop, slow down and take time to arrive, and police vests stop 9 mm.
 
-Each boss area mixes its own kind in with the usual crowd. Once you have beaten an area, a few of them start turning up downtown.
+![The four-hit combo](docs/combo.jpg)
 
-| Area | Who | What to know |
-|---|---|---|
-| Richmond | Lost Luggage: holiday-makers who never left the airport | The suitcase stops bullets from the front until it bursts. Aim for the head or legs, get behind, or use steel |
-| Burnaby | Mannequins from the Mega Mall | They only move when nobody is looking, and then they move fast. No blood, they shatter |
-| Surrey | Stinkers from Lowball's dumpsters | Standing close makes you choke, and they leave a gas cloud when they die. Freeze them first and there is no gas |
-| North Vancouver | Frostbitten skiers | Your cold does nothing to them, and their hits slow you down |
-
-### Influence
-
-![The Folded fighting on the player's side](docs/influence.jpg)
-
-The three groups (Folded, Office, Public) each rate you from -100 to 100. Everyone starts neutral.
-
-- Putting down a member of one group lowers you with them and raises you a little with the other two.
-- Ending an influencer's stream annoys the Office Dead, who were watching.
-- After a lab or an area boss, you choose who gets the credit.
-- **Hated** (-45 or lower): bigger crowds on their turf, they notice you from further off, and hunting parties come after
-  you anywhere downtown.
-- **Loved** (55 or higher): they leave you alone, up to six at a time follow you, and they fight the others. They carry a green marker.
-  Shoot one and the rest turn on you.
-- Nobody can be loved by two groups at once. At 100 with one group, both others are at -60 or worse.
-
-In co-op everyone has their own influence, so a zombie can follow one player and go for another. It does not apply in the boss areas.
-
-![Blood and gore](docs/gore.jpg)
-
-### Area bosses
-
-![The bosses](docs/bosses.jpg)
-
-Travel from any SkyTrain station or from the City tab of the menu. Clear two waves, then meet the boss. Beating one
-earns a permanent upgrade and takes 7% off Kilo's health. If you go down, the boss keeps some of the damage you did.
-
-| Area | Boss | Level | Their trick | Your opening |
-|---|---|---|---|---|
-| Richmond, Night Market | Chairman Fabulous | 6+ | The lantern show. Get under a lantern of the colour he calls before the firecrackers go off | He is dizzy after every show |
-| Burnaby, The Mega Mall | Baron Burgundy | 17+ | Doorbuster stampedes and antler charges | Make him charge into a wall |
-| Surrey, The Lot | Lowball | 28+ | Haggles mid-fight. Take a deal, or say no and annoy him | Pick the right deal |
-| North Vancouver, The Quay | Comrade Porkington | 39+ | "Tax season": pulls in you, your health and your ammo | Hit him hard enough to interrupt it |
-
-A dizzy boss takes double damage. Levels are suggestions; only Kilo's gate is locked, until level 50. Saves from before version 0.7 are converted: level 10 becomes level 50.
-
-![The four fights](docs/areas.jpg)
-
-### Horde nights and party moments
-
-Every minute or two, downtown changes. **Horde Night** wakes everything for 40 seconds and drops supplies if you last.
-It alternates with **Disco Dead** (they dance instead of biting, double XP), **Low Gravity**, **Big Heads** and
-**Power Play** (every sword swing is a slap shot).
-
-### Guns
+![The bear](docs/bear.jpg)
 
 | Gun | Round | Muzzle speed | Weight | Trigger |
 |---|---|---|---|---|
@@ -123,7 +53,7 @@ It alternates with **Disco Dead** (they dance instead of biting, double XP), **L
 | Sniper rifle | .338 | 900 m/s | 7.3 kg | Bolt action |
 | Service rifle | 5.56 | 920 m/s | 3.9 kg | Fully automatic |
 
-How they behave:
+<details><summary>How the guns behave</summary>
 
 - Bullets take time to arrive, drop under gravity, slow down in the air and hit softer the further they go. Sights are
   zeroed at 25 to 100 m.
@@ -133,13 +63,82 @@ How they behave:
   The shotgun loads one shell at a time, and you can fire mid-reload.
 - Head hits do three times the damage. Leg hits do less but leave them limping.
 
-Speeds, weights and drag are typical approximate values for each type of gun, and damage is tuned for a game. The numbers are in
-`src/data.js`.
-
-Each gun keeps its own ammo.
+Values are typical for each type of gun, and damage is tuned for a game.
 
 ![The five guns](docs/guns.jpg)
+
+</details>
+
 ![Guns in first person](docs/firstperson.jpg)
+
+## The dead
+
+![Zombies up close, and the four regional types](docs/regional.jpg)
+
+| Who | Where | What to know |
+|---|---|---|
+| The Folded | All of Hastings, Gastown, Chinatown, the Downtown Eastside | Asleep on their feet, bent double. Step softly |
+| Office Dead | The business core, Waterfront, Coal Harbour | Shuffle along staring at their phones. Wake one and the rest follow |
+| Public Servants | The courts at Robson Square, Canada Place, Main and Cordova | Police vests stop 9 mm and buckshot, and every one you put down drops ammo. Politicians cannot talk, but still draw a crowd |
+| Influencers | Everywhere | Alive, and killable like anything else. Their posts wake nearby dead, who go for them before you |
+
+Each boss area adds its own kind. Beat its boss and a few start turning up downtown.
+
+| Area | Who | What to know |
+|---|---|---|
+| Richmond | Lost Luggage: holiday-makers who never left the airport | The suitcase stops bullets from the front until it bursts. Aim for the head or legs, get behind, or use steel |
+| Burnaby | Mannequins from the Mega Mall | They only move when nobody is looking, and then they move fast. No blood, they shatter |
+| Surrey | Stinkers from Lowball's dumpsters | Standing close makes you choke, and they leave a gas cloud when they die. Freeze them first and there is no gas |
+| North Vancouver | Frostbitten skiers | Your cold does nothing to them, and their hits slow you down |
+
+![The districts](docs/districts.jpg)
+
+<details><summary>Show the gore</summary>
+
+![Blood and gore](docs/gore.jpg)
+
+</details>
+
+## Influence
+
+There is no money. Each group of the dead (Folded, Office, Public) rates you from -100 to 100, and you start neutral.
+
+- Putting down one group pleases the other two. After a lab or a boss, you choose who gets the credit.
+- **A group that hates you** crowds its own turf and sends hunting parties after you.
+- **A group that loves you** follows you and fights the others, marked in green. Shoot one and they turn on you.
+- Two groups can never love you at once, and if one fully loves you, the other two hate you.
+
+![The Folded fighting on the player's side](docs/influence.jpg)
+
+## Bosses
+
+![The bosses](docs/bosses.jpg)
+
+Ride there from any SkyTrain station or the City tab, clear two waves, then meet the boss. Beating one earns a permanent
+upgrade and weakens Kilo. The levels are suggestions; only Kilo's gate is locked.
+
+| Area | Boss | Level | Their trick | Your opening |
+|---|---|---|---|---|
+| Richmond, Night Market | Chairman Fabulous | 6+ | The lantern show. Get under a lantern of the colour he calls before the firecrackers go off | He is dizzy after every show |
+| Burnaby, The Mega Mall | Baron Burgundy | 17+ | Doorbuster stampedes and antler charges | Make him charge into a wall |
+| Surrey, The Lot | Lowball | 28+ | Haggles mid-fight. Take a deal, or say no and annoy him | Pick the right deal |
+| North Vancouver, The Quay | Comrade Porkington | 39+ | "Tax season": pulls in you, your health and your ammo | Hit him hard enough to interrupt it |
+
+![The four fights](docs/areas.jpg)
+
+In between, downtown swings from **Horde Nights**, when everything wakes at once, to **Low Gravity**, **Big Heads**,
+**Disco Dead** and **Power Play**.
+
+## Co-op
+
+![Two players seeing each other on Water Street](docs/coop.jpg)
+
+Get on the same Wi-Fi or one phone's hotspot and open the game. Phones find each other by themselves and you appear in each
+other's city. If one of you leaves for a boss, the others are asked whether to come along.
+
+- Everyone needs the same version of the game.
+- Anyone on that Wi-Fi with the game open can appear in yours. There is a switch in the Co-op tab to turn that off.
+- If phones do not find each other, link them with a code or QR in the Co-op tab.
 
 ## Controls
 
@@ -152,105 +151,15 @@ Each gun keeps its own ammo.
 | Swap blade and gun | Gun button | Q |
 | Next gun | Tap the gun's name, top right | G |
 
-## Build it
-
-You need [Node.js](https://nodejs.org) 20 or newer.
-
-```bash
-npm ci
-npm run build     # writes dist/index.html, the whole game in one file
-```
-
-Open `dist/index.html` in a desktop browser to try it.
-
-For the Android app (Ubuntu or Debian):
-
-```bash
-sudo apt install aapt apksigner zipalign dalvik-exchange libandroid-23-java default-jdk-headless
-npm run apk       # writes Hellbound604.apk
-```
-
-The first run creates a test signing key at `android/key.jks`. It is ignored by git. **Keep that file**: Android only
-installs an update over an existing copy if both were signed with the same key. To use your own key, set `KEYSTORE` and
-`KEY_PASS`; its key alias does not matter if the keystore holds one key.
-
-The app needs Android 8.0 or newer.
-
-## How it fits together
-
-| File | Job |
-|---|---|
-| `src/main.js` | Game loop, player, combat, levels, menus, HUD, sound |
-| `src/data.js` | All the numbers: weapons, combo steps, abilities, upgrades, enemies |
-| `src/guns.js` | The five firearms and their moving parts |
-| `src/actors.js` | Blades, the bear, ice, shards, tracers and the blade trail |
-| `src/rig.js` | Characters: skinning, poses, the hero's face, zombies, Kilo |
-| `src/world.js` | The city, landmarks, collision, street names and pathfinding |
-| `src/gore.js` | Blood, chunks and limbs |
-| `src/voice.json` | The bosses' recorded lines, made by `tools/voice.py` |
-| `src/gfx.js` | Renderer: wet-street reflections, bloom, colour grade, frost |
-| `src/net.js` | The co-op mesh (WebRTC data channels) |
-| `android/` | The app shell: a full-screen WebView, plus `Lan.java`, which finds nearby phones over Wi-Fi |
-| `tools/sculpt.mjs` | Sculpts the characters into `src/figs.json` |
-| `geo/prep.py` | Turns city block outlines into `src/geo.json` |
-
-Each zombie is sculpted twice, a detailed model for up close and a light one for further away.
-
-To tune the game, start with `src/data.js`.
-
-### Co-op
-
-![Two players seeing each other on Water Street](docs/coop.jpg)
-
-Phones on the same Wi-Fi or hotspot find each other and link by themselves, and the players appear in each other's city
-with a name tag, a distance and a dot on the map. If the automatic link fails, pair them with a code or QR in the Co-op
-tab. No internet or account is involved. Everyone needs the same version of the app. The Co-op tab has a switch to turn
-nearby players off.
-
-Each place (downtown and the four boss areas) is its own world. The players in one place share it, and one of their
-phones runs its zombies. If someone leaves for a boss, the others are asked whether to follow and can keep playing where
-they are.
-
-### Rebuilding the characters
-
-`src/figs.json` is already built. If you change `tools/sculpt.mjs`, run `npm run figures`, or name the ones to rebuild:
-`node tools/sculpt.mjs hero,fist`. The head comes from `tools/head.json`, which `tools/head/head.py` makes from the
-[MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh and targets.
-
-### Changing what the bosses say
-
-The lines are in `src/data.js`. After changing one, run `tools/voice.py` to record it again; the top of that file says what it needs.
-
-## Tests
-
-The tests drive the real game in headless Chromium. They need Python and `pip install playwright pillow`, then
-`playwright install chromium`. Run `npm run build` first.
-
-| Script | Checks |
-|---|---|
-| `npm test` (`test/regress.py`) | Past bugs: damaged saves, lost upgrades, host handover, leaks, influence rules, police ammo, gore, voices, buttons covered on small phones. Fails loudly |
-| `test/rules.py` | Trigger types, ballistics, vests, reloads, districts, influencers, combo, old saves |
-| `test/playthrough.py` | A bot plays from level 1 |
-| `test/boss.py` | A bot with a level 50 build fights Kilo |
-| `test/areas.py` | A bot clears each area and beats its boss |
-| `test/events.py` | Horde nights, party moments, and an area boss with three linked players |
-| `test/fuzz.py` | Hostile co-op messages and Wi-Fi noise cannot freeze, corrupt or script the game |
-| `test/soak.py` | Long sessions: memory and scene size stay level |
-| `test/codes.py` | Pairing two phones by pasted codes |
-| `test/coop.py` | Three linked players, shared labs and boss, host leaving |
-| `test/touch.py` | Touch movement and SkyTrain travel |
-| `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py`, `test/bosses.py`, `test/gore.py`, `test/influence.py`, `test/specials.py`, `test/market.py` | Pictures of the models and the README images |
-
 ## Known limits
 
-- It has been tested in a desktop browser engine, not on a range of real phones, so frame rate and load time will vary.
-  Lower the quality in Settings if it stutters.
-- Anyone on the same Wi-Fi with the game open appears in your city without asking. Turn nearby players off in the Co-op tab
-  when you do not want that.
-- The app targets Android 14 and is packed as an APK. Google Play would need a newer target and an app bundle.
-- Co-op was tested with three simulated players, not with real phones on real Wi-Fi.
+- Not yet tested on a range of real phones, so speed and loading time will vary.
+- Co-op has been tested with simulated phones, not on real Wi-Fi yet.
+- Android only. It is not on the Play Store.
 
-## Credits
+## Credits and licence
 
-See [CREDITS.md](CREDITS.md). No licence has been chosen for this project's own code yet, so by default all rights are
-reserved by its owner.
+Third-party work is listed in [CREDITS.md](CREDITS.md). No licence has been chosen for this project's own code yet, so all
+rights are reserved by its owner.
+
+All characters are invented. The game is not connected to or endorsed by any organization, business or city shown in it.

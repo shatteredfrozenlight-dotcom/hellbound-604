@@ -1,0 +1,99 @@
+# Developing Hellbound 604
+
+The game is three.js bundled into one HTML file, inside a small Android WebView app.
+
+- [Build it](#build-it)
+- [How it fits together](#how-it-fits-together)
+- [How co-op works](#how-co-op-works)
+- [Rebuilding the characters](#rebuilding-the-characters)
+- [Changing what the bosses say](#changing-what-the-bosses-say)
+- [Tests](#tests)
+
+## Build it
+
+You need [Node.js](https://nodejs.org) 20 or newer.
+
+```bash
+npm ci
+npm run build     # writes dist/index.html, the whole game in one file
+```
+
+Open `dist/index.html` in a desktop browser to try it.
+
+For the Android app (Ubuntu or Debian):
+
+```bash
+sudo apt install aapt apksigner zipalign dalvik-exchange libandroid-23-java default-jdk-headless
+npm run apk       # writes Hellbound604.apk
+```
+
+The first run creates a test signing key at `android/key.jks`. It is ignored by git. **Keep that file**: Android only
+installs an update over an existing copy if both were signed with the same key. To use your own key, set `KEYSTORE` and
+`KEY_PASS`; its key alias does not matter if the keystore holds one key.
+
+The app needs Android 8.0 or newer.
+
+The app targets Android 14 and is packed as an APK. Google Play would need a newer target and an app bundle.
+
+## How it fits together
+
+| File | Job |
+|---|---|
+| `src/main.js` | Game loop, player, combat, levels, menus, HUD, sound |
+| `src/data.js` | All the numbers: weapons, combo steps, abilities, upgrades, enemies |
+| `src/guns.js` | The five firearms and their moving parts |
+| `src/actors.js` | Blades, the bear, ice, shards, tracers and the blade trail |
+| `src/rig.js` | Characters: skinning, poses, the hero's face, zombies, Kilo |
+| `src/world.js` | The city, landmarks, collision, street names and pathfinding |
+| `src/gore.js` | Blood, chunks and limbs |
+| `src/voice.json` | The bosses' recorded lines, made by `tools/voice.py` |
+| `src/gfx.js` | Renderer: wet-street reflections, bloom, colour grade, frost |
+| `src/net.js` | The co-op mesh (WebRTC data channels) |
+| `android/` | The app shell: a full-screen WebView, plus `Lan.java`, which finds nearby phones over Wi-Fi |
+| `tools/sculpt.mjs` | Sculpts the characters into `src/figs.json` |
+| `geo/prep.py` | Turns city block outlines into `src/geo.json` |
+
+Each zombie is sculpted twice, a detailed model for up close and a light one for further away.
+
+To tune the game, start with `src/data.js`.
+
+## How co-op works
+
+Phones on one network find each other with UDP broadcasts, then link directly with WebRTC data channels. There is no server.
+
+Each place (downtown and the four boss areas) is its own world. The players in one place share it, and one of their phones
+runs its zombies. If that phone leaves, another takes over. Everyone keeps their own influence, so a zombie can follow one
+player and go for another. Influence does not apply in the boss areas.
+
+Messages from other phones are never trusted: numbers are clamped, unknown messages are dropped, and the number of links is
+capped. `test/fuzz.py` checks this. When a message changes shape, raise the `HB5` prefix in `src/net.js` so versions do not mix.
+
+## Rebuilding the characters
+
+`src/figs.json` is already built. If you change `tools/sculpt.mjs`, run `npm run figures`, or name the ones to rebuild:
+`node tools/sculpt.mjs hero,fist`. The head comes from `tools/head.json`, which `tools/head/head.py` makes from the
+[MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh and targets.
+
+## Changing what the bosses say
+
+The lines are in `src/data.js`. After changing one, run `tools/voice.py` to record it again; the top of that file says what it needs.
+
+## Tests
+
+The tests drive the real game in headless Chromium. They need Python and `pip install playwright pillow`, then
+`playwright install chromium`. Run `npm run build` first.
+
+| Script | Checks |
+|---|---|
+| `npm test` (`test/regress.py`) | Past bugs: damaged saves, lost upgrades, host handover, leaks, influence rules, police ammo, gore, voices, buttons covered on small phones. Fails loudly |
+| `test/rules.py` | Trigger types, ballistics, vests, reloads, districts, influencers, combo, old saves |
+| `test/playthrough.py` | A bot plays from level 1 |
+| `test/boss.py` | A bot with a level 50 build fights Kilo |
+| `test/areas.py` | A bot clears each area and beats its boss |
+| `test/events.py` | Horde nights, party moments, and an area boss with three linked players |
+| `test/fuzz.py` | Hostile co-op messages and Wi-Fi noise cannot freeze, corrupt or script the game |
+| `test/soak.py` | Long sessions: memory and scene size stay level |
+| `test/codes.py` | Pairing two phones by pasted codes |
+| `test/coop.py` | Three linked players, shared labs and boss, host leaving |
+| `test/touch.py` | Touch movement and SkyTrain travel |
+| `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py`, `test/bosses.py`, `test/gore.py`, `test/influence.py`, `test/specials.py`, `test/market.py`, `test/banner.py` | Pictures of the models and the README images |
