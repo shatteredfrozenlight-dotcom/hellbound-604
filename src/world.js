@@ -24,12 +24,13 @@ export function frosty(m){m.customProgramCacheKey=()=>'frost';m.onBeforeCompile=
  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  totalEmissiveRadiance=mix(totalEmissiveRadiance,uFCol*(.02+.2*fCrk)*.6,fAmt*.9)+uFCol*fEdge*.6;`)};return m}
 // wet street: samples a mirrored render of the city
-export const REF={uR:{value:null},uRM:{value:new T.Matrix4()},uRefl:{value:0},uTm:TM,uWear:{value:CT.wear}};
-function wet(m){const f=m.onBeforeCompile;m.customProgramCacheKey=()=>'wet';m.onBeforeCompile=s=>{f(s);Object.assign(s.uniforms,REF);s.fragmentShader=s.fragmentShader.replace('varying vec3 vFW;','varying vec3 vFW;uniform sampler2D uR;uniform mat4 uRM;uniform float uRefl,uTm;uniform sampler2D uWear;float pud;')
+export const REF={uR:{value:null},uRM:{value:new T.Matrix4()},uRefl:{value:0},uRn:{value:0},uTm:TM,uWear:{value:CT.wear}};
+function wet(m){const f=m.onBeforeCompile;m.customProgramCacheKey=()=>'wet';m.onBeforeCompile=s=>{f(s);Object.assign(s.uniforms,REF);s.fragmentShader=s.fragmentShader.replace('varying vec3 vFW;','varying vec3 vFW;uniform sampler2D uR;uniform mat4 uRM;uniform float uRefl,uTm,uRn;uniform sampler2D uWear;float pud;\nvec2 drip(vec2 p,float k){vec2 i=floor(p)+k,h=fract(sin(vec2(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3))))*43758.5),o=fract(p)-.5-(h-.5)*.5;float q=fract(uTm*(.8+h.y*.5)+h.x*7.),d=length(o),r=d-q*.40;return o/max(d,.01)*sin(r*70.)*smoothstep(.07,.0,abs(r))*(1.-q)*step(fract(h.x*13.7),uRn);}')
  .replace('fAmt=0.;fEdge=0.;','float pn=fn(vFW.xz*.17)*.55+fn(vFW.xz*.61)*.3+fn(vFW.xz*2.7)*.15;pud=smoothstep(.44,.6,pn);diffuseColor.rgb*=texture2D(uWear,vFW.xz/23.).r*1.25;diffuseColor.rgb*=mix(1.,.38,pud);fAmt=0.;fEdge=0.;')
  .replace('roughnessFactor=mix(roughnessFactor,.24,fAmt);','roughnessFactor=mix(mix(roughnessFactor,.08,pud),.24,fAmt);')
  .replace('#include <opaque_fragment>',`if(uRefl>.01){// aim at what is reflected, not at the puddle, so a reflection drawn a frame ago still lines up while you move
  vec3 me=vec3(cameraPosition.x,-cameraPosition.y,cameraPosition.z);vec4 rc=uRM*vec4(vFW+normalize(vFW-me)*14.,1.);vec2 ru=rc.xy/rc.w;vec2 of=(vec2(fn(vFW.xz*21.),fn(vFW.zx*17.+3.))-.5)*mix(.05,.007,pud)+vec2(0.,sin(vFW.x*7.+uTm*2.)*.0012);
+ if(uRn>.01){float dv=length(vViewPosition);if(dv<13.){vec2 dr=(drip(vFW.xz*2.1,1.)+drip(vFW.zx*3.1+4.,9.))*smoothstep(13.,5.,dv);of+=dr*mix(.012,.030,pud);outgoingLight+=vec3(.10,.12,.15)*max(dr.x+dr.y,0.)*(.25+pud*.5);}}
  vec3 rr=(texture2D(uR,ru+of).rgb*2.+texture2D(uR,ru+of*1.4+vec2(0.,.014)).rgb+texture2D(uR,ru+of*.6-vec2(0.,.022)).rgb)*.25;float nv=clamp(dot(normalize(vNormal),normalize(vViewPosition)),0.,1.);
  float fs=mix(.2,.85,pud)*(.22+.78*pow(1.-nv,2.2));outgoingLight=mix(outgoingLight,min(rr,vec3(3.)),fs*uRefl*(1.-fAmt*.55));}
  #include <opaque_fragment>`)};return m}

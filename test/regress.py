@@ -123,6 +123,11 @@ with sync_playwright() as p:
    for i in(3,4,2,1):g.evaluate('i=>__fb.ride(i)',i);g.wait_for_timeout(1500);g.evaluate('__fb.frame(.03);__fb.render()')
    M.append(g.evaluate('__fb.X.R.info.memory.textures'))
   check('travelling between bosses does not pile up textures: '+q,M[2]-M[1]<=2,M);check('no errors with the new characters: '+q,not er,er);c.close()
+ # rain: belongs to the world, keeps time on a slow phone, hangs still in Absolute Zero, stays out of the mirror, and can be switched off
+ g=fresh(b);g.click('#go');fr(g,3)
+ r=g.evaluate("()=>{const R=__fb.X.rain,u=R.u,o={};const run=(n,dt,on,h)=>{const t=u.uT.value;for(let i=0;i<n;i++)R.at(0,dt,on,h);return u.uT.value-t};o.fast=run(120,1/60,1,0);o.slow=run(20,.1,1,0);o.ice=run(60,1/60,1,1);o.wet=[u.uAmt.value,R.mesh.visible];run(80,1/60,0,0);o.off=[u.uAmt.value,R.mesh.visible];o.dry=[...Array(240).keys()].filter(t=>{for(let i=0;i<40;i++)R.at(t,.1,1,0);return u.uAmt.value<.01}).length;const m=R.mesh.layers;o.lay=[m.isEnabled(0),m.isEnabled(1),m.isEnabled(2)];return o}")
+ check('rain keeps the same time at any frame rate',abs(r['fast']-2)<.02 and abs(r['slow']-2)<.02,r);check('Absolute Zero stops the rain in mid-air',r['ice']==0,r);check('rain starts, stops and takes breaks',r['wet'][0]>.3 and r['wet'][1] and r['off']==[0,False] and 40<r['dry']<140,r);check('rain is not drawn twice in the mirror',r['lay']==[False,True,False],r)
+ g.context.close();g=fresh(b,None,'{"rain":false}');g.click('#go');fr(g,8);check('the rain switch in settings works',g.evaluate("!__fb.X.rain.mesh.visible&&__fb.X.rain.u.uAmt.value==0"));g.context.close()
  P=pair(1);check('nearby players see each other without tapping anything',all(g.evaluate("[...__fb.pl.values()].some(o=>o.h.root.visible)") for g in P))
  P[0].evaluate("__fb.ride(2)")
  for _ in range(12):

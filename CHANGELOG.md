@@ -1,5 +1,12 @@
 # What's new
 
+## 0.16.0
+- It rains. Showers blow through every few minutes, with rings in the puddles and the sound of it on the street. Absolute Zero
+  stops the drops in mid-air. Turn it off with **Rain showers** in Settings.
+- Less colour fringing at the edges of the screen, and slightly crisper detail.
+- Balanced draws about a tenth fewer pixels, for a smoother frame rate.
+- Rain, softer fringing and the lighter drawing size started in the 0.14.1 and 0.14.2 graphics builds.
+
 ## 0.15.0
 - Vancouver rebuilt. Real-size brick, stone, concrete and glass, windows set back into the walls, and lit rooms you can look
   into as you walk past. Some of the people in there are not well.
