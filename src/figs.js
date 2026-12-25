@@ -29,7 +29,9 @@ export async function fill(R,t,b64,want=()=>true,k=''){{let f;try{f=new M.KTX2Fi
 const BIG=['kilo','panda','stag','coon','pig'];
 // hand everyone's skin to the graphics chip before play starts, so nobody pops in or stutters. The bosses wait until
 // you travel to one, and only the latest keeps its place in graphics memory
-export const ready=async(R,low)=>{lite=low;try{M=await BASIS({wasmBinary:WASM});M.initializeBasis()}catch(e){M=null;console.warn('skins',e?.message||e)}FM=layouts(R)};
+// the unpacker gets itself ready in the background while the city is being built
+const early=BASIS({wasmBinary:WASM}).catch(e=>e instanceof Error?e:Error(String(e)));
+export const ready=async(R,low)=>{lite=low;try{M=await early;if(M instanceof Error)throw M;M.initializeBasis()}catch(e){M=null;console.warn('skins',e?.message||e)}FM=layouts(R)};
 export const dress=async(R,low)=>{for(const k in FIG)if(!BIG.includes(k)&&FIG[k].map)await unpack(R,k)};
 export const dressBoss=async(R,k)=>{for(const o of BIG)if(o!=k&&TX[o]?.on){TX[o].on=0;plain(TX[o].map);plain(TX[o].hgt)}if(FIG[k]?.map)await unpack(R,k)};
 const bin=(s,A)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer)};
