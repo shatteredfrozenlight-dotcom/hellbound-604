@@ -1,5 +1,10 @@
 # What's new
 
+## 0.17.0
+- Richer colour: a warmer sunset, cooler shadows and more contrast, with zombies still easy to see in the dark.
+- A new look for the menus, buttons and loading screen: dark steel-blue panels with ice and ember accents.
+- Both started in the Cinematic Upgrade build.
+
 ## 0.16.0
 - It rains. Showers blow through every few minutes, with rings in the puddles and the sound of it on the street. Absolute Zero
   stops the drops in mid-air. Turn it off with **Rain showers** in Settings.
