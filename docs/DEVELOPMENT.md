@@ -77,7 +77,8 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/net.js` | The co-op mesh (WebRTC data channels) |
 | `android/` | The app shell: a full-screen WebView, plus `Lan.java`, which finds nearby phones over Wi-Fi |
 | `tools/people.py` | Builds the characters into `src/people.json` |
-| `tools/sculpt.mjs` | Sculpts the cars into `src/figs.json` |
+| `src/city.js` | Walls, windows, shopfronts and cars: materials worked out per pixel from sizes in metres |
+| `tools/city.py`, `tools/city_art.py`, `tools/city.c` | Make the city's pictures into `src/city.json`: brick, concrete, asphalt, signs, graffiti, lit rooms, sky |
 | `geo/prep.py` | Turns city block outlines into `src/geo.json` |
 
 Each zombie has two models, a detailed one for up close and a light one for further away. Trees and cars work the same way.
@@ -115,6 +116,9 @@ capped. `test/fuzz.py` checks this. When a message changes shape, raise the `HB5
 Skins are stored as KTX2 files packed with Basis Universal (`tools/pack.mjs`, which needs the `ktx2-encoder` package; the top of
 `tools/people.py` says where). The game unpacks them into whatever its graphics chip reads directly: ETC2 on phones, BC on desktops,
 plain pixels if neither is there. They stay packed in graphics memory, about 45 MB for everyone. See `src/figs.js`.
+
+`src/city.json` works the same way and is already built. `python3 tools/city.py brick signs` remakes just those; the top of the file
+lists what it needs. Wall slopes are stored with x in the colour channels and y in alpha, because the packer keeps those two apart.
 
 Edges are smoothed by an FXAA pass in `src/gfx.js`, before the picture is scaled up to the screen.
 

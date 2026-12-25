@@ -4,7 +4,7 @@ import {weapon} from './actors.js';
 import {buildGun} from './guns.js';
 import {COATS,HAIRS,AURAS} from './data.js';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
-export {FIG,geo};export {dress,dressBoss} from './figs.js';
+export {FIG,geo};export {dress,dressBoss,ready} from './figs.js';
 export const RIM={value:new T.Color('#ff9a5c').multiplyScalar(.3)};
 // ---------------- the dead's own material. One small texture carries four patterns: r grain, g cracks and veins,
 // b blotches, a blood spatter. Every zombie reads it from a different place, so no two are stained alike

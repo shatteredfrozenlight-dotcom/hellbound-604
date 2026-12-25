@@ -1,5 +1,16 @@
 # What's new
 
+## 0.15.0
+- Vancouver rebuilt. Real-size brick, stone, concrete and glass, windows set back into the walls, and lit rooms you can look
+  into as you walk past. Some of the people in there are not well.
+- Shopfronts with real signs, roll-down shutters, graffiti, boarded windows and cracked glass.
+- A photographed sunset over the city, which also lights the streets, the cars and the characters.
+- New cars, traffic lights, trolley wires, street lamps, tents along Hastings, sidewalk slabs, worn asphalt and maple trees.
+- Craggy North Shore mountains.
+- The ice around your feet is subtler, and no longer turns nearby walls blue.
+- Your left arm holds long guns from below, out of the way of the view.
+- The game uses about a quarter less graphics memory.
+
 ## 0.14.0
 - Smooth, clean edges around characters. The dotted outlines are gone.
 - Faces have lines, hollows, veins and cracked lips. Clothes show their weave up close, and hair has loose strands and a

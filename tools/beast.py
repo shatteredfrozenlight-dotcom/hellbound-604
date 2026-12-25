@@ -1,4 +1,4 @@
-"""The five bosses. Their heads (and all of Kilo) were sculpted by tools/sculpt.mjs and are kept in beasts.npz; here they get real
+"""The five bosses. Their heads (and all of Kilo) were sculpted earlier (tools/sculpt.mjs, version 0.14 and before) and are kept in beasts.npz; here they get real
 bodies and tailoring, a proper texture, and fur made of thousands of strands."""
 import numpy as np,xatlas,os
 from scipy.spatial import cKDTree
