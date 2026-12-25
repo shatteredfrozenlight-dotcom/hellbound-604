@@ -5,6 +5,9 @@
 | 3D engine | [three.js](https://threejs.org) | MIT |
 | QR codes | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | MIT |
 | Packing clips into MP4 | [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) | MIT |
+| Unpacking skins for the graphics chip | [Basis Universal](https://github.com/BinomialLLC/basis_universal) transcoder, as shipped with three.js | Apache 2.0 |
+| Edge smoothing | FXAA, as shipped with three.js | MIT |
+| Packing skins (build only) | [ktx2-encoder](https://www.npmjs.com/package/ktx2-encoder) | MIT |
 | Mesh simplification (build only) | [meshoptimizer](https://github.com/zeux/meshoptimizer) | MIT |
 | Bundler (build only) | [esbuild](https://esbuild.github.io) | MIT |
 | Fonts | Barlow Condensed, Big Shoulders Stencil Display, through [Fontsource](https://fontsource.org) | SIL Open Font License 1.1 |

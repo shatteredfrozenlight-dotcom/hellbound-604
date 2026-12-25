@@ -7,7 +7,7 @@ Everything else (shaping, rot, wounds, blood, gear, texture baking, fitting to t
 
   git clone --depth 1 https://github.com/makehumancommunity/makehuman   -> MH=<that folder>/makehuman/data
   npm pack makehuman-data, unpacked                                      -> MD=<that folder>/public/data
-  python3 tools/people.py [names...]      needs numpy scipy opencv trimesh embreex pillow, node with meshoptimizer (MO=<folder>)
+  python3 tools/people.py [names...]      needs numpy scipy opencv trimesh embreex pillow, node with meshoptimizer and ktx2-encoder (MO=<folder>)
 """
 import base64,ctypes,io,json,os,subprocess,sys,zlib
 import numpy as np,cv2
@@ -226,20 +226,22 @@ def make(name,o):
   bod=BG=='body';keep=bod&~dele[BF].all(1);Nb=normals(Vg,BF[bod]);Nf=np.zeros_like(Vg);Nf[:len(Nb)]=Nb;tk=dele|(cKDTree(np.concatenate([c.P for c in cloth])).query(Vg)[0]<.02 if cloth else False)
   Vb=Vg-Nf*np.where(tk&(BW[:,BI['head']]<.5),.005,0)[:,None]
   skin=f"{MD}/skins/{o['skin']}/textures";skin=skin+'/'+o['skintex'] if 'skintex' in o else skin+'/'+sorted(f for f in os.listdir(skin) if 'suit' not in f)[0]
-  sz=dict(head=(330,470),hand=(330,160),foot=(250,130),torso=(300,330),mouth=(64,50),sock=(32,24));sz.update(o.get('sz',{}))
+  sz=dict(head=(430,590),hand=(330,160),foot=(150,80),torso=(270,290),mouth=(64,50),sock=(32,24));sz.update(o.get('sz',{}))
   for r in('head','hand','torso','foot','mouth','sock'):
     k=keep&(REG==r)
     if not k.any():continue
     P2,W2,U2,F2,vi=explode(Vb,BW,BF[k],BFT[k],BT);parts.append(Part(r,P2,F2,U2,skin,W2,1 if r!='mouth' else 0,sz[r],N=Nf[vi],kind='skin',rough=.55,layout=headwarp(U2) if r=='head' else U2))
   def prop(kind,n,k,slot,size,**kw):
     P,FV,FT,UV,W,_,tx=wear(kind,n,V);P=G(P);P2,W2,U2,F2,vi=explode(P,W,FV,FT,UV)
+    if k=='hair':# where the hair stops
+      _,wd=np.unique(np.round(P,4),axis=0,return_inverse=True);wd=wd.reshape(-1);q=wd[FV];e=np.sort(np.stack([q,np.roll(q,-1,1)],2).reshape(-1,2),1);e=e[e[:,0]!=e[:,1]];ue,ct=np.unique(e,axis=0,return_counts=True);hb=np.unique(ue[ct==1]);share=len(hb)/max(1,len(np.unique(q)));print('     hair',n,'open edge %.2f'%share);kw['hem']=P[np.isin(wd,hb)] if share<.45 else None
     if 'tex' in kw:tx=f'{MD}/proxies/{kind}/{n}/textures/'+kw.pop('tex')
     parts.append(Part(n,P2,F2,U2,tx,W2,slot,size,N=normals(P2,F2,vi),kind=k,**kw))
   prop('eyes','Low-Poly','eye',4,(96,96),rough=.12,tex=o.get('eyes','blue_eye.png'))
   if o.get('teeth',1):prop('teeth','Teeth_Base','teeth',0,(110,110),rough=.3)
   if o.get('brow'):prop('eyebrows',o['brow'],'brow',0,(130,60),rough=.8)
   if o.get('lash'):prop('eyelashes',o['lash'],'brow',0,(80,40),rough=.8)
-  if o.get('hair'):prop('hair',o['hair'],'hair',3,o.get('hairsz',(300,300)),rough=o.get('hairrough',.5))
+  if o.get('hair'):prop('hair',o['hair'],'hair',3,o.get('hairsz',(300,300)),rough=o.get('hairrough',.70))
   for f in o.get('extra',[]):parts+=f(V,Vg,Nf,parts)
   bones,WJ=skeleton(Vg)
   if o.get('boss'):# an animal's head on the shoulders, with a jaw that moves
@@ -255,7 +257,9 @@ def make(name,o):
       P,N,c,fu=lg.raw;Fk=lg.F[fu[lg.F].all(1)];P2=xf(P);cx=xf(np.array([[0,1.80,-.02]]))[0];parts.append(beast.fur('headfur',P2,N,c,lg.W,Fk,flow=lambda r,oo:np.stack([(r[:,0]-cx[0])*2.2,-.55+0*r[:,0],np.where(r[:,2]<cx[2]-.05,.9,.45)],1)+oo*.1,**b['fur']))
   # hair hangs from its own bone below the ears
   lo=min(p.P[:,1].min() for p in parts)
-  for p in parts:p.P=p.P-[0,lo,0]
+  for p in parts:
+    p.P=p.P-[0,lo,0]
+    if getattr(p,'hem',None) is not None:p.hem=p.hem-[0,lo,0]
   bones[0][2][1]=round(bones[0][2][1]-lo,5);WJ={k:v-[0,lo,0] for k,v in WJ.items()}
   for p in parts:
     if p.kind=='hair':k=sm(WJ['head'][1]+.06,WJ['head'][1]-.1,p.P[:,1])*.8;p.W=p.W*(1-k)[:,None];p.W[:,BI['hair']]+=k
@@ -333,7 +337,7 @@ def assemble(name,o,parts,bones,L):
   P=at(PV).astype(np.float32);N=nz(at(NV)).astype(np.float32);PQ=at(np.concatenate([getattr(p,'P0',p.P) for p in parts])).astype(np.float32);NQ=nz(at(np.concatenate([getattr(p,'N0',p.N) for p in parts]))).astype(np.float32);U=at(SU);part=PI[ID[t]]
   # ambient light, by casting rays against the whole figure (thin things like hair let some through)
   import trimesh;from trimesh.ray.ray_pyembree import RayMeshIntersector as RI
-  hard=~np.isin(PI,[i for i,p in enumerate(parts) if p.kind in('hair','brow','fur')]);R=RI(trimesh.Trimesh(PV,TI[hard],process=False));h=np.nonzero(((t%A)%2==0)&((t//A)%2==0))[0];rng=np.random.default_rng(4);nr=o.get('rays',40);acc=np.zeros(len(h));Pn=P[h]+N[h]*.0035
+  hard=~np.isin(PI,[i for i,p in enumerate(parts) if p.kind in('hair','brow','fur','lock')]);R=RI(trimesh.Trimesh(PV,TI[hard],process=False));h=np.nonzero(((t%A)%2==0)&((t//A)%2==0))[0];rng=np.random.default_rng(4);nr=o.get('rays',40);acc=np.zeros(len(h));Pn=P[h]+N[h]*.0035
   up=np.zeros(3);up[1]=1
   for r in range(nr):
     z=rng.normal(size=(len(h),3));d=nz(nz(z)+N[h]*1.02);w=.65+.35*d[:,1];hit=R.intersects_any(Pn,d);loc=1.
@@ -360,11 +364,13 @@ def assemble(name,o,parts,bones,L):
   mask=(ID.reshape(A,A)<0).astype(np.uint8);_,lab=cv2.distanceTransformWithLabels(mask,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);z=np.zeros(lab.max()+1,int);zi=np.nonzero(mask.reshape(-1)==0)[0];z[lab.reshape(-1)[zi]]=zi;src=z[lab.reshape(-1)];img=img[src].reshape(A,A,4);hi_=hi_[src].reshape(A,A)
   # height: local detail only
   hi_=np.clip(.5+(hi_-cv2.GaussianBlur(hi_,(0,0),A/90))*1.,0,1)
-  def webp(a,q,mode):b=io.BytesIO();Image.fromarray(a,mode).save(b,'WEBP',quality=q,method=6,alpha_quality=60,exact=True);return base64.b64encode(b.getvalue()).decode()
   im8=(img.clip(0,1)*255+.5).astype(np.uint8);op=bool((im8[...,3]<250).any());
   if os.environ.get('DBG'):Image.fromarray(im8,'RGBA').save(f'/tmp/atlas_{name}.png');Image.fromarray((hi_*255).astype(np.uint8)).save(f'/tmp/atlas_{name}_h.png')
   hs=o.get('hsize',A);hq=cv2.resize(hi_,(hs,hs),interpolation=cv2.INTER_AREA) if hs!=A else hi_
-  fig=dict(bones=bones,map=webp(im8,o.get('q',84),'RGBA') if op else webp(im8[...,:3].copy(),o.get('q',84),'RGB'),hgt=webp(np.repeat((hq*255).astype(np.uint8)[...,None],3,2),78,'RGB'))
+  def ktx(a,kind):
+    a=np.ascontiguousarray(a);a.tofile('/tmp/_t.rgba');subprocess.check_call(['node',HERE+'/pack.mjs',MO,'/tmp/_t.rgba',str(a.shape[1]),str(a.shape[0]),kind,'/tmp/_t.ktx2'],stdout=subprocess.DEVNULL);return base64.b64encode(open('/tmp/_t.ktx2','rb').read()).decode()
+  if not op:im8[...,3]=255
+  fig=dict(bones=bones,map=ktx(im8,'colour'),hgt=ktx(np.dstack([np.repeat((hq*255).astype(np.uint8)[...,None],3,2),np.full(hq.shape,255,np.uint8)]),'relief'))
   # ---- geometry, trimmed for up close and again for far away
   aux=np.zeros((len(PV),4),np.float32);a=0
   for p in parts:
@@ -378,7 +384,7 @@ def assemble(name,o,parts,bones,L):
   def simp(target,lock=0):
     np.concatenate([PV.astype(np.float32),NV.astype(np.float32),uv.astype(np.float32)],1).astype(np.float32).tofile('/tmp/_v.bin');
     # big triangles for hidden or flat things, small ones for the face
-    TI.astype(np.uint32).tofile('/tmp/_i.bin');PI.astype(np.uint32).tofile('/tmp/_p.bin');json.dump(dict(target=target,w=[o.get('lodw',{}).get(p.kind,dict(fur=50,eye=1,teeth=.12,brow=.6,hair=.55,shoe=.45,cloth=.75,skin=1,gear=1,hat=.6).get(p.kind,1))*(dict(head=1.25,hand=.5,torso=.4,foot=.3,mouth=.3,sock=.1).get(p.name,1)) for p in parts]),open('/tmp/_j.json','w'))
+    TI.astype(np.uint32).tofile('/tmp/_i.bin');PI.astype(np.uint32).tofile('/tmp/_p.bin');json.dump(dict(target=target,w=[o.get('lodw',{}).get(p.kind,dict(fur=50,eye=1,teeth=.12,brow=.6,hair=.55,shoe=.45,cloth=.75,skin=1,gear=1,hat=.6,lock=1.6 if target>6000 else .05).get(p.kind,1))*(dict(head=1.25,hand=.5,torso=.4,foot=.3,mouth=.3,sock=.1).get(p.name,1)) for p in parts]),open('/tmp/_j.json','w'))
     subprocess.check_call(['node',HERE+'/simplify.mjs',MO]);return np.fromfile('/tmp/_o.bin',np.uint32).reshape(-1,3)
   def enc(T):
     u,inv=np.unique(T,return_inverse=True);T=inv.reshape(-1,3);assert len(u)<65536,(name,'too many vertices',len(u));P_=PV[u];ext=float(np.abs(P_).max());w=WV[u];o4=np.argsort(-w,1)[:,:4];w4=np.take_along_axis(w,o4,1);w4/=w4.sum(1,keepdims=True);q=np.round(w4*255).astype(int);q[:,0]+=255-q.sum(1);b=lambda x:base64.b64encode(np.ascontiguousarray(x).tobytes()).decode()

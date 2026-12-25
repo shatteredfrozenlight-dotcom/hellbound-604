@@ -1,5 +1,7 @@
 import {build} from 'esbuild';import fs from 'fs';
-const r=await build({entryPoints:['src/main.js'],bundle:true,minify:true,format:'esm',target:'es2022',write:false,legalComments:'eof'});
+const r=await build({entryPoints:['src/main.js'],bundle:true,minify:true,format:'esm',target:'es2022',write:false,legalComments:'eof',loader:{'.wasm':'binary'},external:['fs','path'],
+ // the texture unpacker is a plain script inside a package of modules: give it an export
+ plugins:[{name:'basis',setup(b){b.onLoad({filter:/basis_transcoder\.js$/},a=>({contents:fs.readFileSync(a.path,'utf8').replace(/if \(typeof exports[\s\S]*$/,'')+'\nexport default BASIS;',loader:'js'}))}}]});
 const js=r.outputFiles[0].text.replace(/<\/script/gi,'<\\/script').replace(/<!--/g,'<\\!--');
 const ff=(n,w,p)=>`@font-face{font-family:"${n}";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(`node_modules/@fontsource/${p}/files/${p}-latin-${w}-normal.woff2`).toString('base64')}) format("woff2")}`;
 const f=[500,600,700,800].map(w=>ff('Barlow Condensed',w,'barlow-condensed')).join('')+ff('Big Shoulders Stencil Display',900,'big-shoulders-stencil-display');

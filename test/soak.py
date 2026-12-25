@@ -13,5 +13,5 @@ with sync_playwright() as p:
   w=g.evaluate(RUN,[300]);
   for _ in range(3):g.evaluate('__fb.render()')
   g.evaluate('window.gc&&gc()');g.wait_for_timeout(300);g.evaluate('window.gc&&gc()');s=g.evaluate(SZ);s['heap_MB']=round(g.evaluate('performance.memory.usedJSHeapSize')/1e6,1);s['worst_frame_ms']=round(w,1);L.append(s);print(f'{(k+1)*5} min',s)
- print('shapes made during play',g.evaluate('Object.entries(__new).sort((a,b)=>b[1]-a[1]).slice(0,9)'));a,z=L[1],L[-1];bad=[k for k in('objects','geometries','textures','dom')if z[k]>a[k]*1.08+12]+(['heap']if z['heap_MB']>a['heap_MB']*1.15+4 else[])+errs
+ print('shapes made during play',g.evaluate('Object.entries(__new).sort((a,b)=>b[1]-a[1]).slice(0,9)'));a,z=L[1],L[-1];h=L[:len(L)//2];bad=[k for k in('objects','geometries','textures','dom')if z[k]>max(q[k] for q in h)*1.04+12]+(['heap']if z['heap_MB']>a['heap_MB']*1.15+4 else[])+errs
  print('all passed' if not bad else 'FAIL grows: '+str(bad));b.close();sys.exit(bool(bad))

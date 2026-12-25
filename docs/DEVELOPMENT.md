@@ -112,6 +112,12 @@ capped. `test/fuzz.py` checks this. When a message changes shape, raise the `HB5
 | `tools/gear.py` | Hats, vests, belts and the hero's kit |
 | `tools/beast.py` | The bosses' heads, outfits and fur |
 
+Skins are stored as KTX2 files packed with Basis Universal (`tools/pack.mjs`, which needs the `ktx2-encoder` package; the top of
+`tools/people.py` says where). The game unpacks them into whatever its graphics chip reads directly: ETC2 on phones, BC on desktops,
+plain pixels if neither is there. They stay packed in graphics memory, about 45 MB for everyone. See `src/figs.js`.
+
+Edges are smoothed by an FXAA pass in `src/gfx.js`, before the picture is scaled up to the screen.
+
 Only assets on MakeHuman's own CC0 list are allowed; `people.py` refuses anything else.
 
 ## Changing what the bosses say

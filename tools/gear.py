@@ -272,10 +272,28 @@ def tousle(n=300,length=.040,seed=3):
       U[b:]=[[x*.045+((b//15)%20)*.05,y] for x,y in U[b:]]
     P=np.array(P);W=np.zeros((len(P),17));W[:,K.BI['head']]=1
     def pt(p,o,src,P_,N_,ao,L_,K):
-      U0=p.at(np.array(p.uv[:,0]));V0=p.at(np.array(p.uv[:,1]));n1=K.fbm(np.stack([U0*420,V0*3,U0*0],1),1.,3,0,7);n2=K.fbm(P_,30,2,0,8);u=V0;c=(.30+.85*n1)*(.60+.75*u)*(.8+.4*n2);return np.concatenate([np.repeat((c*(.55+.45*ao))[:,None],3,1).clip(0,1),np.ones((len(P_),1))],1).astype(np.float32),(.35+.3*n1).astype(np.float32)
-    print('     + tousle',len(P),'v',len(F),'t');return[K.Part('tousle',P,np.array(F),np.array(U),None,W,3,(260,120),N=np.array(N),kind='gear',rough=.78,metal=0,paint=pt,col=np.ones(3),glow=0)]
+      U0=p.at(np.array(p.uv[:,0]));V0=p.at(np.array(p.uv[:,1]));n1=K.fbm(np.stack([U0*420,V0*3,U0*0],1),1.,3,0,7);n2=K.fbm(P_,30,2,0,8);u=V0;c=(.30+.85*n1)*(.60+.75*u)*(.8+.4*n2)*(1 if o.get('hairc')=='#ffffff' else .30*o.get('hairg',2.4));return np.concatenate([((c*(.55+.45*ao))[:,None]*(K.hx(o['hairc']) if 'hairc' in o else np.array([.23,.17,.13],np.float32))).clip(0,1),np.ones((len(P_),1))],1).astype(np.float32),(.35+.3*n1).astype(np.float32)
+    print('     + tousle',len(P),'v',len(F),'t');return[K.Part('tousle',P,np.array(F),np.array(U),None,W,3,(260,120) if n>250 else (130,60),N=np.array(N),kind='lock',rough=.78,metal=0,paint=pt,col=np.ones(3),glow=0)]
   return g
 
+def locks(n=46,length=.16,seed=5,w=.0036):
+  """long hair coming apart: loose strands hanging round the face and over the shoulders"""
+  def g(V,Vg,Nf,parts):
+    import people as K
+    hp=[p for p in parts if p.kind=='hair'][0];rng=np.random.default_rng(seed);T=np.concatenate([hp.F[:,[0,1,2]],hp.F[:,[0,2,3]]]) if hp.F.shape[1]==4 else hp.F;C=ctx(V,Vg,Nf,parts);eye=C['eL'];zc=(C['front']+C['back'])/2;top=C['top'];cen=np.array([0,top-.085,zc])
+    ct=hp.P[T].mean(1);fr=(ct[:,2]<zc+.02);hi=(ct[:,1]>eye[1]+.02);k=np.where(fr&hi&(np.abs(ct[:,0])>.022),1.,np.where(ct[:,1]>eye[1]-.08,.6,.15));i=rng.choice(len(T),n,p=k/k.sum());P=[];N=[];F=[];U=[]
+    for q_,j in enumerate(i):
+      r=(hp.P[T[j]]*rng.dirichlet([1,1,1])[:,None]).sum(0);o=r-cen;o[1]*=.4;o/=np.linalg.norm(o);d=np.array([o[0]*.10+np.sign(r[0])*.10,-1.,o[2]*.05])+rng.normal(0,.055,3);d/=np.linalg.norm(d);side=np.cross(d,o);side/=np.linalg.norm(side)+1e-9;nn=np.cross(side,d);L=length*(.45+.9*rng.random());hw0=w*(.5+.8*rng.random());ph=rng.random()*6;b=len(P);S=5
+      for k_ in range(S+1):
+        u=k_/S;c=r+o*(-.004*(1-u)**4+.010*np.sin(u*2.6))+d*L*u+side*.007*np.sin(ph+u*4.5)*u;hw=hw0*(1-u)**.6*min(1,.12+u*3.2)
+        for q,lift in((-1,0),(0,.0018*(1-u)),(1,0)):P.append(c+side*hw*q+o*lift);m=o*.9+side*q*.6;N.append(m/np.linalg.norm(m));U.append([(q+1)/2*.045+(q_%20)*.05,u])
+      for k_ in range(S):
+        for q in(0,1):a=b+k_*3+q;F+=[[a,a+1,a+4],[a,a+4,a+3]]
+    P=np.array(P);W=np.zeros((len(P),17));W[:,K.BI['head']]=1
+    def pt(p,o,src,P_,N_,ao,L_,K):
+      U0=p.at(np.array(p.uv[:,0]));V0=p.at(np.array(p.uv[:,1]));n1=K.fbm(np.stack([U0*420,V0*3,U0*0],1),1.,3,0,7);c=(.35+.95*n1)*(.75+.45*V0)*.46*max(2.2,o.get('hairg',2.4));return np.concatenate([((c*(.6+.4*ao))[:,None]*(K.hx(o['hairc']) if 'hairc' in o else np.array([.23,.17,.13],np.float32))).clip(0,1),np.ones((len(P_),1))],1).astype(np.float32),(.35+.3*n1).astype(np.float32)
+    print('     + locks',len(P),'v',len(F),'t');return[K.Part('locks',P,np.array(F),np.array(U),None,W,3,(130,60),N=np.array(N),kind='lock',rough=.72,metal=0,paint=pt,col=np.ones(3),glow=0)]
+  return g
 def cuffs(c='#191a1d'):
   """strapped leather over the end of each sleeve"""
   def g(V,Vg,Nf,parts):

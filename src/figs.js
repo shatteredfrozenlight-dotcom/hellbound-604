@@ -2,18 +2,35 @@
 import * as T from 'three';
 import SC from './figs.json';
 import PEOPLE from './people.json';
+import BASIS from 'three/examples/jsm/libs/basis/basis_transcoder.js';
+import WASM from 'three/examples/jsm/libs/basis/basis_transcoder.wasm';
 // people are textured human models (tools/people.py); everything else is sculpted (tools/sculpt.mjs)
 export const FIG={...SC,...PEOPLE};
-const TX={};let small=0;
-// colour in full, relief in a single channel (a quarter of the memory). On Fast, both at half size
-const pic=(s,col)=>{const t=new T.Texture();t.flipY=false;t.anisotropy=4;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.unpackAlignment=1;if(col)t.colorSpace=T.SRGBColorSpace;else t.format=T.RedFormat;
- const im=new Image();t.done=new Promise(r=>{im.onload=()=>{let q=im;if(small){q=document.createElement('canvas');q.width=im.width>>1;q.height=im.height>>1;const g=q.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,q.width,q.height)}t.image=q;t.needsUpdate=true;r()};im.onerror=()=>r()});im.src='data:image/webp;base64,'+s;return t};
-export const skinTex=k=>TX[k]??=FIG[k].map?{map:pic(FIG[k].map,1),hgt:pic(FIG[k].hgt)}:null;
+const TX={},raw=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+// Skins travel in a form that is turned straight into what this phone's graphics chip reads, and they stay packed in its memory:
+// a quarter of the room ordinary pictures take, at the same size. M is the unpacker, FM which layout to ask for
+let M=null,FM=null,lite=0;
+const layouts=R=>{const h=n=>R.extensions.has(n);if(h('WEBGL_compressed_texture_etc'))return{a:[1,T.RGBA_ETC2_EAC_Format],c:[0,T.RGB_ETC2_Format],r:[0,T.RGB_ETC2_Format]};
+ if(h('WEBGL_compressed_texture_s3tc')&&h('WEBGL_compressed_texture_s3tc_srgb')&&h('EXT_texture_compression_rgtc'))return{a:[3,T.RGBA_S3TC_DXT5_Format],c:[2,T.RGB_S3TC_DXT1_Format],r:[4,T.RED_RGTC1_Format]};return null};
+const slot=col=>{const t=new T.CompressedTexture([],4,4,T.RGBA_ETC2_EAC_Format);t.anisotropy=4;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;if(col)t.colorSpace=T.SRGBColorSpace;t.userData.col=col;plain(t);return t};
+export const skinTex=k=>TX[k]??=FIG[k].map?{map:slot(1),hgt:slot(0)}:null;
+const rest=()=>new Promise(r=>setTimeout(r));
+// what a figure wears while its skin is on the way, or if it never arrives: a plain figure beats a black one
+const plain=t=>{t.dispose();t.format=T.RGBAFormat;t.isCompressedTexture=false;t.isDataTexture=true;t.mipmaps=[];t.minFilter=T.LinearFilter;t.image={width:1,height:1,data:new Uint8Array(t.userData.col?[150,128,112,255]:[128,128,128,255])};t.needsUpdate=true};
+// L: [what to ask the unpacker for, what to tell the chip]
+const level=(f,L,i)=>{const n=f.getImageTranscodedSizeInBytes(i,0,0,L[0]),d=new Uint8Array(n);if(!n||!f.transcodeImage(d,i,0,0,L[0],0,-1,-1))throw Error('will not unpack');return{data:d,width:Math.max(1,f.getWidth()>>i),height:Math.max(1,f.getHeight()>>i)}};
+// done in small bites with a breath between them, so travelling to a boss never holds up a frame for long
+async function unpack(R,k){const x=skinTex(k);if(!x||x.on)return;const me=x.on={};for(const n of['map','hgt']){const t=x[n];let f;try{f=new M.KTX2File(raw(FIG[k][n]));if(!f.isValid()||!f.startTranscoding())throw Error('unreadable');
+   const all=async(L,i,m=[])=>{for(;i<f.getLevels();i++){m.push(level(f,L,i));if(i<3){await rest();if(x.on!=me)return null}}return m};let L=FM&&FM[t.userData.col?f.getHasAlpha()?'a':'c':'r'],m;
+   // a chip or unpacker that will not do the packed layout still gets its skins, in full or at half size
+   try{m=L&&await all(L,0)}catch{L=null}if(!L)m=await all(L=[13,T.RGBAFormat],lite?1:0);if(!m)return;
+   t.dispose();t.minFilter=T.LinearMipmapLinearFilter;t.format=L[1];t.isCompressedTexture=L[0]!=13;t.isDataTexture=L[0]==13;t.mipmaps=m;t.image={width:m[0].width,height:m[0].height,data:t.isDataTexture?m[0].data:undefined};t.needsUpdate=true;R.initTexture(t);t.mipmaps=m.map(q=>({width:q.width,height:q.height,data:null}));t.image={width:m[0].width,height:m[0].height}}
+  catch(e){console.warn('skin',k,n,e?.message||e);plain(t)}finally{try{f?.close();f?.delete()}catch{}}}}
 const BIG=['kilo','panda','stag','coon','pig'];
-// decode everyone's skin and hand it to the graphics chip before play starts, so nobody pops in or stutters. The bosses wait until
+// hand everyone's skin to the graphics chip before play starts, so nobody pops in or stutters. The bosses wait until
 // you travel to one, and only the latest keeps its place in graphics memory
-export const dress=async(R,lite)=>{small=lite?1:0;const l=Object.keys(FIG).filter(k=>!BIG.includes(k)).map(skinTex).filter(Boolean);await Promise.all(l.flatMap(t=>[t.map.done,t.hgt.done]));for(const t of l){R.initTexture(t.map);R.initTexture(t.hgt)}};
-export const dressBoss=async(R,k)=>{for(const o of BIG)if(o!=k&&TX[o]){TX[o].map.dispose();TX[o].hgt.dispose()}const t=skinTex(k);if(!t)return;await t.map.done;R.initTexture(t.map);await t.hgt.done;R.initTexture(t.hgt)};
+export const dress=async(R,low)=>{lite=low;try{M=await BASIS({wasmBinary:WASM});M.initializeBasis()}catch(e){M=null;console.warn('skins',e?.message||e)}FM=layouts(R);for(const k in FIG)if(!BIG.includes(k)&&FIG[k].map)await unpack(R,k)};
+export const dressBoss=async(R,k)=>{for(const o of BIG)if(o!=k&&TX[o]?.on){TX[o].on=0;plain(TX[o].map);plain(TX[o].hgt)}if(FIG[k]?.map)await unpack(R,k)};
 const bin=(s,A)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer)};
 const cache={};
 export function geo(k,lo){const key=lo?k+'~':k;if(cache[key])return cache[key];const f=lo&&FIG[k].far||FIG[k],g=new T.BufferGeometry(),n=f.n;const p=bin(f.p,Int16Array),P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=p[i]/32767*f.ext;const C=new Float32Array(n*3).fill(1);if(f.c){const c=bin(f.c,Uint8Array);for(let i=0;i<n*3;i++)C[i]=(c[i]/255)**2}if(f.t)g.setAttribute('uv',new T.BufferAttribute(bin(f.t,Uint16Array),2,true));

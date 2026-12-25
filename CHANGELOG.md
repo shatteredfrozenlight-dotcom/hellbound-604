@@ -1,5 +1,14 @@
 # What's new
 
+## 0.14.0
+- Smooth, clean edges around characters. The dotted outlines are gone.
+- Faces have lines, hollows, veins and cracked lips. Clothes show their weave up close, and hair has loose strands and a
+  natural hairline.
+- The longsword is a proper blade with a groove and bevelled edges.
+- Characters take about a quarter of the graphics memory they used to, and the game opens faster. The Fast setting now
+  gets the same full-size skins as the others.
+- If a phone cannot unpack a skin, the character shows in plain colours and the game carries on.
+
 ## 0.13.1
 - Zombies you shoot or cut down keep their clothes and wounds. Their bodies used to turn into pale, blank figures.
 - The flash when a hit lands is softer.

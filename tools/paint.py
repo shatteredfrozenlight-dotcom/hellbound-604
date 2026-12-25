@@ -26,6 +26,20 @@ def dummy(p,o,src,P,N,ao,L,K):
   s=o['seed'];_,e=K.cells(P,9,s);_,e2=K.cells(P,26,s+1);n=K.fbm(P,20,4,0,s+2);cr=K.sm(.030,.008,e+(n-.5)*.06);c2=K.sm(.05,.015,e2)*K.sm(.52,.62,n);c=np.repeat(K.hx('#e6e0d4')[None],len(P),0)*(.90+.16*n)[:,None];ch=K.sm(.60,.64,n);c=K.mix(c,np.array([.52,.47,.40],np.float32)*(.8+.4*K.fbm(P,90,3,0,s))[:,None],ch);c=K.mix(c,np.array([.05,.03,.03],np.float32),np.maximum(cr,c2*.8));h=.6-cr*.5-c2*.3-ch*.18
   if p.name=='head':dm=np.linalg.norm((P-L['mouth'])*[.72,1.3,.8],axis=1);l0=lum(src);red=np.clip((src[:,0]-src[:,1])*2.6-.28,0,1);c=K.mix(c,np.array([.55,.05,.07],np.float32),K.sm(.030,.018,dm)*np.clip(red*1.6,0,1));E=[L['eyeL'],L['eyeR']];de=np.minimum(np.linalg.norm((P-E[0])*[1,1.6,.8],axis=1),np.linalg.norm((P-E[1])*[1,1.6,.8],axis=1));c=K.mix(c,np.array([.08,.03,.035],np.float32),K.sm(.024,.012,de)*.9)
   b,fr=blood(P,L,o,K);c=K.mix(c,np.array([.24,.015,.012],np.float32),b*.9);return np.concatenate([shade(c,ao,.9,(.8,.75,.75)),np.ones((len(P),1),np.float32)],1),h
+def creases(P,L,K,s,age=1.):
+  """the lines a face lives in: lids, bags, crow's feet, frown, brow, the fold from nose to mouth. Returns fine dark lines and soft hollows, 0..1"""
+  E=L['eyeL'];ex,ey=abs(E[0]),E[1];my=L['mouth'][1];w1=K.fbm(P,(60,60,60),3,0,s+81)-.5;w2=K.fbm(P,(60,60,60),3,0,s+82)-.5;w3=K.fbm(P,(22,22,22),2,0,s+84)-.5;x=np.abs(P[:,0])+w1*.006;y=P[:,1]+w2*.007+w3*.012*np.sign(P[:,0]);br=K.sm(.36,.66,K.fbm(P,48,3,0,s+83)+.10*age);fr=K.sm(.050,.030,P[:,2]-E[2])
+  def d(pts):
+    o=np.full(len(P),9.,np.float32)
+    for(a,b),(c,e) in zip(pts,pts[1:]):
+      ux,uy=c-a,e-b;t=np.clip(((x-a)*ux+(y-b)*uy)/(ux*ux+uy*uy),0,1);o=np.minimum(o,np.hypot(x-a-ux*t,y-b-uy*t))
+    return o
+  ln=lambda pts,w,k=1.:K.sm(w,w*.25,d(pts))*k
+  f=[ln([(.0165,my+.031),(.025,my+.020),(.0345,my+.004),(.037,my-.010)],.0030,.72),ln([(ex-.015,ey-.0085),(ex-.003,ey-.0150),(ex+.012,ey-.0115),(ex+.019,ey-.004)],.0026,1.),ln([(ex-.019,ey-.013),(ex-.006,ey-.0235),(ex+.011,ey-.021)],.0024,.75),ln([(ex-.014,ey+.006),(ex-.001,ey+.0125),(ex+.013,ey+.0085),(ex+.020,ey+.001)],.0026,1.),
+    ln([(ex+.021,ey+.001),(ex+.036,ey+.011)],.0018,.7),ln([(ex+.022,ey-.001),(ex+.039,ey-.001)],.0018,.7),ln([(ex+.021,ey-.003),(ex+.035,ey-.012)],.0018,.7),ln([(.0060,ey+.009),(.0078,ey+.018),(.0072,ey+.027)],.0020,.50),ln([(0,my-.0195),(.015,my-.022)],.0026,.8),ln([(.040,my+.030),(.036,my+.004),(.030,my-.016)],.0018,.45)]
+  for i,q in enumerate((.040,.0515,.063)):f.append(K.sm(.0021,.0002,np.abs(y-(ey+q+.002*np.sin(x*80+i*1.7))))*K.sm(.044,.018,x)*(.62-.10*i))
+  hol=np.maximum(K.sm(.026,.004,np.hypot((x-.043),(y-(my+.022))*.7)),K.sm(.020,.004,np.hypot(x-(ex+.030),(y-ey-.020)*.8))*.7)
+  return np.clip(np.maximum.reduce(f)*(.12+.88*br),0,1)*fr,hol*fr
 def scalp(c,p,o,P,L,K):
   if p.name!='head' or L.get('hairtree') is None:return c
   d=L['hairtree'].query(P)[0];bk=P[:,2]-L['eyeL'][2];k=K.sm(.016,.006,d)*K.sm(-.03,.03,P[:,1]-L['eyeL'][1]+np.clip(bk-.05,0,1)*1.2)*np.maximum(K.sm(.035,.055,bk),K.sm(.066,.078,P[:,1]-L['eyeL'][1]));return K.mix(c,(K.hx(o.get('browc',o['hairc']))*.42 if 'hairc' in o else np.array([.07,.055,.05],np.float32)),k*.92)
@@ -55,6 +69,7 @@ def skin(p,o,src,P,N,ao,L,K):
     c=scalp(c,p,o,P,L,K);return np.concatenate([c,np.ones((len(P),1),np.float32)],1),h
   # drained of blood: pull the colour out, then put sickness in
   l=lum(c);pal=[K.hx(x) for x in o.get('pal',('#9aa38c','#a89f86','#7f8f94'))];q=K.fbm(P,9,3,0,s+8);g=K.mix(np.broadcast_to(pal[0],c.shape)*1.1,pal[1]*1.1,K.sm(.42,.62,q));g=K.mix(g,pal[2],K.sm(.5,.72,K.fbm(P,13,3,0,s+10)));k=.80*D;c=K.mix(c,g*(.30+l*1.22)[:,None],np.full(len(P),k,np.float32))
+  cz,hol=creases(P,L,K,s) if p.name=='head' else (np.zeros(len(P),np.float32),)*2;c=K.mix(c,c*np.array([.44,.34,.38],np.float32),hol*.80)
   vn=K.fbm(P,(17,13,17),4,1,s+12);ve=K.sm(.80,.93,vn)*K.sm(.35,.6,K.fbm(P,6,2,0,s+13));c=K.mix(c,c*np.array([.50,.42,.62],np.float32),ve*.75);h+=ve*.10
   br=K.sm(.55,.78,K.fbm(P,11,4,0,s+14));c=K.mix(c,c*np.array([.66,.40,.50],np.float32),br*.65)
   lv=K.sm(.55,.75,K.fbm(P,(7,16,7),3,0,s+15));c=K.mix(c,c*np.array([.62,.66,.40],np.float32),lv*.5)
@@ -62,6 +77,9 @@ def skin(p,o,src,P,N,ao,L,K):
   c=K.mix(c,np.array([.17,.055,.055],np.float32),K.sm(.036,.013,de+(mo-.5)*.014)*.86);c=K.mix(c,np.array([.30,.17,.19],np.float32),K.sm(.052,.03,de+(mo-.5)*.02)*.45);c=K.mix(c,np.array([.12,.045,.045],np.float32),lip*.8);h-=lip*cr*.25
   if False:pass
   if p.name=='hand':ht=cKDTree(L['tips']).query(P)[0];c=K.mix(c,np.array([.07,.05,.045],np.float32),K.sm(.05,.004,ht+(mo-.5)*.03)*.8)
+  # fine dead veins, then the lines of the face cut in over the bruising
+  v2=K.fbm(P,(44,36,44),3,1,s+91);v2=K.sm(.86,.95,v2)*K.sm(.46,.62,K.fbm(P,12,2,0,s+92));c=K.mix(c,np.array([.17,.075,.13],np.float32),v2*.55);h+=v2*.10
+  c=K.mix(c,np.array([.10,.040,.038],np.float32),cz*.60);h-=cz*.50;ck=K.sm(.62,.80,K.fbm(P,(520,70,160),3,1,s+93))*lip;c=K.mix(c,np.array([.045,.012,.012],np.float32),ck*.8);h-=ck*.35
   # rot: patches where the skin has gone
   rt=K.fbm(P,15,4,0,s+16);w=np.clip((rt-(1-o.get('rot',.36)*.92))*9,0,1).astype(np.float32);w*=K.sm(.018,.034,de)
   for(x,y,z,r)in o.get('holes',[]):w=np.maximum(w,K.sm(r,r*.5,np.linalg.norm(P-np.array([x,y,z]),axis=1)+(mo-.5)*r*1.1+(cr-.5)*r*.4))
@@ -71,7 +89,7 @@ def skin(p,o,src,P,N,ao,L,K):
   dirt=K.sm(.5,.75,K.fbm(P,20,4,0,s+17));c=K.mix(c,c*np.array([.45,.38,.30],np.float32),dirt*.45);c=scalp(c,p,o,P,L,K);b,fr=blood(P,L,o,K);bc=K.mix(np.array([.16,.012,.010],np.float32)[None].repeat(len(P),0),np.array([.36,.022,.016],np.float32),fr);c=K.mix(c,bc,b*.93);h+=b*fr*.10
   if o.get('boils'):a,_=K.cells(P,34,s+50);z=K.sm(.40,.20,a+(mo-.5)*.1)*K.sm(.45,.6,K.fbm(P,8,2,0,s+51))*o['boils'];c=K.mix(c,np.array([.52,.20,.12],np.float32),K.sm(.0,.5,z)*.6);c=K.mix(c,np.array([.86,.83,.38],np.float32),K.sm(.5,.95,z));h+=z*.45
   if o.get('frost'):f=K.sm(.45,.8,K.fbm(P,22,4,0,s+44)*.7+np.maximum(N[:,1],0)*.35+K.fbm(P,200,2,0,s+45)*.15)*o['frost'];c=K.mix(c,np.array([.80,.90,.97],np.float32),f*.85);h+=f*.2
-  c=np.clip(c,0,1)**.84*1.16;c=shade(c,ao,.80,(.85,.66,.64));return np.concatenate([c.clip(0,1),np.ones((len(P),1),np.float32)],1),h
+  c=np.clip(c,0,1)**.90*1.10;c=shade(c,ao,.92,(.80,.58,.56));return np.concatenate([c.clip(0,1),np.ones((len(P),1),np.float32)],1),h
 def recolor(c,q,K):
   t=q.get('tint')
   if t is not None:l=lum(c)[:,None];s=q.get('sat',0);c=(l+(c-l)*s)*K.hx(t)*q.get('gain',2.2)
@@ -87,7 +105,7 @@ def cloth(p,o,src,P,N,ao,L,K):
   n=K.fbm(P,14,4,0,s);n2=K.fbm(P,60,4,0,s+1);fo=K.fbm(P,(16,42,16),3,1,s+2);c*=(.90+.22*n2)[:,None];h+=(fo-.6)*.10+(n2-.5)*.05
   wn=K.sm(.62,.9,n2)*K.sm(.02,.12,ao-.55);c=K.mix(c,c*1.35+.03,wn*.35)
   if D>0:
-    y=P[:,1];dt=np.clip(K.sm(.40,.72,n+.30*K.sm(.75,.05,y)+.12*K.sm(1.0,.6,y)),0,1)*o.get('dirt',.8);c=K.mix(c,c*np.array([.38,.32,.25],np.float32)+np.array([.028,.021,.013],np.float32),dt*.82)
+    y=P[:,1];dt=np.clip(K.sm(.40,.72,n+.30*K.sm(.75,.05,y)+.12*K.sm(1.0,.6,y)+(n2-.5)*.45),0,1)*o.get('dirt',.8);c=K.mix(c,c*np.array([.38,.32,.25],np.float32)+np.array([.028,.021,.013],np.float32),dt*.82)
     sw=K.sm(.55,.75,K.fbm(P,(9,5,9),3,0,s+3))*K.sm(1.0,1.25,y);c=K.mix(c,c*np.array([.62,.58,.45],np.float32),sw*.5)
     # rips
     r=K.fbm(P,(24,30,24),4,0,s+4);z=np.zeros(len(P),np.float32)
@@ -109,16 +127,27 @@ def eye(p,o,src,P,N,ao,L,K):
 def teeth(p,o,src,P,N,ao,L,K):
   c=src[:,:3];n=K.fbm(P,120,3,0,3)
   if o.get('dead',1)>0:c=c*np.array([.80,.66,.42],np.float32)*(.55+.6*n)[:,None];c=K.mix(c,np.array([.20,.02,.015],np.float32),K.sm(.5,.72,K.fbm(P,70,3,0,8))*.85)
+  else:ao=.55+.45*ao;c=np.clip(c*1.15,0,1)
   return np.concatenate([shade(c,ao,.9),np.ones((len(P),1),np.float32)],1),n*.2+.4
+def strands(P,L,K,s):
+  """noise drawn out along the way hair grows: outward from the crown, then straight down"""
+  E=L['eyeL'];c=np.array([0,E[1]+.045,E[2]+.085]);d=P-c;r=np.linalg.norm(d,axis=1)+1e-6;po=np.arccos(np.clip(d[:,1]/r,-1,1));a=np.hypot(d[:,0],d[:,2])+1e-6;dn=K.sm(.02,-.05,P[:,1]-E[1]);R=.095
+  Q=np.stack([K.mix(d[:,0]/a*R,P[:,0]*1.,dn),K.mix(d[:,2]/a*R,P[:,2]*1.,dn),po*.010+P[:,1]*.03],1).astype(np.float32);return K.fbm(Q,300,3,1,s+71),K.fbm(Q,95,3,0,s+72),K.fbm(Q,210,2,0,s+73)
 def hair(p,o,src,P,N,ao,L,K):
-  c=src[:,:3];a=src[:,3];h=lum(c)
+  c=src[:,:3];a=src[:,3];h=lum(c);s1,s2,s3=strands(P,L,K,o.get('seed',1))
   if 'hairc' in o:c=np.clip(lum(c)[:,None]*K.hx(o['hairc'])*o.get('hairg',3.),0,1)
-  if o.get('dead',1)>0:c=c*(.55+.5*K.fbm(P,40,3,0,9))[:,None];b=K.sm(.56,.7,K.fbm(P,18,3,0,12));c=K.mix(c,np.array([.12,.012,.01],np.float32),b*o.get('blood',.6)*.8);a=a*(K.fbm(P,30,3,0,14)>o.get('bald',.0))
-  return np.concatenate([shade(c,.35+.65*ao,1.),a[:,None]],1),h
+  if o.get('dead',1)>0:c=c*(.62+.5*K.fbm(P,40,3,0,9))[:,None];b=K.sm(.56,.7,K.fbm(P,18,3,0,12));c=K.mix(c,np.array([.12,.012,.01],np.float32),b*o.get('blood',.6)*.6);a=a*(K.fbm(P,30,3,0,14)>o.get('bald',.0))
+  c=c*((.38+1.0*s1)*(.60+.85*s2))[:,None]*1.12
+  # the cap of hair must not end in a clean line: let single strands run out over the skin
+  E=L['eyeL'];V=p.P;z0=E[2]+.085;up=(V[:,1]>E[1]+.018)&(V[:,2]<E[2]+.075);th=lambda X:np.arctan2(X[:,0],-(X[:,2]-z0))
+  if up.sum()>20:
+    B=np.linspace(-1.25,1.25,41);t=th(V[up]);y=V[up,1];lo=np.array([np.percentile(y[np.abs(t-b)<.07],4) if (np.abs(t-b)<.07).sum()>2 else np.nan for b in B]);ok=~np.isnan(lo);lo=np.interp(B,B[ok],lo[ok]);q=th(P);yl=np.interp(q,B,lo);inn=K.sm(1.25,1.0,np.abs(q))*(P[:,1]>E[1]+.01);near=cKDTree(L['V']).query(P)[0]<.017;a=a*np.where(near&(inn>.05)&(P[:,1]-yl<(.016 if o['hair'][:3] in('lon','bob') else .040)*inn*np.clip(s3*1.7-.42,0,1)),0,1);c=K.mix(c,c*.72,inn*K.sm(.012,.0,P[:,1]-yl)*.5)
+    if o['hair'][:5]=='short':a=a*np.where((np.abs(q)<.8)&(P[:,1]<E[1]+.034),0,1)
+  return np.concatenate([shade(c,.42+.58*ao,1.),a[:,None]],1),h*.25+.25+s1*.5
 def brow(p,o,src,P,N,ao,L,K):
   c=src[:,:3]
   if 'browc' in o:c=np.clip(.35+lum(c)[:,None]*1.2,0,1)*K.hx(o['browc'])
   elif 'hairc' in o:c=np.clip(lum(c)[:,None]*K.hx(o['hairc'])*o.get('browg',1.6),0,1)
   return np.concatenate([c,src[:,3:]],1),np.full(len(P),.5,np.float32)
 def gear(p,o,src,P,N,ao,L,K):return p.paint(p,o,src,P,N,ao,L,K)
-PAINT=dict(fur=gear,skin=skin,cloth=cloth,shoe=cloth,hat=cloth,eye=eye,teeth=teeth,hair=hair,brow=brow,gear=gear)
+PAINT=dict(fur=gear,lock=gear,skin=skin,cloth=cloth,shoe=cloth,hat=cloth,eye=eye,teeth=teeth,hair=hair,brow=brow,gear=gear)

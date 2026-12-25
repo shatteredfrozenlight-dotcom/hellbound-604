@@ -471,7 +471,7 @@ let spd=null,sT=0,sN=0,sG=0,sR=0;function speedo(raw,g,r){let e=$('#spd');if(!op
  if(!spd){const gl=X.R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');spd=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)).replace(/^ANGLE \(|, OpenGL.*$/g,'').slice(0,44)}
  const i=X.R.info.render;e.textContent=`${Math.round(sN/sT)} frames a second\n${opt.q=='low'?'Fast':opt.q=='med'?'Balanced':'Best'}, step ${X.lv} of ${STEP.length-1}, drawn at ${X.w}×${X.h}\ngame ${(sG/sN).toFixed(1)} ms, drawing ${(sR/sN).toFixed(1)} ms\n${i.calls} pieces, ${Math.round(i.triangles/1000)}k triangles\n${spd}`;sT=sN=sG=sR=0}
 
-await dress(X.R,opt.q=='low');dressBoss(X.R,'kilo');
+await dress(X.R,opt.q=='low');await dressBoss(X.R,'kilo');
 paceFrom();resize();
 {const m=W3.L.rad,sp=new T.Sprite(new T.SpriteMaterial({map:m,color:'#a9c03a',transparent:true,opacity:.01,depthWrite:false,fog:false})),tr=new T.Mesh(new T.BoxGeometry(.01,.01,.01),fx.trM),b=$('#boot');if(b)b.textContent='Waking the dead…';
  await X.warm([sp,tr,...Object.keys(D.GUNS).map(k=>{const g=buildGun(k,'#6cc8ff',load.gmod);return g.g||g.root||g})])}
