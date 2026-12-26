@@ -1,5 +1,12 @@
 # What's new
 
+## 0.18.0
+- Zombies walk like bodies with weight. Each foot plants and holds while the body moves over it, where before they skated.
+- No two walk alike. Some drag a bad leg and drop onto it, some shuffle, some have an arm that no longer works, and now and
+  then one staggers and nearly goes over. Heads follow late.
+- Your fighter, the influencers and the bosses bend the right knee at the right time. They used to do it backwards.
+- Limps and staggers started in the Undead Physicality build.
+
 ## 0.17.0
 - Richer colour: a warmer sunset, cooler shadows and more contrast, with zombies still easy to see in the dark.
 - A new look for the menus, buttons and loading screen: dark steel-blue panels with ice and ember accents.

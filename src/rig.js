@@ -51,7 +51,7 @@ export function hero(load){const aura=AURAS[load.aura]||'#6cc8ff',mat=manMat('he
  if(load.patch){const v=FIG.hero.sleeve,m=new T.MeshStandardMaterial({map:patch(),roughness:.8,side:2});if(v){const rz=(v[2]-v[1])/2,rx=-v[0],g=new T.CylinderGeometry(1,1,.052,14,1,true,-.62,1.24),p=new T.Mesh(g,m);p.scale.set(rz+.002,1,rx+.003);p.position.set(0,-.128,(v[1]+v[2])/2);p.rotation.y=-PI/2;B.shL.add(p)}else{const p=new T.Mesh(new T.PlaneGeometry(.085,.053),m);p.position.set(.082,-.115,0);p.rotation.y=PI/2;B.shR.add(p)}}
  const O={root:R.root,B,mat,aura,mel,gun,ph:0,muzzle:gun.userData.muzzle,swing:null,d:0,c:0,
  pose(dt,s){O.ph+=dt*(4+s.spd*1.35);const w=clamp(s.spd/4),a=Math.sin(O.ph)*.72*w,b=Math.cos(O.ph),g=!!s.guard,ex=k=>1-Math.exp(-dt*k),br=Math.sin((O.t=(O.t||0)+dt)*1.6)*.02;O.d=mix(O.d,s.down?1:0,ex(7));O.c=mix(O.c,s.cast?1:0,ex(9));const st=(1-w)*(g?1:.45),R=(o,x,y=0,z=0)=>o.rotation.set(x,y,z);
-  R(B.thL,a+.42*st-w*-.06,.0,-.2*st);R(B.thR,-a-.2*st,-.25*st,.24*st);R(B.knL,-Math.max(0,-b)*1.25*w-.5*st-.1*w);R(B.knR,-Math.max(0,b)*1.25*w-.16*st-.1*w);R(B.ftL,.08*st+.1*w,0,.2*st);R(B.ftR,.36*st+.1*w,0,-.24*st);
+  R(B.thL,a+.42*st-w*-.06,.0,-.2*st);R(B.thR,-a-.2*st,-.25*st,.24*st);R(B.knL,-Math.max(0,b)*1.25*w-.5*st-.1*w);R(B.knR,-Math.max(0,-b)*1.25*w-.16*st-.1*w);R(B.ftL,.08*st+.1*w,0,.2*st);R(B.ftR,.36*st+.1*w,0,-.24*st);
   B.hips.position.y=B.hips.userData.y-.055*st+Math.abs(Math.sin(O.ph))*.045*w-.72*O.d;R(B.hips,-O.d*1.35-.05*w,g?.3:0,0);const P=s.pitch||0;R(B.spine,-.08*w+P*.18-O.c*.1+br,g?-.1:0);R(B.chest,-.05*w+P*.18-O.c*.12+(g?-.08:0),g?-.12:0);R(B.head,P*.4+(g?.02:0)-br,g?-.12:0);
   mel.visible=s.wep==0;gun.visible=s.wep==1;let rs=[.62,.1,.28],re=1.05,ls=[.78,-.62,-.2],le=1.05,hr=[-1.4,0,.25],lh=[0,0,0];if(g){rs=[.42,.35,.42];re=1.25;ls=[.72,-.75,-.12];le=1.12;hr=[-1.5,.0,.45]}
   if(s.wep==1){const p=1.42+P*.62;rs=[p,.12,.1];re=.12;ls=[p-.02,-.55,-.05];le=.22;hr=[-PI/2+.02,-.12,0]}
@@ -90,11 +90,27 @@ const DYE=['#ffffff','#d8c0a8','#9fb0c8','#b8cfae','#d8a8a0','#c8c4d8','#8f9498'
 export function zombie(k,i){const live=k[0]=='i';if(live){const f=x=>x-Math.floor(x),R=rig(k,manMat(k,{live:1,mess:0,gk:0,env:1,tone:new T.Color().setHSL(.06,.2,.86+.1*f(i*.37)).multiplyScalar(1.12),cloth:new T.Color().setHSL(f(i*.31),.35,.86).multiplyScalar(1.1),seed:[f(i*.618),f(i*.414),f(i*.732),f(i*.27)]}));R.near=R.mesh.geometry;R.far=geo(k,1);R.lod=q=>{const g=q?R.far:R.near;if(R.mesh.geometry!=g)R.mesh.geometry=g};props(k,R,i);return R}
  const fr=x=>x-Math.floor(x),fold=ZK.includes(k),sp=k[0]=='s',t=new T.Color().setHSL(.08+.17*fr(i*.37),.16,.62+.2*fr(i*.61)).multiplyScalar(1.45),c=new T.Color(fold?DYE[i%8]:'#fff').multiplyScalar(k=='cop'?1.7:sp?1.25:1.5+.35*fr(i*.29));if(k=='wB')c.multiply(new T.Color(DYE[i*3%8]));
  const dm=q=>manMat(k,{...q,tone:new T.Color().setHSL(.08+.14*fr(i*.37),.22,.70+.16*fr(i*.61)).multiplyScalar(1.3),cloth:k=='cop'||sp?'#fff':new T.Color(DYE[i%8]).lerp(new T.Color('#fff'),.35).multiplyScalar(1.05+.2*fr(i*.29)),mess:q.mess*.5});const m=dm({tone:t,cloth:c,seed:[fr(i*.618),fr(i*.414),fr(i*.732),fr(i*.27)],glow:k=='spF'?'#7fd8ff':k=='spM'?'#ff4a3a':'#c8ff5a',gk:k=='spM'?2.4:1.7,mess:k=='spM'?.12:k=='spF'?.55:.75+.5*fr(i*.53),frost:k=='spF'?1:0,pat:k=='spL'?1:0,env:k=='spM'?1.3:.9}),R=rig(k,m);R.near=R.mesh.geometry;R.far=geo(k,1);R.lod=f=>{const g=f?R.far:R.near;if(R.mesh.geometry!=g)R.mesh.geometry=g};props(k,R,i);return R}
+// ---------------- walking. A planted foot stays where it landed while the body travels over it, then lifts and swings through.
+// cad is how fast the step cycle turns at a given speed; legs() works out from it how far the ground moves under each foot, so the two can't drift apart
+export const cad=(v,fast)=>1.5+v*(fast?1.7:3.8);
+const LG={L:{},R:{}},sm=x=>x*x*(3-2*x);
+// bad: which leg is hurt (1 left, -1 right, 0 neither, 2 both), g: how badly
+function legs(B,v,ph,o){const{run=0,bad=0,g=0,fast=0,back=0,wide=0,base=0}=o,H=B.hips,hp=H.rotation.x,rl=H.rotation.z,w=clamp(v/.8),tr=2*PI*v/cad(v,fast);let y=H.userData.y-base;
+ for(const k of['L','R']){const c=k=='L'?1:-1,q=LG[k],hurt=bad==2||bad==c?g:0,good=bad&&!hurt?g:0,d=mix(.6,.38,run)-.13*hurt+.09*good,A=Math.min(tr*d/2,.62);
+  let p=(ph/(2*PI)+(c>0?0:.5+.05*g*(bad==1?-1:bad==-1?1:0)))%1;if(p<0)p+=1;let x,l=0,toe=0,b=0;
+  if(p<d){const u=p/d,h=sm(clamp((u-.72)/.28));x=A*(1-2*u);b=Math.sin(PI*u);toe=-.42*h*w*(1-.6*hurt)+.16*Math.max(0,1-u*5)*w*(1-hurt)}
+  else{const u=(p-d)/(1-d);x=A*(2*sm(u)-1);l=Math.sin(PI*u)*mix(.075,.24,run)*w*(1-.85*hurt);toe=mix(-.42*(1-.6*hurt),.16*(1-hurt),sm(u))*w-Math.sin(PI*u)*.34*hurt*w}
+  // lifting the heel or trailing the toes raises the ankle
+  q.x=x-back+c*.05*(1-w);q.toe=toe;q.b=b*w;q.h=hurt;q.w=B['th'+k].position.x;q.l1=-B['kn'+k].position.y;q.l2=-B['ft'+k].position.y;q.ay=H.userData.y+B['th'+k].position.y-q.l1-q.l2+l+.15*Math.max(0,-toe)}
+ const sr=Math.sin(rl),cr=Math.cos(rl),ch=Math.cos(hp),sh=Math.sin(hp);for(const k of['L','R']){const q=LG[k];q.v=q.w*sr+B['th'+k].position.y*cr;q.jy=q.v*ch;q.f=q.x+H.position.z+q.v*sh;const m=(q.l1+q.l2)*.996;y-=.04*q.h*q.b;q.m=q.ay+Math.sqrt(Math.max(.05,m*m-q.f*q.f))-q.jy}
+ y=Math.min(y,LG.L.m,LG.R.m);H.position.y=y;
+ for(const k of['L','R']){const c=k=='L'?1:-1,q=LG[k],dn=y+q.jy-q.ay,d=Math.min(Math.hypot(q.f,dn),(q.l1+q.l2)*.998),kn=-Math.acos(clamp((d*d-q.l1*q.l1-q.l2*q.l2)/(2*q.l1*q.l2),-1,1)),th=Math.atan2(q.f,dn)+Math.acos(clamp((q.l1*q.l1+d*d-q.l2*q.l2)/(2*q.l1*d),-1,1));
+  B['th'+k].rotation.set(th-hp,0,-rl-c*(.07+wide));B['kn'+k].rotation.set(kn,0,0);B['ft'+k].rotation.set(q.toe-th-kn,c*(.08+.42*q.h),c*(.07+wide)*.8)}
+ return LG}
 // the living: strike a pose, film everything, run badly
 export function ipose(R,z,t){const B=R.B,id=z.id,S=(o,x,y=0,q=0)=>o.rotation.set(x,y,q),ph=z.ph||0,run=clamp((z.v||0)/3),w=clamp((z.v||0)/1.1),a=Math.sin(ph),b=Math.cos(ph),die=clamp(z.die||0),k=1-run,sw=Math.sin(t*1.7+id),ta=Math.sin(t*6+id*3)*Math.max(0,Math.sin(t*.9+id));
  S(B.hips,-.05-.16*run,.16*sw*k*(1-w*.6),.08*k*(1-w));S(B.spine,.04*k-.08*run,-.1*sw*k,-.07*k);S(B.chest,.05*k,-.12*sw*k-a*.12*w,-.04*k);S(B.head,.06*ta-.02,.22*k+(run>.4?.7*Math.sin(t*3+id):0),.1*Math.sin(t*1.1+id)*k);S(B.hair,0);
- const la=a*(.45+.5*run)*w;S(B.thL,la+.06,0,-.06*k-.05);S(B.thR,-la+.02,0,.12*k+.05);S(B.knL,-.1-Math.max(0,-b)*(.7+.8*run)*w);S(B.knR,-.06-Math.max(0,b)*(.7+.8*run)*w);S(B.ftL,.04);S(B.ftR,.04);
- B.hips.position.y=B.hips.userData.y-.01+Math.abs(a)*.035*w;B.hips.position.z=0;
+ B.hips.position.z=0;legs(B,z.v||0,ph,{run,fast:(z.v||0)>2,base:.012,wide:.03*k});
  // right hand holds the camera out; left hand sells it, or flails
  S(B.shR,mix(1.22+.05*sw,1.9+.5*Math.sin(t*13),run),mix(-.25,0,run),.12);S(B.elR,mix(.42,.6,run));S(B.hR,0);if(R.stick)R.stick.rotation.set(mix(-2.3,-3.1,run),0,mix(-.12,0,run));
  S(B.shL,mix(.35+.75*Math.max(0,ta),2.3+.6*Math.sin(t*12+1),run),0,mix(-.5,-.4,run));S(B.elL,mix(1.35+.4*ta,.5,run));S(B.hL,.2);
@@ -103,10 +119,15 @@ export function zpose(R,z,t,run){const B=R.B,id=z.id,S=(o,x,y=0,q=0)=>o.rotation
  // each one folds a little differently: some sideways, some nearly touching the ground
  const v=(id*.618)%1,side=((id*.37)%1-.5)*.7*f,deep=.82+.3*v;
  const hp=-(.62*deep*f+(run?.28:.1)*(1-f))+tw*.1,sp=-(.62*deep*f+(run?.22:.12)*(1-f))-.03*sw*f,ch=-(.66*deep*f+(run?.18:.2)*(1-f)),hd=-.55*f+(1-f)*(run?.55:.3)-.05*s2;
- const la=Math.sin(ph)*(run?.95:.5)*w,b=Math.cos(ph);S(B.hips,hp,.1*Math.sin(ph)*w,side*.4+.05*Math.sin(ph)*w);S(B.spine,sp,side*.4+tw*.12,side*.3);S(B.chest,ch-at*.35,-Math.sin(ph)*.12*w,side*.3);S(B.head,hd,tw*.4,side*.4+.22*Math.sin(id*3.1)+.06*s2);S(B.hair,-(hp+sp+ch+hd)*.9*clamp(f*1.2));
- const kb=.5*f*(.6+.8*v)+.12;S(B.thL,-hp+la+kb*.75,0,-.09-side*.3);S(B.thR,-hp-la+kb*.45,0,.09-side*.3);S(B.knL,-kb*1.3-Math.max(0,-b)*(run?1.3:.6)*w);S(B.knR,-kb*.8-Math.max(0,b)*(run?1.3:.6)*w);S(B.ftL,kb*.55);S(B.ftR,kb*.35);
- B.hips.position.y=B.hips.userData.y-kb*.13-.02*Math.abs(Math.sin(ph))*w-.03*f;B.hips.position.z=.2*f;
+  // no two walk alike: some drag a leg, some shuffle, some have an arm that no longer works, and now and then one nearly goes over
+ const hs=(id*.7549)%1,lt=z.f==5||die?0:hs<.3?1:hs<.6?-1:hs<.78?2:0,g=(run?.4:lt==2?.7:.65+.35*((id*.569)%1))*(1-.35*f),lm=lt==2?0:lt;let sg=Math.sin(t*.63+id*4.1);sg=clamp((Math.abs(sg)-.86)*7.2)*Math.sign(sg)*w*(1-at)*(die||z.f==5?0:1)*(run?.6:1);sg*=Math.abs(sg);const lg=Math.sin(ph-.9)*w;
+ S(B.hips,hp,.1*Math.sin(ph)*w,side*.4+.05*Math.sin(ph)*w+.07*sg);S(B.spine,sp-.10*Math.abs(sg),side*.4+tw*.12,side*.3+.16*sg);S(B.chest,ch-at*.35,-Math.sin(ph)*.12*w,side*.3);S(B.head,hd,tw*.4,side*.4+.22*Math.sin(id*3.1)+.06*s2);S(B.hair,-(hp+sp+ch+hd)*.9*clamp(f*1.2));
+ const kb=.5*f*(.6+.8*v)+.12;B.hips.position.z=.2*f;const G=legs(B,z.v||0,ph,{run:run?1:0,fast:run,bad:lt,g:lt?g:0,back:.04*f,wide:.05*Math.abs(sg),base:kb*.13+.03*f});
+ // the body drops onto the bad leg and the head follows late
+ if(lm){const b=(lm>0?G.L:G.R).b*g;B.chest.rotation.z+=lm*.17*b;B.spine.rotation.z+=lm*.07*b;B.chest.rotation.x-=.07*b;B.head.rotation.z+=lm*.13*g*lg;B.head.rotation.x-=.10*g*w*Math.max(0,Math.sin(ph-.6+(lm>0?0:PI)))}else B.head.rotation.z+=.07*lg;
+ B.head.rotation.z-=.24*sg;
  const up=-(hp+sp+ch),re=run?1.35:1.2;const al=mix(re+up*0+at*.9+.1*Math.sin(ph+id),up+.1*sw,f),ar=mix((id%3?re-.15:.35)+at*.9-.1*Math.sin(ph+id),up-.08*s2+.08,f);S(B.shL,al,0,-.1-.12*f);S(B.shR,ar,0,.1+.1*f);S(B.elL,mix(.35-at*.3,.1+.1*v,f));S(B.elR,mix(.4-at*.3,.22*(1-v),f));S(B.hL,mix(-.5,-.15,f));S(B.hR,mix(-.4,.1,f));
+ const da=z.type==2||z.f==5?1:(id*.445)%1;if(da<.22&&!at&&!die){const u=1-f;B.shL.rotation.x=mix(B.shL.rotation.x,.16-hp-sp-ch+.3*lg,u);B.elL.rotation.x=mix(B.elL.rotation.x,.12+.14*(1+lg),u);B.hL.rotation.x*=1-u}if(sg){B.shL.rotation.z-=Math.abs(sg)*.75;B.shR.rotation.z+=Math.abs(sg)*.75;B.shL.rotation.x-=.35*Math.max(0,sg);B.shR.rotation.x-=.35*Math.max(0,-sg)}
  if(R.case?.visible&&!die){const u=-(hp+sp+ch);S(B.shL,u+1.0,-.18,.1);S(B.shR,u+1.0,.18,-.1);S(B.elL,.5);S(B.elR,.5);R.case.rotation.x=u*.85;R.case.position.y=-.1+at*.12;R.case.position.z=-.44-at*.2}
  if(die){const q=die*die;B.hips.position.y-=q*.72;B.hips.rotation.x+=q*(z.dd>0?-1.5:1.7);B.thL.rotation.x+=q*(z.dd>0?.2:-.4);B.shL.rotation.z-=q*1.1;B.shR.rotation.z+=q*.9;B.head.rotation.x-=q*.4}
  // office dead still scroll; police stand post; politicians still campaign, without words
@@ -142,7 +163,7 @@ function cart(){const g=new T.Group(),st=pm('#aab4ba',{m:.9,r:.28}),blk=pm('#151
  g.userData.wheels=W;return g}
 export function areaBoss(k){const m=manMat(k,{live:1,mess:0,glow:k=='pig'?'#ff7a4a':'#d8ff5a',gk:1.5,env:1.15}),R=rig(k,m),B=R.B,throne=k=='coon'?cart():null;if(throne)R.root.add(throne);if(k=='pig'){const g=new T.Group(),gl=new T.MeshStandardMaterial({color:'#fff2c0',transparent:true,opacity:.55,roughness:.05,emissive:'#ffb84a',emissiveIntensity:.5});const a=new T.Mesh(new T.CylinderGeometry(.045,.02,.13,14),gl),b=new T.Mesh(new T.CylinderGeometry(.006,.006,.12,6),gl),c=new T.Mesh(new T.CylinderGeometry(.04,.04,.008,14),gl);a.position.y=.13;c.position.y=-.06;g.add(a,b,c);g.position.set(.05,-.14,-.03);g.rotation.x=-1.5;B.hL.add(g)}
  return{...R,k,throne,pose(t,s){const S=(o,x,y=0,z=0)=>o.rotation.set(x,y,z),q=clamp(s.q||0),a=s.act||'',w=clamp((s.spd||0)/3),ph=s.ph||0,g=Math.sin(ph)*w,br=Math.sin(t*1.8)*.03,sw=Math.sin(t*2.2);
-  let hip=[0,0,0],sp=[.02+br,.06*sw,0],ch=[0,-.06*sw,0],hd=[0,.05*sw,.04*sw],jw=-.05-br,rL=[.15-g*.5,0,-.18],rR=[.15+g*.5,0,.18],eL=.35,eR=.35,tL=g*.7,tR=-g*.7,kL=-.08-Math.max(0,-Math.cos(ph))*.7*w,kR=-.08-Math.max(0,Math.cos(ph))*.7*w,y=Math.abs(g)*.05,z=0;const sit=k=='coon';
+  let hip=[0,0,0],sp=[.02+br,.06*sw,0],ch=[0,-.06*sw,0],hd=[0,.05*sw,.04*sw],jw=-.05-br,rL=[.15-g*.5,0,-.18],rR=[.15+g*.5,0,.18],eL=.35,eR=.35,tL=g*.7,tR=-g*.7,kL=-.08-Math.max(0,Math.cos(ph))*.7*w,kR=-.08-Math.max(0,-Math.cos(ph))*.7*w,y=Math.abs(g)*.05,z=0;const sit=k=='coon';
   if(k=='pig'&&!a)rL=[.95,.3,-.1],eL=1.1;
   if(a=='roar'||a=='beat'){const u=Math.sin(q*PI),e=clamp(u*1.8);jw=-.6*e;ch[0]=.25*e;hd[0]=.3*e;rL=[1.2*e,0,-1.25*e];rR=[1.2*e,0,1.25*e];eL=eR=.5*e+(a=='beat'?.5*Math.sin(q*40):0);if(a=='beat')y+=.12*Math.abs(Math.sin(q*20))}
   if(a=='slam'||a=='bounce'){const hop=a=='bounce',n=hop?3:1,f=hop?(q*3)%1:q,up=clamp(f/.5),dn=clamp((f-.5)/.13),bk=clamp((f-.78)/.22),e=up*(1-dn),d=dn*(1-bk);rL=[mix(.2,2.8,e)+.9*d,0,-.25];rR=[mix(.2,2.8,e)+.9*d,0,.25];eL=eR=.3*e;sp[0]=.2*e-.55*d;ch[0]=.15*e-.3*d;jw=-.5*Math.max(e,d);y+=(hop?1.3:.25)*Math.sin(clamp(f/.63)*PI)*(f<.63?1:0)-.14*d;tL=tR=.5*e;kL=kR=-.9*e-.3*d}

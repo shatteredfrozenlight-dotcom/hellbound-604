@@ -123,6 +123,13 @@ with sync_playwright() as p:
    for i in(3,4,2,1):g.evaluate('i=>__fb.ride(i)',i);g.wait_for_timeout(1500);g.evaluate('__fb.frame(.03);__fb.render()')
    M.append(g.evaluate('__fb.X.R.info.memory.textures'))
   check('travelling between bosses does not pile up textures: '+q,M[2]-M[1]<=2,M);check('no errors with the new characters: '+q,not er,er);c.close()
+ # feet: they lift on the way forward, stay put once planted, and never sink into the road
+ g=fresh(b);g.click('#go');fr(g,3)
+ r=g.evaluate(r"""()=>{const f=__fb,V=f.X.cam.position.constructor,a=new V,b=new V,o=[];f.P.inv=1e9;f.P.x=330;f.P.z=147;for(let i=0;i<3;i++)f.frame(.016);for(const ty of[0,1,2])for(const id of[9000,9001,9002]){for(const q of[...f.Zs.values()])f.drop(q);const q=f.mkZ(id,ty,316,146,0);q.aw=1;f.Zs.set(id,q);const R=[];for(let i=0;i<220;i++){f.P.hp=1e6;f.frame(1/60);for(const z of[...f.Zs.values()])if(z!==q)f.drop(z);if(i<60||!q.rig)continue;q.rig.root.updateMatrixWorld(true);q.rig.B.ftL.getWorldPosition(a);q.rig.B.ftR.getWorldPosition(b);R.push([a.x,a.y-q.rig.root.position.y,a.z,b.x,b.y-q.rig.root.position.y,b.z,q.x,q.z])}
+  let sl=0,bd=0;for(let i=1;i<R.length;i++){const r=R[i],p=R[i-1],k=r[1]<r[4]?0:3;sl+=Math.hypot(r[k]-p[k],r[k+2]-p[k+2]);bd+=Math.hypot(r[6]-p[6],r[7]-p[7])}o.push([sl/bd,bd,Math.min(...R.map(r=>Math.min(r[1],r[4])))])}return o}""")
+ check('zombies plant their feet instead of skating',len(r)==9 and all(x[0]<.8 and x[1]>2 for x in r),r);check('feet stay above the road',all(x[2]>.03 for x in r),r)
+ r=g.evaluate("()=>{const h=__fb.me,B=h.B||h.R?.B;if(!B)return null;let n=0,m=0,p;for(let i=0;i<120;i++){h.pose(1/60,{spd:4,wep:0,pitch:0});const a=B.thL.rotation.x,k=B.knL.rotation.x;if(p!=null){if(a>p)n+=k;else m+=k}p=a}return[n,m]}")
+ check('the hero bends the knee that swings forward',r and r[0]<r[1]*1.5,r);g.context.close()
  # rain: belongs to the world, keeps time on a slow phone, hangs still in Absolute Zero, stays out of the mirror, and can be switched off
  g=fresh(b);g.click('#go');fr(g,3)
  r=g.evaluate("()=>{const R=__fb.X.rain,u=R.u,o={};const run=(n,dt,on,h)=>{const t=u.uT.value;for(let i=0;i<n;i++)R.at(0,dt,on,h);return u.uT.value-t};o.fast=run(120,1/60,1,0);o.slow=run(20,.1,1,0);o.ice=run(60,1/60,1,1);o.wet=[u.uAmt.value,R.mesh.visible];run(80,1/60,0,0);o.off=[u.uAmt.value,R.mesh.visible];o.dry=[...Array(240).keys()].filter(t=>{for(let i=0;i<40;i++)R.at(t,.1,1,0);return u.uAmt.value<.01}).length;const m=R.mesh.layers;o.lay=[m.isEnabled(0),m.isEnabled(1),m.isEnabled(2)];return o}")
