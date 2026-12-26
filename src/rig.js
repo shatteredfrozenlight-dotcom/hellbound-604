@@ -120,12 +120,14 @@ export function zpose(R,z,t,run){const B=R.B,id=z.id,S=(o,x,y=0,q=0)=>o.rotation
  const v=(id*.618)%1,side=((id*.37)%1-.5)*.7*f,deep=.82+.3*v;
  const hp=-(.62*deep*f+(run?.28:.1)*(1-f))+tw*.1,sp=-(.62*deep*f+(run?.22:.12)*(1-f))-.03*sw*f,ch=-(.66*deep*f+(run?.18:.2)*(1-f)),hd=-.55*f+(1-f)*(run?.55:.3)-.05*s2;
   // no two walk alike: some drag a leg, some shuffle, some have an arm that no longer works, and now and then one nearly goes over
- const hs=(id*.7549)%1,lt=z.f==5||die?0:hs<.3?1:hs<.6?-1:hs<.78?2:0,g=(run?.4:lt==2?.7:.65+.35*((id*.569)%1))*(1-.35*f),lm=lt==2?0:lt;let sg=Math.sin(t*.63+id*4.1);sg=clamp((Math.abs(sg)-.86)*7.2)*Math.sign(sg)*w*(1-at)*(die||z.f==5?0:1)*(run?.6:1);sg*=Math.abs(sg);const lg=Math.sin(ph-.9)*w;
+ const hs=(id*.7549)%1,lt=z.f==5||die?0:z.limp?(id%2?1:-1):hs<.3?1:hs<.6?-1:hs<.78?2:0,kn=z.kn>0&&!die?Math.sin(clamp(z.kn/1.15)*PI)**.6:0,fl=die?0:z.fl||0,g=(z.limp?.95:run?.4:lt==2?.7:.65+.35*((id*.569)%1))*(1-.35*f),lm=lt==2?0:lt;let sg=Math.sin(t*.63+id*4.1);sg=clamp((Math.abs(sg)-.86)*7.2)*Math.sign(sg)*w*(1-at)*(die||z.f==5?0:1)*(run?.6:1);sg*=Math.abs(sg);const lg=Math.sin(ph-.9)*w;
  S(B.hips,hp,.1*Math.sin(ph)*w,side*.4+.05*Math.sin(ph)*w+.07*sg);S(B.spine,sp-.10*Math.abs(sg),side*.4+tw*.12,side*.3+.16*sg);S(B.chest,ch-at*.35,-Math.sin(ph)*.12*w,side*.3);S(B.head,hd,tw*.4,side*.4+.22*Math.sin(id*3.1)+.06*s2);S(B.hair,-(hp+sp+ch+hd)*.9*clamp(f*1.2));
- const kb=.5*f*(.6+.8*v)+.12;B.hips.position.z=.2*f;const G=legs(B,z.v||0,ph,{run:run?1:0,fast:run,bad:lt,g:lt?g:0,back:.04*f,wide:.05*Math.abs(sg),base:kb*.13+.03*f});
+ const kb=.5*f*(.6+.8*v)+.12;B.hips.position.z=.2*f;const G=legs(B,z.v||0,ph,{run:run?1:0,fast:run,bad:lt,g:lt?g:0,back:.04*f,wide:.05*Math.abs(sg),base:kb*.13+.03*f+kn*.40});
  // the body drops onto the bad leg and the head follows late
  if(lm){const b=(lm>0?G.L:G.R).b*g;B.chest.rotation.z+=lm*.17*b;B.spine.rotation.z+=lm*.07*b;B.chest.rotation.x-=.07*b;B.head.rotation.z+=lm*.13*g*lg;B.head.rotation.x-=.10*g*w*Math.max(0,Math.sin(ph-.6+(lm>0?0:PI)))}else B.head.rotation.z+=.07*lg;
- B.head.rotation.z-=.24*sg;
+ B.head.rotation.z-=.24*sg;if(kn){B.spine.rotation.x-=.22*kn;B.chest.rotation.x-=.12*kn}
+ // the blow lands: the body gives, the head snaps after it
+ if(fl){B.spine.rotation.x+=.42*fl;B.chest.rotation.x+=.30*fl;B.chest.rotation.y+=.62*fl*(z.fs||1);B.head.rotation.x+=.45*fl;B.head.rotation.z+=.3*fl*(z.fs||1)}
  const up=-(hp+sp+ch),re=run?1.35:1.2;const al=mix(re+up*0+at*.9+.1*Math.sin(ph+id),up+.1*sw,f),ar=mix((id%3?re-.15:.35)+at*.9-.1*Math.sin(ph+id),up-.08*s2+.08,f);S(B.shL,al,0,-.1-.12*f);S(B.shR,ar,0,.1+.1*f);S(B.elL,mix(.35-at*.3,.1+.1*v,f));S(B.elR,mix(.4-at*.3,.22*(1-v),f));S(B.hL,mix(-.5,-.15,f));S(B.hR,mix(-.4,.1,f));
  const da=z.type==2||z.f==5?1:(id*.445)%1;if(da<.22&&!at&&!die){const u=1-f;B.shL.rotation.x=mix(B.shL.rotation.x,.16-hp-sp-ch+.3*lg,u);B.elL.rotation.x=mix(B.elL.rotation.x,.12+.14*(1+lg),u);B.hL.rotation.x*=1-u}if(sg){B.shL.rotation.z-=Math.abs(sg)*.75;B.shR.rotation.z+=Math.abs(sg)*.75;B.shL.rotation.x-=.35*Math.max(0,sg);B.shR.rotation.x-=.35*Math.max(0,-sg)}
  if(R.case?.visible&&!die){const u=-(hp+sp+ch);S(B.shL,u+1.0,-.18,.1);S(B.shR,u+1.0,.18,-.1);S(B.elL,.5);S(B.elR,.5);R.case.rotation.x=u*.85;R.case.position.y=-.1+at*.12;R.case.position.z=-.44-at*.2}
@@ -186,5 +188,5 @@ export const CAST=new Set();
 export class ZPool{constructor(scene,cap){this.scene=scene;this.cap=cap;this.f={};this.n=0;for(const k of[...ZK,...SPK,'wA','wB','cop','pol','iA','iB']){this.f[k]=[];this.f[k].push(this.make(k))}}
  make(k){const r=zombie(k,this.n++);r.k=k;r.root.visible=false;this.scene.add(r.root);CAST.add(r);const u=r.root.updateMatrixWorld;r.root.updateMatrixWorld=function(f){if(this.visible)u.call(this,f)};return r}
  get(z){const k=kindOf(z);let r=this.f[k].pop();if(!r){if(this.n>=this.cap){const o=Object.keys(this.f).filter(q=>q!=k&&this.f[q].length).sort((a,b)=>this.f[b].length-this.f[a].length)[0];if(!o)return null;const d=this.f[o].pop();this.scene.remove(d.root);CAST.delete(d);d.root.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh)o.geometry.dispose()});d.mesh.skeleton.dispose();d.mat.dispose();this.n--}r=this.make(k)}r.root.visible=true;r.pb=null;return r}
- put(r){r.root.visible=false;if(r.cut){for(const j of r.cut)r.B[j].scale.setScalar(1);for(const o of r.st)o.removeFromParent();r.cut=r.st=r.jet=null}this.f[r.k].push(r)}}
+ put(r){r.root.visible=false;r.B.hips.position.x=0;if(r.cut){for(const j of r.cut)r.B[j].scale.setScalar(1);for(const o of r.st)o.removeFromParent();r.cut=r.st=r.jet=null}this.f[r.k].push(r)}}
 
