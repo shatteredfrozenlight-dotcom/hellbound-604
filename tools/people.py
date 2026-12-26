@@ -193,10 +193,11 @@ def hang(n,P,W,UV,FV,FT,Vg,y0,q):
   while len(P)<q.get('fine',26000):P,W,UV,FV,FT=subdivide(P,W,UV,FV,FT)
   J=skeleton(Vg)[1]
   if 'elegantsuit' in n:q={**dict(extra=.020,stiff=7.,hold=.13),**q}# tailoring keeps its shape
+  if n=='male_casualsuit05':q={**dict(extra=.018,stiff=6.,hold=.20),**q}# so does a jacket with pockets
   if 'tuck' in q:# trousers gathered into the boots
     for s_,b_ in((-1,'L'),(1,'R')):
       a,b2=J['ft'+b_],J['kn'+b_];h=(P[:,0]*s_>0)&(P[:,1]-y0<.42);t=np.clip((P[h,1]-a[1])/(b2[1]-a[1]),-.3,1);ax=a+(b2-a)*t[:,None];ax[:,1]=P[h,1];yy=P[h,1]-y0;sc=1-.46*sm(q['tuck']+.030,q['tuck']-.03,yy)+.10*sm(q['tuck']+.14,q['tuck']+.05,yy)*sm(q['tuck']+.0,q['tuck']+.05,yy);P[h]=ax+(P[h]-ax)*sc[:,None]
-  P=P+normals(P,FV)*q.get('puff',0)
+  P=P+normals(P,FV)*(q.get('puff',0)*(np.clip((P[:,1]-y0-q['pufffrom'])*12,0,1)[:,None] if 'pufffrom' in q else 1))
   _,fi,wd=np.unique(np.round(P,5),axis=0,return_index=True,return_inverse=True);wd=wd.reshape(-1);p=P[fi];F=wd[FV];e=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,3]],F[:,[3,0]]]);e=e[e[:,0]!=e[:,1]];A=sp.coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(p),)*2).tocsr();A=((A+A.T)>0).astype(float);nc,lb=cc(A)
   ln=np.bincount(lb);mn=np.full(nc,9.);np.minimum.at(mn,lb,p[:,1]-y0);mx_=np.full(nc,-9.);np.maximum.at(mx_,lb,p[:,1]-y0);k=y0*0+(1.17 if len(p) and (P[:,1].max()-y0)>1.9 else 1);lowc=(mn<.72)&(mx_<1.42*k);big=set()
   for g in(lowc,~lowc):
