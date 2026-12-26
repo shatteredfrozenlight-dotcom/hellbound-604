@@ -31,7 +31,8 @@ players on the same Wi-Fi.
 
 - **Downtown Vancouver from real block outlines**: Gastown and the steam clock, Hastings, Canada Place, the Lions Gate
   Bridge and the North Shore mountains. SkyTrain stations are your fast travel.
-- **Four more areas**, each with its own boss: Richmond, Burnaby, Surrey and North Vancouver.
+- **Four more cities on their real streets**, each with its own zombies and boss: Richmond around Bridgeport, Burnaby around Metrotown, Surrey around
+  Surrey Central, and North Vancouver from Lower Lonsdale to the Quay. Ride there by train, then find the boss's gate.
 - **Clips**: tap the camera button to save the last 10 seconds to your gallery, with sound.
 - **50 levels**, five drug labs to destroy, and Kilo, the ape who started it all, waiting at the docks behind a gate that opens at level 25.
 - **First or third person**, switched with one button.

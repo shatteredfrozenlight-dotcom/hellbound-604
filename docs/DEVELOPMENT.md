@@ -91,6 +91,8 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/moves.js`, `tools/moves.py` | Animation clips retargeted to this game's skeletons into `src/moves.json`, and the player that blends them |
 | `src/kit.js`, `tools/kit.py` | Real window sections on nearby brick buildings. Shapes in `src/kit.json`; the materials are `kitMat` in `src/city.js` |
 | `tools/city.py`, `tools/city_art.py`, `tools/city.c` | Make the city's pictures into `src/city.json`: brick, concrete, asphalt, signs, graffiti, lit rooms, sky |
+| `geo/osm.py`, `geo/cities.py` | Turn OpenStreetMap extracts of the other four cities into `src/cities.json`. `python3 geo/osm.py /tmp/osm *.osm`, then `python3 geo/cities.py /tmp/osm` |
+| `src/suburbs.js` | Builds those cities from `src/cities.json`: buildings, parks, parking lots, SkyTrain, bridges, landmarks, boss gates |
 | `geo/prep.py` | Turns city block outlines into `src/geo.json` |
 
 Each zombie has two models, a detailed one for up close and a light one for further away. Trees and cars work the same way.

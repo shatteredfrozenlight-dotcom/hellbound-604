@@ -1,5 +1,12 @@
 # What's new
 
+## 0.25.0
+- Four real cities. Richmond, Burnaby, Surrey and North Vancouver are now places you can walk through, laid out from real maps: Bridgeport and the
+  river, Metrotown and Kingsway, Surrey Central and King George, Lower Lonsdale and the Quay. Real streets with their real names, real parks and
+  parking lots, SkyTrain guideways, and buildings standing where they really stand at close to their real shape and height.
+- Take the train there from any station. That city's own zombies roam its streets, and its boss is waiting behind a lit gate. Follow the red marker.
+- Beat a boss and you can walk back out into the city you just freed.
+
 ## 0.24.0
 - Real windows. The old brick buildings of Gastown, Chinatown and Hastings now have fronts with depth: arches, sills, keystones, stone
   corners, cornices and the odd air conditioner. Some rooms are lit, some have the curtains drawn, some panes are smashed.
