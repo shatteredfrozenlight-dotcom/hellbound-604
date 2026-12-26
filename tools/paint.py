@@ -60,7 +60,10 @@ def skin(p,o,src,P,N,ao,L,K):
   c*=(1+(fine-.5)*.10+(mo-.5)*.16-po*.05)[:,None]
   if D<=0:# alive
     h=.5+(h-.5)*.38
-    c=K.mix(c,c*np.array([1.10,.86,.82],np.float32),K.sm(.5,.8,mo)*.35);c=shade(c,ao,.9,(.95,.62,.52));tn=np.array(o.get('tone',(1,1,1)),np.float32);c=c*tn
+    c=K.mix(c,c*np.array([1.10,.86,.82],np.float32),K.sm(.5,.8,mo)*.35);c=shade(c,ao,.9,(.95,.62,.52))
+    if p.name=='head':
+      fx=np.abs(P[:,0]);ey_=L['eyeL'][1];exx=abs(L['eyeL'][0]);nose=np.exp(-((P[:,0]/.017)**2+((P[:,1]-(ey_-.036))/.017)**2))*K.sm(.0,-.03,P[:,2]-L['eyeL'][2]);chk=np.exp(-(((fx-.045)/.022)**2+((P[:,1]-(ey_-.036))/.020)**2));ear=K.sm(.070,.080,fx);c=K.mix(c,c*np.array([1.08,.72,.68],np.float32),np.clip(nose*.8+chk*.6+ear*.7,0,1)*(.55+.6*mo));c=K.mix(c,c*np.array([.80,.78,.86],np.float32),np.exp(-(((fx-exx)/.020)**2+((P[:,1]-(ey_-.016))/.009)**2))*.7);fk,_=K.cells(P,260,s+97);c=K.mix(c,c*np.array([.70,.56,.46],np.float32),K.sm(.20,.10,fk)*np.clip(chk+nose,0,1)*.45);c=K.mix(c,lum(c)[:,None]*np.array([1.05,.99,.95],np.float32),np.full(len(P),.18,np.float32));h=h+(l0-l1)*1.2-po*.05
+    tn=np.array(o.get('tone',(1,1,1)),np.float32);c=c*tn
     if o.get('stubble') and p.name=='head':
       j=K.sm(.004,.030,L['eyeL'][1]-.030-P[:,1]+np.clip(P[:,2]-L['eyeL'][2]-.055,0,1)*.9)*K.sm(.02,-.02,P[:,2]-L['eyeL'][2]-.095)*K.sm(-.155,-.12,P[:,1]-L['eyeL'][1]);j=np.maximum(j*K.sm(.012,.026,dm)*K.sm(.0,.02,L['eyeL'][1]-.03-P[:,1]+np.abs(P[:,0])*.35),0);d,_=K.cells(P,900,s+40);dt=K.sm(.52,.3,d);c=K.mix(c,np.array(o['stubble'],np.float32),j*(.14+.42*dt)*(.75+.5*mo))
       h=h+j*dt*.05
@@ -85,7 +88,8 @@ def skin(p,o,src,P,N,ao,L,K):
   for(x,y,z,r)in o.get('holes',[]):w=np.maximum(w,K.sm(r,r*.5,np.linalg.norm(P-np.array([x,y,z]),axis=1)+(mo-.5)*r*1.1+(cr-.5)*r*.4))
   ring=K.sm(0,.12,np.clip((rt-(1-o.get('rot',.36)*.92))*3+.35,0,1))*0;c=K.mix(c,c*np.array([.42,.30,.30],np.float32),np.clip((rt-(1-o.get('rot',.36)*.92))*5+.5,0,1)*.75);c,h=gore(c,h,w,P,K,s)
   if o.get('jawbone') and p.name=='head':# cheek torn open to the teeth
-    pass
+    sd=o['jawbone'];x=P[:,0]*sd;yy=P[:,1]-M[1];zz=P[:,2]-M[2];wb=(K.fbm(P,(70,70,70),3,0,s+95)-.5);d=np.hypot((x-.034)/.024,(yy+.002-(x-.034)*.35)/.0165)+wb*.75;t=np.where(x>.004,K.sm(1.12,.86,d),0);c,h=gore(c,h,t,P,K,s+5)
+    u=(np.hypot(x,zz-.02)*145)%1-.5;row=yy-(x-.034)*.30+.001;tu=np.abs(row)-.0056;tt=K.sm(.40,.30,np.abs(u))*K.sm(.0056,.0044,np.abs(tu))*K.sm(.80,.62,d);iv=np.array([.62,.54,.36],np.float32)*(.55+.55*K.fbm(P,(90,300,90),3,0,s+96))[:,None];c=K.mix(c,iv*(1-.5*K.sm(.2,.38,np.abs(u)))[:,None],tt);c=K.mix(c,np.array([.03,.008,.008],np.float32),K.sm(.0013,.0004,np.abs(row))*K.sm(.8,.6,d));h+=tt*.45
   dirt=K.sm(.5,.75,K.fbm(P,20,4,0,s+17));c=K.mix(c,c*np.array([.45,.38,.30],np.float32),dirt*.45);c=scalp(c,p,o,P,L,K);b,fr=blood(P,L,o,K);bc=K.mix(np.array([.16,.012,.010],np.float32)[None].repeat(len(P),0),np.array([.36,.022,.016],np.float32),fr);c=K.mix(c,bc,b*.93);h+=b*fr*.10
   if o.get('boils'):a,_=K.cells(P,34,s+50);z=K.sm(.40,.20,a+(mo-.5)*.1)*K.sm(.45,.6,K.fbm(P,8,2,0,s+51))*o['boils'];c=K.mix(c,np.array([.52,.20,.12],np.float32),K.sm(.0,.5,z)*.6);c=K.mix(c,np.array([.86,.83,.38],np.float32),K.sm(.5,.95,z));h+=z*.45
   if o.get('frost'):f=K.sm(.45,.8,K.fbm(P,22,4,0,s+44)*.7+np.maximum(N[:,1],0)*.35+K.fbm(P,200,2,0,s+45)*.15)*o['frost'];c=K.mix(c,np.array([.80,.90,.97],np.float32),f*.85);h+=f*.2
@@ -102,7 +106,8 @@ def cloth(p,o,src,P,N,ao,L,K):
   else:c=recolor(c,q,K)
   L['low_']=p.at(p.low)
   if 'paint' in q:c,h=q['paint'](c,h,P,N,L,K)
-  n=K.fbm(P,14,4,0,s);n2=K.fbm(P,60,4,0,s+1);fo=K.fbm(P,(16,42,16),3,1,s+2);c*=(.90+.22*n2)[:,None];h+=(fo-.6)*.10+(n2-.5)*.05
+  n=K.fbm(P,14,4,0,s);n2=K.fbm(P,60,4,0,s+1);fo=K.fbm(P,(16,42,16),3,1,s+2);c*=(.90+.22*n2)[:,None];h+=(fo-.6)*(0 if L.get('draped') else .10)+(n2-.5)*.05
+  if L.get('draped'):cv_=p.at(p.cav);c=c*np.clip(1+cv_*1.15,.34,1.75)[:,None]
   wn=K.sm(.62,.9,n2)*K.sm(.02,.12,ao-.55);c=K.mix(c,c*1.35+.03,wn*.35)
   if D>0:
     y=P[:,1];dt=np.clip(K.sm(.40,.72,n+.30*K.sm(.75,.05,y)+.12*K.sm(1.0,.6,y)+(n2-.5)*.45),0,1)*o.get('dirt',.8);c=K.mix(c,c*np.array([.38,.32,.25],np.float32)+np.array([.028,.021,.013],np.float32),dt*.82)
@@ -126,7 +131,7 @@ def eye(p,o,src,P,N,ao,L,K):
   return np.concatenate([c.clip(0,1),np.ones((len(P),1),np.float32)],1),np.full(len(P),.5,np.float32)
 def teeth(p,o,src,P,N,ao,L,K):
   c=src[:,:3];n=K.fbm(P,120,3,0,3)
-  if o.get('dead',1)>0:c=c*np.array([.80,.66,.42],np.float32)*(.55+.6*n)[:,None];c=K.mix(c,np.array([.20,.02,.015],np.float32),K.sm(.5,.72,K.fbm(P,70,3,0,8))*.85)
+  if o.get('dead',1)>0:c=c*np.array([.78,.60,.34],np.float32)*((.45+.6*n)*(.25+.75*ao))[:,None];c=K.mix(c,np.array([.20,.02,.015],np.float32),K.sm(.5,.72,K.fbm(P,70,3,0,8))*.85)
   else:ao=.55+.45*ao;c=np.clip(c*1.15,0,1)
   return np.concatenate([shade(c,ao,.9),np.ones((len(P),1),np.float32)],1),n*.2+.4
 def strands(P,L,K,s):

@@ -41,7 +41,10 @@ export function manMat(k,o={}){const C=(c,n=1)=>({value:new T.Color(c).multiplyS
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(mix(mix(vAux.x+(B.r-.5)*.16,.30,wt),.14+B.r*.2,uIce),.1,1.);')
  .replace('#include <metalnessmap_fragment>','float metalnessFactor=vAux.y*(1.-uIce)*(1.-wt*.6);')
  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- {vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition);vec2 d1=dFdx(vMU),d2=dFdy(vMU);float h0=texture2D(uHgt,vMU).r,e0=B.r*.16+cl_*(.10-.07*uLive);float h1=texture2D(uHgt,vMU+d1).r-h0+dFdx(e0),h2=texture2D(uHgt,vMU+d2).r-h0+dFdy(e0);vec3 r1=cross(dp2,normal),r2=cross(normal,dp1);float dt=dot(dp1,r1);vec3 g=sign(dt)*(h1*r1+h2*r2);float k=(vSl>1.5&&vSl<2.5?.0036:.0046)*uRel*clamp(1.3-vViewPosition.z*.05,.25,1.)*faceDirection*(vSl>3.5?0.:1.);normal=normalize(abs(dt)*normal-g*k*(1.+uIce));}`)
+ {vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition);vec2 d1=dFdx(vMU),d2=dFdy(vMU);if(vSl>2.5&&vSl<3.5)normal*=faceDirection;vec2 sl=texture2D(uHgt,vMU).ra*2.-1.;float e0=B.r*.16+cl_*(.10-.07*uLive),h1=dFdx(e0),h2=dFdy(e0);vec3 r1=cross(dp2,normal),r2=cross(normal,dp1);float dt=dot(dp1,r1);
+ // folds and pores, baked as slopes along the unwrap; grime and cloth weave added on top as height
+ vec3 tu=r1*d1.x+r2*d2.x,tv=r1*d1.y+r2*d2.y;float sg=sign(dt);tu*=sg*inversesqrt(max(dot(tu,tu),1e-20));tv*=sg*inversesqrt(max(dot(tv,tv),1e-20));vec3 nb=normal+(tu*sl.x+tv*sl.y)*(vSl>3.5?0.:uRel)*(1.+.5*uIce);
+ vec3 g=sg*(h1*r1+h2*r2);float k=(vSl>1.5&&vSl<2.5?.0036:.0046)*uRel*clamp(1.3-vViewPosition.z*.05,.25,1.)*faceDirection*(vSl>3.5?0.:1.);normal=normalize(nb-g*k*(1.+uIce)/max(abs(dt),1e-20));}`)
  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  float fr=pow(1.-min(1.,abs(dot(normal,normalize(vViewPosition)))),3.);
  totalEmissiveRadiance+=uGlow*(eyG*.8+vAux.z*vAux.z)*(1.-uIce*.7)+diffuseColor.rgb*sss*(.35+fr*1.5)*(1.-uIce)+diffuseColor.rgb*uFill*(.35+.65*clamp(dot(normal,normalize(vec3(-.35,.55,.75)))*.6+.4,0.,1.))+uRim*fr*(1.-uIce)*(.3+.7*clamp(normal.y+.5,0.,1.))*(vSl>3.5?0.:.55)+vec3(.16,.52,.95)*uIce*(fr*1.15+ck*.30+.05)+uHit*vec3(1.,.35,.2)*.38;`)};return m}
@@ -145,6 +148,8 @@ export function ipose(R,z,t){const B=R.B,id=z.id,S=(o,x,y=0,q=0)=>o.rotation.set
  S(B.shR,mix(1.22+.05*sw,1.9+.5*Math.sin(t*13),run),mix(-.25,0,run),.12);S(B.elR,mix(.42,.6,run));S(B.hR,0);if(R.stick)R.stick.rotation.set(mix(-2.3,-3.1,run),0,mix(-.12,0,run));
  S(B.shL,mix(.35+.75*Math.max(0,ta),2.3+.6*Math.sin(t*12+1),run),0,mix(-.5,-.4,run));S(B.elL,mix(1.35+.4*ta,.5,run));S(B.hL,.2);
  if(die){const q=die*die;B.hips.position.y-=q*.74;B.hips.rotation.x+=q*(z.dd>0?-1.5:1.65);B.thL.rotation.x+=q*.3;B.shL.rotation.z-=q*.9;B.shR.rotation.z+=q*.7}}
+// how high an ankle is above the ground, from the pose alone
+const AK=new T.Vector3(),ankle=(B,s)=>AK.copy(B['ft'+s].position).applyQuaternion(B['kn'+s].quaternion).add(B['kn'+s].position).applyQuaternion(B['th'+s].quaternion).add(B['th'+s].position).applyQuaternion(B.hips.quaternion).y+B.hips.position.y;
 export function zpose(R,z,t,run){const B=R.B;B.hips.position.x=0;const id=z.id,S=(o,x,y=0,q=0)=>o.rotation.set(x,y,q),f=z.fold??0,ph=z.ph||0,w=clamp((z.v||0)/1.1),sw=Math.sin(t*.55+id*1.7),s2=Math.sin(t*.9+id*2.3),die=clamp(z.die||0),tw=z.twitch||0;const at=z.atk>0?Math.sin(clamp(z.atk)*PI):0;
  // each one folds a little differently: some sideways, some nearly touching the ground
  const v=(id*.618)%1,side=((id*.37)%1-.5)*.7*f,deep=.82+.3*v;
@@ -164,7 +169,7 @@ export function zpose(R,z,t,run){const B=R.B;B.hips.position.x=0;const id=z.id,S
  if(mc>.02&&id%4){if(!run){play(B,'zIdle',t/CLIP.zIdle.d+id*.37,mc,ARMS);play(B,'zWalk',cy+CLIP.zWalk.contact,mc*w,ARMS)}else if(id%4==1)play(B,'jog',cy+CLIP.jog.contact,mc,ARMS)}
  const da=z.type==2||z.f==5?1:(id*.445)%1;if(da<.22&&!at&&!die){const u=1-f;B.shL.rotation.x=mix(B.shL.rotation.x,.16-hp-sp-ch+.3*lg,u);B.elL.rotation.x=mix(B.elL.rotation.x,.12+.14*(1+lg),u);B.hL.rotation.x*=1-u}if(sg){B.shL.rotation.z-=Math.abs(sg)*.75;B.shR.rotation.z+=Math.abs(sg)*.75;B.shL.rotation.x-=.35*Math.max(0,sg);B.shR.rotation.x-=.35*Math.max(0,-sg)}
  // the lunge: rakes and hooks, thrown with the whole body when it has stopped to strike
- if(at&&!die&&z.f!=5&&z.type!=3){const u=1-z.atk,hk=id%3==1,n=hk?'hook':'zScratch',h=hk?.58:.42,e=hk?1:.86,x=u<.55?mix(.08,h,(u/.55)**1.4):mix(h,e,(u-.55)/.45),on=clamp(u*7)*clamp((1-u)*5)*(.35+.65*(1-f)),st=1-clamp((z.v||0)/1.2);play(B,n,x,on,UPPER);if(st>0){play(B,n,x,on*st,HIPS|LEGS,B.hips.userData.y/1.226);B.hips.position.y+=.05*on*st}}
+ if(at&&!die&&z.f!=5&&z.type!=3){const u=1-z.atk,hk=id%3==1,n=hk?'hook':'zScratch',h=hk?.58:.42,e=hk?1:.86,x=u<.55?mix(.08,h,(u/.55)**1.4):mix(h,e,(u-.55)/.45),on=clamp(u*7)*clamp((1-u)*5)*(.35+.65*(1-f)),st=1-clamp((z.v||0)/1.2);play(B,n,x,on,UPPER);if(st>0){play(B,n,x,on*st,HIPS|LEGS,B.hips.userData.y/1.226);const l=Math.min(ankle(B,'L'),ankle(B,'R'));if(l<.066)B.hips.position.y+=.066-l}}
  if(R.case?.visible&&!die){const u=-(hp+sp+ch);S(B.shL,u+1.0,-.18,.1);S(B.shR,u+1.0,.18,-.1);S(B.elL,.5);S(B.elR,.5);R.case.rotation.x=u*.85;R.case.position.y=-.1+at*.12;R.case.position.z=-.44-at*.2}
  if(die){const q=die*die;B.hips.position.y-=q*.72;B.hips.rotation.x+=q*(z.dd>0?-1.5:1.7);B.thL.rotation.x+=q*(z.dd>0?.2:-.4);B.shL.rotation.z-=q*1.1;B.shR.rotation.z+=q*.9;B.head.rotation.x-=q*.4}
  // office dead still scroll; police stand post; politicians still campaign, without words

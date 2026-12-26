@@ -1,5 +1,12 @@
 # What's new
 
+## 0.23.0
+- Real clothes. Every outfit in the game was hung on its body as cloth in Blender, and the folds you see are where the fabric
+  actually fell: at the waist, the elbows, the ankles. Suits hold their shape, shirts do not.
+- Your fighter's face and hair are redone: more than a thousand fine locks instead of a few hundred shards, and skin with
+  colour in it.
+- The dead no longer share one mouth, and two of them have lost a cheek.
+
 ## 0.22.0
 - The sword combo is five hits now, and every swing throws its force ahead of the blade in the colour of your aura:
   two flying crescents, a rising wave that drives ice up through the road, a ring that blasts everything around you, and a

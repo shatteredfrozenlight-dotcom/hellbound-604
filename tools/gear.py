@@ -180,7 +180,7 @@ def collar(c):
     def f(p):
       z=p[:,2]-n[2]-.004;y=p[:,1];r=np.hypot(p[:,0]*1.0,z*.94);t=np.clip((y-ys-.02)/.10,0,1);an=np.arctan2(p[:,0],-z);R=.080+.034*t**1.4+.020*np.exp(-(an/.6)**2)*t;top=ys+.146-.022*np.exp(-(an/.55)**2)+.014*np.cos(an)+.010*np.sin(an*2)**2;op=(.014+.080*np.clip((y-ys-.02)/.10,0,1)**.8)-np.abs(p[:,0]);op=np.where(z<0,op,-1);return mx(mx(np.abs(r-R)-.0055,mx(y-top,ys+.005-y)),op)
     def m(P,N,K,L):
-      y=P[:,1];z=P[:,2]-n[2]-.004;an=np.arctan2(P[:,0],-z);st=np.abs(((y-ys)/.026)%1-.5)>.46;h=.5+.05*np.sin(y*1500)-.2*st;return np.repeat(K.hx(c)[None],len(P),0)*(1-.35*st)[:,None].astype(np.float32),h.astype(np.float32)
+      y=P[:,1];z=P[:,2]-n[2]-.004;an=np.arctan2(P[:,0],-z);st=np.abs(((y-ys)/.026)%1-.5)>.46;h=.5+.05*np.sin(y*1500)-.2*st;return np.repeat(K.hx(c)[None],len(P),0)*((1-.35*st)*1.45*(1+.9*sm(ys+.05,ys+.0,y)))[:,None].astype(np.float32),h.astype(np.float32)
     return[part('collar',f,[-.14,ys-.01,n[2]-.14],[.14,ys+.18,n[2]+.15],.0042,2200,c,C,(220,140),bone='chest',rough=.72,mats=m,slot=2)]
   return g
 def harness(c='#17181b',b='#8f979c'):
@@ -263,10 +263,10 @@ def tousle(n=300,length=.040,seed=3):
     hp=[p for p in parts if p.kind=='hair'][0];rng=np.random.default_rng(seed);T=np.concatenate([hp.F[:,[0,1,2]],hp.F[:,[0,2,3]]]) if hp.F.shape[1]==4 else hp.F;C=ctx(V,Vg,Nf,parts);eye=C['eL'];zc=(C['front']+C['back'])/2;top=C['top'];cen=np.array([0,top-.085,zc])
     A=hp.P[T];ct=A.mean(1);ok=(ct[:,1]>eye[1]+.045);T=T[ok];ct=ct[ok];ar=np.linalg.norm(np.cross(hp.P[T[:,1]]-hp.P[T[:,0]],hp.P[T[:,2]]-hp.P[T[:,0]]),axis=1);up=np.clip((ct[:,1]-eye[1]-.03)/.09,.12,1);i=rng.choice(len(T),n,p=ar*up/(ar*up).sum());P=[];N=[];F=[];U=[]
     for j in i:
-      w=rng.dirichlet([1,1,1]);r=(hp.P[T[j]]*w[:,None]).sum(0);o=r-cen;o/=np.linalg.norm(o);r=r-o*.006;t=np.clip((r[1]-eye[1]-.05)/.07,0,1);fr=np.clip((zc-r[2])/.09,-1,1);tg=np.array([.10*np.sign(r[0]),.10*t-.55*(1-t),-.95*t+.35*(1-t)]);tg-=o*(tg@o);d=o*(.30+.16*t*rng.random())+tg*.95+np.array([0,.26*t*(fr>.35),0])+rng.normal(0,.17,3);d/=np.linalg.norm(d);L=length*(.55+.75*rng.random())*(.45+.75*t)*(1+.25*max(fr,0));wd=.0062*(.7+.7*rng.random());side=np.cross(d,o);side/=np.linalg.norm(side)+1e-9;nn=np.cross(side,d);bend=(o*-.35+np.array([0,-.35,0])+rng.normal(0,.22,3))*L*.5;b=len(P);S=4
+      w=rng.dirichlet([1,1,1]);r=(hp.P[T[j]]*w[:,None]).sum(0);o=r-cen;o/=np.linalg.norm(o);r=r-o*.006;t=np.clip((r[1]-eye[1]-.05)/.07,0,1);fr=np.clip((zc-r[2])/.09,-1,1);tg=np.array([.10*np.sign(r[0]),.10*t-.55*(1-t),-.95*t+.35*(1-t)]);tg-=o*(tg@o);d=o*(.30+.16*t*rng.random())+tg*.95+np.array([0,.26*t*(fr>.35),0])+rng.normal(0,.17,3);d/=np.linalg.norm(d);L=length*(.55+.75*rng.random())*(.45+.75*t)*(1+.25*max(fr,0));wd=(.0062 if n<400 else .0042)*(.7+.7*rng.random());side=np.cross(d,o);side/=np.linalg.norm(side)+1e-9;nn=np.cross(side,d);bend=(o*-.35+np.array([0,-.35,0])+rng.normal(0,.22,3))*L*.5;b=len(P);S=4
       for k in range(S+1):
         u=k/S;c=r+d*L*u+bend*u*u;hw=wd*(1-u)**.75*(.75+.5*np.sin(min(u*2.2,1.57)))
-        for q,lift in((-1,0),(0,.0022*(1-u)),(1,0)):P.append(c+side*hw*q+nn*lift);m=nn*.8+side*q*.7+o*.6;N.append(m/np.linalg.norm(m));U.append([(q+1)/2*.9+.05,u])
+        for q,lift in((-1,0),(0,.0022*(1-u)),(1,0)):P.append(c+side*hw*q+nn*lift);m=nn*.8+side*q*.7+o*.6;N.append(m/np.linalg.norm(m));U.append([(q+1)/2*.9+.05,u]);N[-1]=(lambda z:z/np.linalg.norm(z))(o*1.0+side*q*.30+nn*.18+d*.15)
       for k in range(S):
         for q in(0,1):a=b+k*3+q;F+=[[a,a+1,a+4],[a,a+4,a+3]]
       U[b:]=[[x*.045+((b//15)%20)*.05,y] for x,y in U[b:]]

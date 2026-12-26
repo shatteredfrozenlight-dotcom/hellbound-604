@@ -7,7 +7,7 @@ Everything else (shaping, rot, wounds, blood, gear, texture baking, fitting to t
 
   git clone --depth 1 https://github.com/makehumancommunity/makehuman   -> MH=<that folder>/makehuman/data
   npm pack makehuman-data, unpacked                                      -> MD=<that folder>/public/data
-  python3 tools/people.py [names...]      needs numpy scipy opencv trimesh embreex pillow, node with meshoptimizer and ktx2-encoder (MO=<folder>)
+  python3 tools/people.py [names...]      needs numpy scipy opencv bpy trimesh embreex pillow, node with meshoptimizer and ktx2-encoder (MO=<folder>)
 """
 import base64,ctypes,io,json,os,subprocess,sys,zlib
 import numpy as np,cv2
@@ -187,6 +187,30 @@ REG=region(UVC[:,0],UVC[:,1])
 def headwarp(uv):
   """the skin layout gives the face hardly any room, so push the texture outward from the nose"""
   c=np.array([.872,.485]);d=uv-c;r=np.linalg.norm(d,axis=1);R=.37;return c+d*(np.maximum(r,1e-6)/R)[:,None]**-.42
+def hang(n,P,W,UV,FV,FT,Vg,y0,q):
+  """dress the body in Blender: the biggest top and the biggest bottom hang as cloth, small pieces ride on them"""
+  from drape import drape;import scipy.sparse as sp;from scipy.sparse.csgraph import connected_components as cc
+  while len(P)<q.get('fine',26000):P,W,UV,FV,FT=subdivide(P,W,UV,FV,FT)
+  J=skeleton(Vg)[1]
+  if 'elegantsuit' in n:q={**dict(extra=.020,stiff=7.,hold=.13),**q}# tailoring keeps its shape
+  if 'tuck' in q:# trousers gathered into the boots
+    for s_,b_ in((-1,'L'),(1,'R')):
+      a,b2=J['ft'+b_],J['kn'+b_];h=(P[:,0]*s_>0)&(P[:,1]-y0<.42);t=np.clip((P[h,1]-a[1])/(b2[1]-a[1]),-.3,1);ax=a+(b2-a)*t[:,None];ax[:,1]=P[h,1];yy=P[h,1]-y0;sc=1-.46*sm(q['tuck']+.030,q['tuck']-.03,yy)+.10*sm(q['tuck']+.14,q['tuck']+.05,yy)*sm(q['tuck']+.0,q['tuck']+.05,yy);P[h]=ax+(P[h]-ax)*sc[:,None]
+  P=P+normals(P,FV)*q.get('puff',0)
+  _,fi,wd=np.unique(np.round(P,5),axis=0,return_index=True,return_inverse=True);wd=wd.reshape(-1);p=P[fi];F=wd[FV];e=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,3]],F[:,[3,0]]]);e=e[e[:,0]!=e[:,1]];A=sp.coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(len(p),)*2).tocsr();A=((A+A.T)>0).astype(float);nc,lb=cc(A)
+  ln=np.bincount(lb);mn=np.full(nc,9.);np.minimum.at(mn,lb,p[:,1]-y0);mx_=np.full(nc,-9.);np.maximum.at(mx_,lb,p[:,1]-y0);k=y0*0+(1.17 if len(p) and (P[:,1].max()-y0)>1.9 else 1);lowc=(mn<.72)&(mx_<1.42*k);big=set()
+  for g in(lowc,~lowc):
+    c=np.nonzero(g)[0]
+    if len(c):big.add(c[ln[c].argmax()])
+  se=np.sort(e,1);ue,ct=np.unique(se,axis=0,return_counts=True);hemv=np.unique(ue[ct==1]);R=p.copy();done=np.zeros(len(p),bool)
+  for c in sorted(big):
+    m=lb==c;ix=np.nonzero(m)[0];mp=np.full(len(p),-1);mp[ix]=np.arange(len(ix));Fc=mp[F[m[F[:,0]]]];pc=p[ix];hh=mp[np.intersect1d(hemv,ix)];d=cKDTree(pc[hh]).query(pc)[0] if len(hh) else np.full(len(pc),9.);y=pc[:,1]-y0;top=y.max();pin=np.full(len(pc),q.get('hold',.05));up=sm(.10,.05,top-y) if lowc[c] else sm(.035,.0,d)*(np.abs(pc[:,0])<.17)*(y>1.2*k)
+    pin=np.maximum(pin,up*.9);pin=np.maximum(pin,sm(.02,0,d)*.30)
+    if lowc[c] and 'tuck' in q:pin=np.maximum(pin,sm(q['tuck']+.05,q['tuck'],y)*.6)
+    B=BF[BG=='body'];R[ix]=drape(pc,Fc,Vg,B,pin,extra=q.get('extra',.055),stiff=q.get('stiff',1.),name=n+(' low' if lowc[c] else ' top'),key=q['n']);done[ix]=True
+  if (~done).any():# pockets, buttons, ties, shirts under a jacket: carried along by the nearest cloth
+    d,i=cKDTree(p[done]).query(p[~done],k=6);w=1/(d+.004)**2;R[~done]=p[~done]+((R-p)[done][i]*w[:,:,None]).sum(1)/w.sum(1,keepdims=True)
+  dg=np.maximum(np.asarray(A.sum(1)).ravel(),1);sm_=lambda X,n:[X:=X*.4+(A@X)/dg[:,None]*.6 for _ in range(n)][-1];g=sm_(R,8);nn=normals(sm_(g,30),F);nh=normals(R,F);cav=(((sm_(R,1)-sm_(R,26))*nn).sum(1)/.0055).clip(-1,1)*.40+(nh[:,1]-nn[:,1])*.42;return g[wd],W,UV,FV,FT,nn[wd],nh[wd],cav[wd]
 def make(name,o):
   if o.get('ape'):return ape(name,o)
   V=body(o);cv={'L':o.get('curlL',o.get('curl',[.3]*5)),'R':o.get('curlR',o.get('curl',[.3]*5))};V=fingers(V,cv)
@@ -200,15 +224,9 @@ def make(name,o):
     if 'below' in q:k=P[FV][:,:,1].mean(1)-y0<q['below'];FV=FV[k];FT=FT[k];dv=dv&(G(V)[:,1]-y0<q['below']-.03)
     if 'above' in q:k=P[FV][:,:,1].mean(1)-y0>q['above'];FV=FV[k];FT=FT[k];dv=dv&(G(V)[:,1]-y0>q['above']+.03)
     N=normals(P,FV);
-    if q.get('sub'):# finer cloth, with real folds pushed into it
-      for _ in range(q['sub']):P,W,UV,FV,FT=subdivide(P,W,UV,FV,FT)
-      N=normals(P,FV);J=skeleton(G(V))[1];fz=q.get('fold',.008);jn=np.minimum.reduce([np.linalg.norm((P-J[j])*[1,.8,1],axis=1) for j in('elL','elR','knL','knR')]);k=.30+.9*sm(.17,.04,jn)+.5*sm(.20,.10,P[:,1]-y0);tor=(np.abs(P[:,0])<.2)&(P[:,1]-y0>.9);k=np.where(tor,.45,k)
-      
-      if 'tuck' in q:# trousers gathered into the boots
-        for s_,b_ in((-1,'L'),(1,'R')):
-          a,b2=J['ft'+b_],J['kn'+b_];h=(P[:,0]*s_>0)&(P[:,1]-y0<.42);t=np.clip((P[h,1]-a[1])/(b2[1]-a[1]),-.3,1);ax=a+(b2-a)*t[:,None];ax[:,1]=P[h,1];yy=P[h,1]-y0;sc=1-.46*sm(q['tuck']+.030,q['tuck']-.03,yy)+.10*sm(q['tuck']+.14,q['tuck']+.05,yy)*sm(q['tuck']+.0,q['tuck']+.05,yy);P[h]=ax+(P[h]-ax)*sc[:,None]
-      d=(fbm(P,(9,26,9),3,1,o.get('seed',1)+61)-.62)*2.1+(fbm(P,(6,9,6),2,0,o.get('seed',1)+62)-.5);P=P+N*(d*fz*k)[:,None];N=normals(P,FV)
-    P=P-N*(np.clip((P[:,1]-y0-.085)*30,0,1)*.011)[:,None] if sh else P+N*(q.get('puff',0)*(np.clip((P[:,1]-y0-q['pufffrom'])*12,0,1)[:,None] if 'pufffrom' in q else 1))
+    NH=cav=None;nt0=len(FV)*4
+    if not sh and 'fedora' not in q['n']:P,W,UV,FV,FT,N,NH,cav=hang(q['n'],P,W,UV,FV,FT,G(V),y0,q)
+    P=P-N*(np.clip((P[:,1]-y0-.085)*30,0,1)*.011)[:,None] if sh else P
     # hem: open edges of the garment
     E={};_,wd=np.unique(np.round(P,4),axis=0,return_inverse=True);wd=wd.reshape(-1);first=np.zeros(wd.max()+1,int);first[wd[::-1]]=np.arange(len(wd))[::-1]
     # which separate piece each vertex belongs to: the lowest-reaching ones are trousers or a skirt
@@ -218,7 +236,7 @@ def make(name,o):
       for a,b in zip(f,np.roll(f,-1)):
         if a!=b:k=(min(a,b),max(a,b));E[k]=E.get(k,0)+1
     hem=np.unique([v for k,c in E.items() if c==1 for v in k]).astype(int)
-    P2,W2,U2,F2,vi=explode(P,W,FV,FT,UV);hem=hem if len(hem) else np.array([0]);pt=Part(q['n'],P2,F2,U2,tx,W2,2,q.get('size',(250,250) if sh else (560,560)),N=normals(P2,F2,vi),kind='shoe' if sh else 'hat' if 'fedora' in q['n'] else 'cloth',hem=P[hem],rough=q.get('rough',.45 if sh else .82),q=q,low=low[vi]);parts.append(pt);cloth.append(pt);dele|=dv
+    P2,W2,U2,F2,vi=explode(P,W,FV,FT,UV);hem=hem if len(hem) else np.array([0]);pt=Part(q['n'],P2,F2,U2,tx,W2,2,q.get('size',(250,250) if sh else (560,560)),N=normals(P2,F2,vi),kind='shoe' if sh else 'hat' if 'fedora' in q['n'] else 'cloth',hem=P[hem],rough=q.get('rough',.45 if sh else .82),q=q,low=low[vi]);pt.nt0=nt0;pt.drapd=NH is not None;pt.N=N[vi] if NH is not None else pt.N;pt.NH=NH[vi] if NH is not None else pt.N;pt.cav=cav[vi] if cav is not None else np.zeros(len(vi));parts.append(pt);cloth.append(pt);dele|=dv
   # keep skin near open hems, where a ragged edge shows it
   Vg=G(V)
   if len(cloth) and dele.any():
@@ -238,7 +256,7 @@ def make(name,o):
     if 'tex' in kw:tx=f'{MD}/proxies/{kind}/{n}/textures/'+kw.pop('tex')
     parts.append(Part(n,P2,F2,U2,tx,W2,slot,size,N=normals(P2,F2,vi),kind=k,**kw))
   prop('eyes','Low-Poly','eye',4,(96,96),rough=.12,tex=o.get('eyes','blue_eye.png'))
-  if o.get('teeth',1):prop('teeth','Teeth_Base','teeth',0,(110,110),rough=.3)
+  if o.get('teeth',1):prop('teeth','Teeth_Base','teeth',0,(110,110),rough=.3 if o.get('dead',1)<=0 else .7)
   if o.get('brow'):prop('eyebrows',o['brow'],'brow',0,(130,60),rough=.8)
   if o.get('lash'):prop('eyelashes',o['lash'],'brow',0,(80,40),rough=.8)
   if o.get('hair'):prop('hair',o['hair'],'hair',3,o.get('hairsz',(300,300)),rough=o.get('hairrough',.70))
@@ -290,10 +308,10 @@ def forearm(name,o,parts,WJ,lo,L):
     w=p.W[:,h]+p.W[:,e]+p.W[:,BI['shR']]*(np.linalg.norm(p.P-el,axis=1)<.34);keep=w>.55;Fk=p.F[keep[p.F].all(1)]
     if not len(Fk) or p.kind in('shoe',) or p.name in('head','foot'):continue
     u,i=np.unique(Fk,return_inverse=True);p.F=i.reshape(Fk.shape)
-    for q in('P','uv','W','N','low','layout'):
+    for q in('P','uv','W','N','NH','cav','low','layout'):
       if hasattr(p,q):setattr(p,q,getattr(p,q)[u])
     p.P0,p.N0=p.P,p.N;hw=(p.W[:,h]/np.maximum(p.W[:,h]+p.W[:,e]+p.W[:,BI['shR']],1e-6))[:,None];hw=np.where(p.W[:,h:h+1]>.98,1,hw)
-    Pw=(H@(wr-c));p.P=((H@(p.P-c).T).T)*hw+(Pw+(Fr@(p.P-wr).T).T)*(1-hw);eb=Pw+Fr@(el-wr);t=np.maximum((p.P-eb)@tg,0);p.P=p.P+tg*(t*1.9)[:,None];p.N=nz(((H@p.N.T).T)*hw+((Fr@p.N.T).T)*(1-hw));p.W=np.zeros((len(p.P),17));p.W[:,0]=1;out.append(p)
+    Pw=(H@(wr-c));p.P=((H@(p.P-c).T).T)*hw+(Pw+(Fr@(p.P-wr).T).T)*(1-hw);eb=Pw+Fr@(el-wr);t=np.maximum((p.P-eb)@tg,0);p.P=p.P+tg*(t*1.9)[:,None];p.N=nz(((H@p.N.T).T)*hw+((Fr@p.N.T).T)*(1-hw));p.NH=nz(((H@p.NH.T).T)*hw+((Fr@p.NH.T).T)*(1-hw)) if hasattr(p,'NH') else p.N;p.W=np.zeros((len(p.P),17));p.W[:,0]=1;out.append(p)
   return assemble(name,o,out,[['r',None,[0,0,0],[0,0,0]]],L)
 def ape(name,o):
   """Kilo keeps his own sculpted body"""
@@ -335,6 +353,7 @@ def assemble(name,o,parts,bones,L):
   H=A;ID=np.full(A*A,-1,np.int32);BC=np.zeros((A*A,3),np.float32);uvp=np.ascontiguousarray(AU[TI].reshape(-1,6),np.float32);C.raster(len(TI),_f(uvp),A,A,_f(ID),_f(BC))
   t=np.nonzero(ID>=0)[0];tr=TI[ID[t]];bc=BC[t][:,:,None];at=lambda X:(X[tr]*bc).sum(1)
   P=at(PV).astype(np.float32);N=nz(at(NV)).astype(np.float32);PQ=at(np.concatenate([getattr(p,'P0',p.P) for p in parts])).astype(np.float32);NQ=nz(at(np.concatenate([getattr(p,'N0',p.N) for p in parts]))).astype(np.float32);U=at(SU);part=PI[ID[t]]
+  NHt=nz(at(np.concatenate([getattr(p,'NH',p.N) for p in parts]))).astype(np.float32)
   # ambient light, by casting rays against the whole figure (thin things like hair let some through)
   import trimesh;from trimesh.ray.ray_pyembree import RayMeshIntersector as RI
   hard=~np.isin(PI,[i for i,p in enumerate(parts) if p.kind in('hair','brow','fur','lock')]);R=RI(trimesh.Trimesh(PV,TI[hard],process=False));h=np.nonzero(((t%A)%2==0)&((t//A)%2==0))[0];rng=np.random.default_rng(4);nr=o.get('rays',40);acc=np.zeros(len(h));Pn=P[h]+N[h]*.0035
@@ -358,19 +377,25 @@ def assemble(name,o,parts,bones,L):
       if p.kind in('hair','brow'):# clear pixels are often white: give them the colour of the hair beside them
         w=I[...,3:]**2;b=cv2.GaussianBlur(I[...,:3]*w,(0,0),5)/np.maximum(cv2.GaussianBlur(w,(0,0),5),1e-3).reshape(w.shape);I=np.concatenate([np.where(w>.7,I[...,:3],b),I[...,3:]],2)
       src=sample(I,U[m]);sf=sample(cv2.GaussianBlur(I,(0,0),4),U[m]);p.soft=sf
-    p.at=(lambda X,m=m,i=i:(X[tr[m]-offs[i]]*bc[m][:,:,0]).sum(1));c,hh=paint.PAINT[p.kind](p,o,src,PQ[m],NQ[m],AO[m],L,sys.modules[__name__]);rgb[m]=c;hgt[m]=hh
+    L['draped']=getattr(p,'drapd',False);p.at=(lambda X,m=m,i=i:(X[tr[m]-offs[i]]*bc[m][:,:,0]).sum(1));c,hh=paint.PAINT[p.kind](p,o,src,PQ[m],NQ[m],AO[m],L,sys.modules[__name__]);rgb[m]=c;hgt[m]=hh
   img=np.zeros((A*A,4),np.float32);hi_=np.full(A*A,.5,np.float32);img[t]=rgb;hi_[t]=hgt
   # bleed outward so the edges never show seams
   mask=(ID.reshape(A,A)<0).astype(np.uint8);_,lab=cv2.distanceTransformWithLabels(mask,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);z=np.zeros(lab.max()+1,int);zi=np.nonzero(mask.reshape(-1)==0)[0];z[lab.reshape(-1)[zi]]=zi;src=z[lab.reshape(-1)];img=img[src].reshape(A,A,4);hi_=hi_[src].reshape(A,A)
   # height: local detail only
   hi_=np.clip(.5+(hi_-cv2.GaussianBlur(hi_,(0,0),A/90))*1.,0,1)
+  # what the light sees, in the frame the game rebuilds from the unwrap: the hanging folds plus every pore and stitch
+  T3=TI[ID[t]];a0,a1,a2=[AU[T3[:,i]] for i in range(3)];p0,p1,p2=[PV[T3[:,i]] for i in range(3)];d1,d2=a1-a0,a2-a0;q1,q2=p1-p0,p2-p0;dt=d1[:,0]*d2[:,1]-d2[:,0]*d1[:,1];dt=np.where(np.abs(dt)<1e-9,1e-9,dt)[:,None];Pu=(q1*d2[:,1:]-q2*d1[:,1:])/dt;Pv=(q2*d1[:,:1]-q1*d2[:,:1])/dt
+  sg=np.sign((np.cross(Pu,Pv)*N).sum(1))[:,None];gu=nz(np.cross(Pv,N)*sg);gv=nz(np.cross(N,Pu)*sg);nn=np.maximum((NHt*N).sum(1),.25);pu=(NHt*gu).sum(1)/nn;pv=(NHt*gv).sum(1)/nn;aa=(gu*gv).sum(1).clip(-.85,.85);sx=(pu-aa*pv)/(1-aa*aa);sy=(pv-aa*pu)/(1-aa*aa)
+  gy_,gx_=np.gradient(hi_);kk=np.array([.0036 if p.slot==2 else .0046 for p in parts])[part];sx*=1.25;sy*=1.25;sx-=kk*gx_.reshape(-1)[t]/np.maximum(np.linalg.norm(Pu,axis=1),2e-4);sy-=kk*gy_.reshape(-1)[t]/np.maximum(np.linalg.norm(Pv,axis=1),2e-4)
+  ns=np.zeros((A*A,2),np.float32);ns[t]=np.stack([sx,sy],1).clip(-1,1);ns=ns[src].reshape(A,A,2)
+  if os.environ.get('DBG'):print('     slopes',[(p.name,round(float(np.abs(sx[part==i]).mean()),2),round(float(np.percentile(np.abs(sx[part==i]),95)),2)) for i,p in enumerate(parts) if (part==i).any()]);cv2.imwrite(f'/tmp/slope_{name}.png',np.dstack([ns[...,1]*.5+.5,ns[...,0]*.5+.5,ns[...,0]*0+.5])*255)
   im8=(img.clip(0,1)*255+.5).astype(np.uint8);op=bool((im8[...,3]<250).any());
   if os.environ.get('DBG'):Image.fromarray(im8,'RGBA').save(f'/tmp/atlas_{name}.png');Image.fromarray((hi_*255).astype(np.uint8)).save(f'/tmp/atlas_{name}_h.png')
-  hs=o.get('hsize',A);hq=cv2.resize(hi_,(hs,hs),interpolation=cv2.INTER_AREA) if hs!=A else hi_
+  hs=o.get('hsize',A);hq=((cv2.resize(ns,(hs,hs),interpolation=cv2.INTER_AREA) if hs!=A else ns)*.5+.5)
   def ktx(a,kind):
     a=np.ascontiguousarray(a);a.tofile('/tmp/_t.rgba');subprocess.check_call(['node',HERE+'/pack.mjs',MO,'/tmp/_t.rgba',str(a.shape[1]),str(a.shape[0]),kind,'/tmp/_t.ktx2'],stdout=subprocess.DEVNULL);return base64.b64encode(open('/tmp/_t.ktx2','rb').read()).decode()
   if not op:im8[...,3]=255
-  fig=dict(bones=bones,map=ktx(im8,'colour'),hgt=ktx(np.dstack([np.repeat((hq*255).astype(np.uint8)[...,None],3,2),np.full(hq.shape,255,np.uint8)]),'relief'))
+  fig=dict(bones=bones,map=ktx(im8,'colour'),hgt=ktx((np.dstack([hq[...,0]]*3+[hq[...,1]])*255+.5).astype(np.uint8),'relief'))
   # ---- geometry, trimmed for up close and again for far away
   aux=np.zeros((len(PV),4),np.float32);a=0
   for p in parts:
@@ -384,7 +409,7 @@ def assemble(name,o,parts,bones,L):
   def simp(target,lock=0):
     np.concatenate([PV.astype(np.float32),NV.astype(np.float32),uv.astype(np.float32)],1).astype(np.float32).tofile('/tmp/_v.bin');
     # big triangles for hidden or flat things, small ones for the face
-    TI.astype(np.uint32).tofile('/tmp/_i.bin');PI.astype(np.uint32).tofile('/tmp/_p.bin');json.dump(dict(target=target,w=[o.get('lodw',{}).get(p.kind,dict(fur=50,eye=1,teeth=.12,brow=.6,hair=.55,shoe=.45,cloth=.75,skin=1,gear=1,hat=.6,lock=1.6 if target>6000 else .05).get(p.kind,1))*(dict(head=1.25,hand=.5,torso=.4,foot=.3,mouth=.3,sock=.1).get(p.name,1)) for p in parts]),open('/tmp/_j.json','w'))
+    TI.astype(np.uint32).tofile('/tmp/_i.bin');PI.astype(np.uint32).tofile('/tmp/_p.bin');json.dump(dict(target=target,w=[o.get('lodw',{}).get(p.kind,dict(fur=50,eye=1,teeth=.12,brow=.6,hair=.55,shoe=.45,cloth=1.15,skin=1,gear=1,hat=.6,lock=1.6 if target>6000 else .05).get(p.kind,1))*(getattr(p,'nt0',len(p.F))/len(p.F))**.8*(dict(head=1.25,hand=.5,torso=.4,foot=.3,mouth=.3,sock=.1).get(p.name,1)) for p in parts]),open('/tmp/_j.json','w'))
     subprocess.check_call(['node',HERE+'/simplify.mjs',MO]);return np.fromfile('/tmp/_o.bin',np.uint32).reshape(-1,3)
   def enc(T):
     u,inv=np.unique(T,return_inverse=True);T=inv.reshape(-1,3);assert len(u)<65536,(name,'too many vertices',len(u));P_=PV[u];ext=float(np.abs(P_).max());w=WV[u];o4=np.argsort(-w,1)[:,:4];w4=np.take_along_axis(w,o4,1);w4/=w4.sum(1,keepdims=True);q=np.round(w4*255).astype(int);q[:,0]+=255-q.sum(1);b=lambda x:base64.b64encode(np.ascontiguousarray(x).tobytes()).decode()

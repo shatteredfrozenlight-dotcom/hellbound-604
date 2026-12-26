@@ -12,7 +12,8 @@ let M=null,FM=null,lite=0;
 const layouts=R=>{const h=n=>R.extensions.has(n);if(h('WEBGL_compressed_texture_etc'))return{a:[1,T.RGBA_ETC2_EAC_Format],c:[0,T.RGB_ETC2_Format],r:[0,T.RGB_ETC2_Format]};
  if(h('WEBGL_compressed_texture_s3tc')&&h('WEBGL_compressed_texture_s3tc_srgb')&&h('EXT_texture_compression_rgtc'))return{a:[3,T.RGBA_S3TC_DXT5_Format],c:[2,T.RGB_S3TC_DXT1_Format],r:[4,T.RED_RGTC1_Format]};return null};
 export const slot=col=>{const t=new T.CompressedTexture([],4,4,T.RGBA_ETC2_EAC_Format);t.anisotropy=4;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;if(col)t.colorSpace=T.SRGBColorSpace;t.userData.col=col;plain(t);return t};
-export const skinTex=k=>TX[k]??=FIG[k].map?{map:slot(1),hgt:slot(0)}:null;
+const whole=t=>(t.userData.full=1,t);
+export const skinTex=k=>TX[k]??=FIG[k].map?{map:slot(1),hgt:whole(slot(0))}:null;
 const rest=()=>new Promise(r=>setTimeout(r));
 // what a figure wears while its skin is on the way, or if it never arrives: a plain figure beats a black one
 const plain=t=>{t.dispose();t.format=T.RGBAFormat;t.isCompressedTexture=false;t.isDataTexture=true;t.mipmaps=[];t.minFilter=T.LinearFilter;t.image={width:1,height:1,data:new Uint8Array(t.userData.col?[150,128,112,255]:[128,128,128,255])};t.needsUpdate=true};
