@@ -2,12 +2,13 @@
 // They follow the classes the Canadian Forces issue; shapes and markings are the game's own.
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {has,skin,piece} from './arms.js';
 const PI=Math.PI;let nz;
 const grain=()=>{if(nz)return nz;const n=128,d=new Uint8Array(n*n*4);let s=77;for(let i=0;i<n*n;i++){s=s*16807%2147483647;const v=110+(s%90);d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255}nz=new T.DataTexture(d,n,n);nz.wrapS=nz.wrapT=T.RepeatWrapping;nz.repeat.set(9,9);nz.magFilter=T.LinearFilter;nz.minFilter=T.LinearMipmapLinearFilter;nz.generateMipmaps=true;nz.needsUpdate=true;return nz};
 let flag;const decal=()=>{if(flag)return flag;const c=document.createElement('canvas');c.width=128;c.height=128;const g=c.getContext('2d');g.fillStyle='#fff';const L=[[0,-22],[4,-14],[9,-17],[7,-6],[13,-12],[15,-8],[21,-9],[18,-2],[21,0],[10,9],[11,13],[1.2,11],[1.2,21]];g.translate(64,64);g.scale(2.6,2.6);g.beginPath();L.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));[...L].reverse().forEach(([x,y])=>g.lineTo(-x,y));g.fill();flag=new T.CanvasTexture(c);return flag};
 // each gun is sculpted once per attachment and then reused; only the materials are new
 const shapes={};
-function shape(kind,mod){
+export function shape(kind,mod){
  const G={};let part='body',off=[0,0,0];const put=(m,g)=>{if(g.index)g=g.toNonIndexed();for(const k in g.attributes)if(!/^(position|normal|uv)$/.test(k))g.deleteAttribute(k);((G[part]??={})[m]??=[]).push(g)};
  // side profile (forward, up) pushed out to width w with a machined edge
  const ext=(m,pts,w,b=.0015,x=0,holes=[])=>{const s=new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1])));for(const h of holes)s.holes.push(new T.Path(h.map(p=>new T.Vector2(p[0],p[1]))));const g=new T.ExtrudeGeometry(s,{depth:Math.max(.0004,w-2*b),bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelOffset:-b,bevelSegments:2,curveSegments:4});g.translate(0,0,-(w-2*b)/2);g.rotateY(PI/2);g.translate(x,0,0);put(m,g)};
@@ -78,5 +79,5 @@ function shape(kind,mod){
 export function buildGun(kind,aura='#6cc8ff',mod=''){const S=(c,r,m,b=.0)=>{const o=new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});if(b){o.bumpMap=grain();o.bumpScale=b}return o};
  const M={steel:S('#5a6168',.36,.85,.25),dark:S('#3a4046',.42,.7,.3),alloy:S('#454b51',.5,.55,.35),poly:S('#2c3033',.66,.05,.9),grip:S('#1e2123',.88,0,2.6),green:S('#3f4634',.74,.05,.8),tan:S('#8d7a5a',.72,.05,1),bright:S('#aab2b8',.26,.95),brass:S('#c79a45',.3,.9),red:S('#a5241c',.5,.05),rub:S('#1c1e20',.9,0,1.6),black:S('#050506',.9,0),dot:new T.MeshBasicMaterial({color:new T.Color('#ff2a18').multiplyScalar(3)}),lens:new T.MeshStandardMaterial({color:'#2c3a66',roughness:.04,metalness:.6,emissive:'#20204a',emissiveIntensity:.3,transparent:kind=='smg',opacity:kind=='smg'?.22:1,depthWrite:kind!='smg'}),glow:new T.MeshStandardMaterial({color:'#dff5ff',emissive:aura,emissiveIntensity:.8,roughness:.2})};
  const{G,left,sight,ej,U,muz,muzY}=shapes[kind+'|'+mod]??=shape(kind,mod);
- const g=new T.Group();const P={};for(const p in G){const h=p=='body'?g:new T.Group();if(h!=g){g.add(h);P[p]=h}for(const m in G[p]){const mat=m=='decal'?new T.MeshBasicMaterial({map:decal(),color:'#8f989c',transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}):M[m];const q=new T.Mesh(G[p][m],mat);q.castShadow=m!='decal';h.add(q)}}
+ const g=new T.Group();const P={};for(const p in G){const h=p=='body'?g:new T.Group();if(h!=g){g.add(h);P[p]=h}if(has(kind)){for(const q of[p,p+'+'+mod]){const w=piece(kind,q);if(w){const o=new T.Mesh(w,skin(kind));o.castShadow=true;h.add(o)}}}for(const m in G[p]){if(has(kind)&&!/^(glow|lens|dot|decal)$/.test(m))continue;const mat=m=='decal'?new T.MeshBasicMaterial({map:decal(),color:'#8f989c',transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}):M[m];const q=new T.Mesh(G[p][m],mat);q.castShadow=m!='decal';h.add(q)}}
  const mz=new T.Object3D();mz.position.set(0,muzY,muz);g.add(mz);g.userData={muzzle:mz,glow:M.glow,parts:P,left,sight,ej,move:U,len:-muz};return g}

@@ -29,15 +29,26 @@ def jacket(c,h,P,N,L,K):
 def fatigues(c,h,P,N,L,K):
   l=(c[:,0]*.35+c[:,1]*.5+c[:,2]*.15);l=l/np.maximum(np.median(l),.02);J=L['J'];kn=np.minimum(np.linalg.norm(P-J['knL'],axis=1),np.linalg.norm(P-J['knR'],axis=1));fo=K.fbm(P,(18,34,18),4,1,41);k=K.sm(.24,.08,kn)+K.sm(.42,.27,P[:,1]);b=np.clip(l,.5,1.7)**.75*(1-.30*K.sm(.70,.94,fo)*(.4+k));h=h+(fo-.62)*.6*(.4+k);w=K.sm(.6,.85,K.fbm(P,30,4,0,43));return (K.hx('#24272c')*(b*(1+w*.35))[:,None]*1.15).astype(np.float32),h.astype(np.float32)
 def herosuit(c,h,P,N,L,K):
-  a,ha=jacket(c,h,P,N,L,K);b,hb=fatigues(c,h,P,N,L,K);lo=L['low_']>.5;return np.where(lo[:,None],b,a),np.where(lo,hb,ha)
+  a,ha=jacket(c,h,P,N,L,K);b,hb=fatigues(c,h,P,N,L,K);lo=L['low_']>.5
+  # what makes it a jacket and not a shirt: raised shoulder and sleeve panels, two rows of rivets, scuffed edges
+  J=L['J'];ys=J['shL'][1];y=P[:,1];ax=np.abs(P[:,0])
+  for S in('L','R'):
+    s,e,w=J['sh'+S],J['el'+S],J['h'+S];u=(e-s)/np.linalg.norm(e-s);t=(P-s)@u/np.linalg.norm(e-s);v=(w-e)/np.linalg.norm(w-e);t2=(P-e)@v/np.linalg.norm(w-e);near=np.linalg.norm(P-s-np.clip(t,0,1)[:,None]*(e-s),axis=1)<.12;near2=(np.linalg.norm(P-e-np.clip(t2,0,1)[:,None]*(w-e),axis=1)<.09)&(t2>.05)
+    for tt,nn,q in((t,near,(.16,.74)),(t2,near2,(.14,.80))):
+      d=np.minimum(np.abs(tt-q[0]),np.abs(tt-q[1]))*.27;k=nn&(ax>.17);inn=k&(tt>q[0])&(tt<q[1]);ha=np.where(inn,ha+.10,ha);sm2=K.sm(.0040,.0012,d)*k;ha=ha-sm2*.42;a=a*(1-sm2*.55)[:,None]
+      ang=np.arctan2(P[:,2]-s[2],P[:,1]-(s[1]+(e[1]-s[1])*np.clip(t,0,1)));rv=np.hypot((np.minimum(np.abs(tt-q[0]-.05),np.abs(tt-q[1]+.05))*.27),((ang*7/np.pi+.5)%1-.5)*.026);r=K.sm(.0036,.0022,rv)*k;ha=ha+r*.5;a=a*(1+r*1.1)[:,None]
+  ed=K.sm(.62,.80,K.fbm(P,38,5,0,61))*K.sm(.35,.6,K.fbm(P,9,3,0,62));a=a*(1+.45*ed)[:,None]
+  # a grey shirt shows in the open neck; the trousers are a different cloth altogether
+  nk=(P[:,2]<L['J']['head'][2]+.02)&(~lo)&(y>ys-.060+ax*1.05)&(ax<.085);a=np.where(nk[:,None],np.array([2.6,2.45,2.3],np.float32)*(.80+.35*K.fbm(P,(220,40,220),2,0,71))[:,None],a);ha=np.where(nk,.42+.10*K.fbm(P,(260,60,260),2,0,72),ha)
+  dg=K.fbm(P,(9,13,9),4,0,73);b=b*np.array([1.75,1.66,1.42],np.float32);b=K.mix(b,b*np.array([.62,.63,.66],np.float32),K.sm(.52,.56,dg)*.75);b=K.mix(b,b*np.array([1.30,1.28,1.20],np.float32),K.sm(.60,.63,K.fbm(P,(11,16,11),4,0,74))*.6);return np.where(lo[:,None],b,a),np.where(lo,hb,ha)
 def glove(c,h,P,N,ao,L,K,o):
   d=np.linalg.norm(P[:,None]-L['tips'][None],axis=2);t=d.min(1);g=K.sm(.036,.039,t);n=K.fbm(P,80,4,1,51);b=K.hx('#1a1b1e')*(.8+.6*n)[:,None];e=K.sm(.0045,.0,np.abs(t-.0395));b=K.mix(b,np.array([.03,.03,.03],np.float32),e*.8);ed=K.sm(.6,.85,K.fbm(P,60,3,0,52));b=K.mix(b,b*1.8,ed*.4);return K.mix(c,b.astype(np.float32),g),np.where(g>.5,.62+(n-.6)*.3,h)
 JEANS=dict(mul=(1,1,1));BLK=plain('#23252a',2.0);HL='*'
 CAST={
  # you
- 'hero':dict(dead=0,age=.44,mus=.80,wt=.46,ht=.57,ideal=.7,t={'chin/chin-width-incr':.45,'chin/chin-prominent-incr':.35,'chin/chin-bones-incr':.45,'*cheek/cheek-bones-incr':.5,'*cheek/cheek-volume-decr':.35,'head/head-rectangular':.35,'head/head-fat-decr':.35,'~eyebrows-#-down':.55,'~eye-#-slit':.18,'mouth/mouth-scale-horiz-incr':.15,'neck/neck-scale-horiz-incr':.35},skin='young_caucasian_male',atlas=2048,hsize=2048,q=86,near=38000,far=0,rays=56,
-  wear=[dict(n='male_casualsuit02',puff=.007,sub=2,fold=.021,tuck=.225,paint=lambda c,h,P,N,L,K:herosuit(c,h,P,N,L,K),lowslot=0,rough=.74,size=(520,520)),dict(n='shoes03',size=(60,60))],hair='short02',hairrough=.78,hairsz=(420,420),brow='eyebrow004',lash='eyelashes02',eyes='lightblue_eye.png',curl=[.55,1.05,1.1,1.1,1.1],seed=5,hemkeep=.04,ragged=0,hairc='#ffffff',hairg=2.9,browc='#4a3626',stubble=(.33,.24,.18),glove=glove,sz=dict(head=(380,520),hand=(330,170),torso=(110,110)),
-  extra=[G.collar('#c9c9c9'),G.harness(),G.belt('#17181a',y=.075,w=.024),G.cargo(),G.kneepads(),G.boots(),G.knuckles(),G.cuffs(),G.tousle(420,.036)]),
+ 'hero':dict(dead=0,age=.40,mus=.70,wt=.34,ht=.64,ideal=.9,t={'chin/chin-width-incr':.45,'chin/chin-prominent-incr':.35,'chin/chin-bones-incr':.45,'*cheek/cheek-bones-incr':.5,'*cheek/cheek-volume-decr':.35,'head/head-rectangular':.35,'head/head-fat-decr':.35,'~eyebrows-#-down':.55,'~eye-#-slit':.18,'mouth/mouth-scale-horiz-incr':.15,'neck/neck-scale-horiz-decr':.30,'neck/neck-scale-vert-incr':.25,'torso/torso-vshape-incr':.35,'torso/torso-scale-horiz-decr':.30,'torso/torso-scale-depth-decr':.25,'hip/hip-scale-horiz-decr':.25,'armslegs/upperlegs-height-incr':.45,'armslegs/lowerlegs-height-incr':.40,'*armslegs/upperarm-shoulder-muscle-decr':.35,'*armslegs/upperarm-fat-decr':.4},skin='young_caucasian_male',atlas=2048,hsize=2048,q=86,near=38000,far=0,rays=56,
+  wear=[dict(n='male_casualsuit02',puff=.005,sub=2,fold=.027,tuck=.225,lowtop=1.42,paint=lambda c,h,P,N,L,K:herosuit(c,h,P,N,L,K),lowslot=0,rough=.50,size=(520,520)),dict(n='shoes03',size=(60,60))],hair='short02',hairrough=.78,hairsz=(420,420),brow='eyebrow004',lash='eyelashes02',eyes='lightblue_eye.png',curl=[.55,1.05,1.1,1.1,1.1],seed=5,hemkeep=.04,ragged=0,hairc='#ffffff',hairg=2.9,browc='#4a3626',stubble=(.33,.24,.18),glove=glove,sz=dict(head=(380,520),hand=(330,170),torso=(110,110)),
+  extra=[G.collar('#c9c9c9'),G.harness('#2a1e16','#a5acb2'),G.belt('#241a13',y=.075,w=.024),G.cargo(),G.kneepads(),G.boots(),G.knuckles(),G.cuffs(),G.tousle(560,.046)]),
  # the folded: jacket, hoodie, camisole, bare chest
  'zA':dict(age=.60,mus=.40,wt=.24,ht=.56,t=MOAN,skin='middleage_caucasian_male',wear=[dict(n='male_casualsuit05',mul=(1.75,1.7,1.5),split=(dict(mul=(1.1,1.1,1.1)))),dict(n='shoes02',mul=(1.3,1.3,1.3))],hair='short01',brow='eyebrow004',curl=CLAW,seed=3,rot=.40,blood=.75,rip=.34,hemkeep=.07,rips=[(-.11,.52,-.07,.10),(.13,1.27,-.08,.10),(.10,.95,-.10,.07)],extra=[G.tousle(130,.030,7)]),
  'zB':dict(age=.42,mus=.38,wt=.20,ht=.60,t=SNARL,skin='young_caucasian_male',wear=[dict(n='male_casualsuit02',tint='#80672f',gain=2.7,split=(plain('#4a4d55',2.2))),'shoes06'],brow='eyebrow002',curl=CLAW,seed=11,rot=.34,blood=.6,rip=.40,hemkeep=.07,extra=[G.beanie('#2c4a3a','#23392e')],rips=[(.11,.50,-.07,.11),(-.12,1.22,-.09,.09)]),

@@ -21,7 +21,7 @@ const level=(f,L,i)=>{const n=f.getImageTranscodedSizeInBytes(i,0,0,L[0]),d=new 
 // done in small bites with a breath between them, so travelling to a boss never holds up a frame for long
 async function unpack(R,k){const x=skinTex(k);if(!x||x.on)return;const me=x.on={};for(const n of['map','hgt'])await fill(R,x[n],FIG[k][n],()=>x.on==me,k+' '+n)}
 export async function fill(R,t,b64,want=()=>true,k=''){{let f;try{f=new M.KTX2File(raw(b64));if(!f.isValid()||!f.startTranscoding())throw Error('unreadable');
-   const all=async(L,i,m=[])=>{for(;i<f.getLevels();i++){m.push(level(f,L,i));if(i<3){await rest();if(!want())return null}}return m};let L=FM&&FM[t.userData.col?f.getHasAlpha()?'a':'c':'r'],m;
+   const all=async(L,i,m=[])=>{for(;i<f.getLevels();i++){m.push(level(f,L,i));if(i<3){await rest();if(!want())return null}}return m};let L=FM&&FM[t.userData.col||t.userData.full?f.getHasAlpha()?'a':'c':'r'],m;
    // a chip or unpacker that will not do the packed layout still gets its skins, in full or at half size
    try{m=L&&await all(L,0)}catch{L=null}if(!L)m=await all(L=[13,T.RGBAFormat],lite?1:0);if(!m)return;
    t.dispose();t.minFilter=T.LinearMipmapLinearFilter;t.format=L[1];t.isCompressedTexture=L[0]!=13;t.isDataTexture=L[0]==13;t.mipmaps=m;t.image={width:m[0].width,height:m[0].height,data:t.isDataTexture?m[0].data:undefined};t.needsUpdate=true;R.initTexture(t);t.mipmaps=m.map(q=>({width:q.width,height:q.height,data:null}));t.image={width:m[0].width,height:m[0].height}}

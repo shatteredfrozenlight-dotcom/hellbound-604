@@ -18,6 +18,8 @@
 | Human bodies, faces, skins, hair, shoes and base clothing | [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh, targets and [system assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html), packed by [makehuman-data](https://www.npmjs.com/package/makehuman-data) | CC0 |
 | Texture unwrapping (build only) | [xatlas](https://github.com/jpcy/xatlas) | MIT |
 | Brick, concrete, asphalt, sidewalk, shutter and board surfaces (`src/city.json`) | [Poly Haven](https://polyhaven.com): Brick Wall 006, Dirty Concrete, Asphalt Pit Lane, Aerial Asphalt 01, Brushed Concrete, Rusty Metal Sheet, Weathered Brown Planks. Re-coloured and combined by `tools/city.py` | CC0 |
+| Katana and axe (`src/arms.json`) | [Poly Haven](https://polyhaven.com): Antique Katana 01, Wooden Axe 02 | CC0 |
+| Scratches and wear on the guns (`src/arms.json`) | [Poly Haven](https://polyhaven.com): Metal Plate 02, Blue Metal Plate. The guns themselves are this project's own | CC0 |
 | Boss voices (`src/voice.json`), zombie voices (`src/sfx.json`) | Made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx), then reshaped with [WORLD](https://github.com/mmorise/World). Synthetic voices | Apache 2.0, MIT, BSD |
 | Guns, steps, blades, thunder (`src/sfx.json`) | Built from shaped noise by `tools/sound.py` | This project |
 | City blocks (`geo/blocks.json`) | City of Vancouver block outlines, taken from [visgl/deck.gl-data](https://github.com/visgl/deck.gl-data) | Contains information licensed under the Open Government Licence - Vancouver |

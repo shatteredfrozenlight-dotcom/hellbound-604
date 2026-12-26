@@ -3,7 +3,7 @@
 import * as T from 'three';
 import CITY from './city.json';
 import {slot,fill} from './figs.js';
-const REL=/N$/;export const CT={};for(const k in CITY)if(k!='sky'){const t=slot(REL.test(k)?0:1);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=/road|walk|conc/.test(k)?8:4;CT[k]=t}
+const REL=/N$/;export const CT={};for(const k in CITY)if(k!='sky'){const t=slot(REL.test(k)?0:1);t.userData.full=1;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=/road|walk|conc/.test(k)?8:4;CT[k]=t}
 export const SKY={uSky:{value:new T.DataTexture(new Uint8Array([60,70,96,255]),1,1)}};SKY.uSky.value.needsUpdate=true;
 export async function dressCity(R){for(const k in CT)await fill(R,CT[k],CITY[k],undefined,k);
  try{const i=new Image();i.src='data:image/webp;base64,'+CITY.sky;await i.decode();const t=new T.Texture(i);t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=T.LinearFilter;t.wrapS=T.RepeatWrapping;t.colorSpace=T.NoColorSpace;t.needsUpdate=true;R.initTexture(t);SKY.uSky.value=t}catch(e){console.warn('sky',e?.message||e)}}

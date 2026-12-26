@@ -178,10 +178,10 @@ def collar(c):
   def g(V,Vg,Nf,parts):
     C=ctx(V,Vg,Nf,parts);n=C['J']['head'];ys=C['J']['shL'][1]
     def f(p):
-      z=p[:,2]-n[2]-.004;y=p[:,1];r=np.hypot(p[:,0]*1.0,z*.94);t=np.clip((y-ys-.02)/.10,0,1);an=np.arctan2(p[:,0],-z);R=.082+.016*t+.012*np.exp(-(an/.5)**2)*t;top=ys+.118-.030*np.exp(-(an/.55)**2)+.012*np.cos(an);op=(.010+.055*np.clip((y-ys-.03)/.09,0,1))-np.abs(p[:,0]);op=np.where(z<0,op,-1);return mx(mx(np.abs(r-R)-.0055,mx(y-top,ys+.005-y)),op)
+      z=p[:,2]-n[2]-.004;y=p[:,1];r=np.hypot(p[:,0]*1.0,z*.94);t=np.clip((y-ys-.02)/.10,0,1);an=np.arctan2(p[:,0],-z);R=.080+.034*t**1.4+.020*np.exp(-(an/.6)**2)*t;top=ys+.146-.022*np.exp(-(an/.55)**2)+.014*np.cos(an)+.010*np.sin(an*2)**2;op=(.014+.080*np.clip((y-ys-.02)/.10,0,1)**.8)-np.abs(p[:,0]);op=np.where(z<0,op,-1);return mx(mx(np.abs(r-R)-.0055,mx(y-top,ys+.005-y)),op)
     def m(P,N,K,L):
       y=P[:,1];z=P[:,2]-n[2]-.004;an=np.arctan2(P[:,0],-z);st=np.abs(((y-ys)/.026)%1-.5)>.46;h=.5+.05*np.sin(y*1500)-.2*st;return np.repeat(K.hx(c)[None],len(P),0)*(1-.35*st)[:,None].astype(np.float32),h.astype(np.float32)
-    return[part('collar',f,[-.14,ys-.01,n[2]-.14],[.14,ys+.15,n[2]+.14],.0042,1500,c,C,(200,110),bone='chest',rough=.72,mats=m,slot=2)]
+    return[part('collar',f,[-.14,ys-.01,n[2]-.14],[.14,ys+.18,n[2]+.15],.0042,2200,c,C,(220,140),bone='chest',rough=.72,mats=m,slot=2)]
   return g
 def harness(c='#17181b',b='#8f979c'):
   def g(V,Vg,Nf,parts):

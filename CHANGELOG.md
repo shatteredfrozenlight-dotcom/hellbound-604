@@ -1,5 +1,17 @@
 # What's new
 
+## 0.21.0
+- A new polar bear, sculpted from scratch: real fur, a jaw that opens to roar, teeth, and claws as long as your arm. It winds up
+  and swings from the shoulder, and four claw marks tear through the air behind the paw.
+- Ice looks like ice: deep blue inside, white along the edges, split by cracks. Frozen zombies too.
+- Sword swings hit harder. A slow draw back, a very fast cut, a follow-through, and a bright arc that thins out and
+  blows away as frost.
+- Every gun has a new finish: worn edges, scratches, engraving, grip texture and grime in the gaps. The katana and the axe
+  are scans of real ones.
+- Your fighter is rebuilt: leaner and longer in the leg, a riveted field jacket with a tall collar, grey field trousers, kneepads and
+  a harness. He holds the sword in both hands and shoulders a rifle properly.
+- Fixed: bricks, concrete and roads were lit as if they leaned to one side, which flattened them and turned brick purple.
+
 ## 0.20.0
 - Real materials. Brick, concrete, asphalt, sidewalks, shutters and boarded windows now come from photo scans of the real thing,
   and the road's wear is a real road seen from the air.

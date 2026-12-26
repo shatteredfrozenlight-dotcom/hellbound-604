@@ -213,7 +213,7 @@ def make(name,o):
     E={};_,wd=np.unique(np.round(P,4),axis=0,return_inverse=True);wd=wd.reshape(-1);first=np.zeros(wd.max()+1,int);first[wd[::-1]]=np.arange(len(wd))[::-1]
     # which separate piece each vertex belongs to: the lowest-reaching ones are trousers or a skirt
     import scipy.sparse as sp;from scipy.sparse.csgraph import connected_components as cc
-    ed=np.concatenate([FV[:,[0,1]],FV[:,[1,2]],FV[:,[2,3]]]);nc,lb=cc(sp.coo_matrix((np.ones(len(ed)),(wd[ed[:,0]],wd[ed[:,1]])),shape=(wd.max()+1,)*2));lb=lb[wd];used=np.unique(FV);mn=np.full(nc,9.);np.minimum.at(mn,lb[used],P[used,1]-y0);mxy=np.full(nc,-9.);np.maximum.at(mxy,lb[used],P[used,1]-y0);low=((mn[lb]<q.get('lowcut',.72))&(mxy[lb]<1.25*o.get('scale',1))).astype(float)
+    ed=np.concatenate([FV[:,[0,1]],FV[:,[1,2]],FV[:,[2,3]]]);nc,lb=cc(sp.coo_matrix((np.ones(len(ed)),(wd[ed[:,0]],wd[ed[:,1]])),shape=(wd.max()+1,)*2));lb=lb[wd];used=np.unique(FV);mn=np.full(nc,9.);np.minimum.at(mn,lb[used],P[used,1]-y0);mxy=np.full(nc,-9.);np.maximum.at(mxy,lb[used],P[used,1]-y0);low=((mn[lb]<q.get('lowcut',.72))&(mxy[lb]<q.get('lowtop',1.25)*o.get('scale',1))).astype(float)
     for f in first[wd[FV]]:
       for a,b in zip(f,np.roll(f,-1)):
         if a!=b:k=(min(a,b),max(a,b));E[k]=E.get(k,0)+1

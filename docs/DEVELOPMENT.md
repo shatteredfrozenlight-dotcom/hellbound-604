@@ -83,6 +83,9 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `android/` | The app shell: a full-screen WebView, plus `Lan.java`, which finds nearby phones over Wi-Fi |
 | `tools/people.py` | Builds the characters into `src/people.json` |
 | `src/city.js` | Walls, windows, shopfronts and cars: materials worked out per pixel from sizes in metres |
+| `src/arms.js`, `tools/arms.py` | Finished weapons: unwraps the guns from `src/guns.js`, paints wear, grime and engraving, and packs the scanned blades into `src/arms.json`. Needs `trimesh embreex xatlas fast-simplification` |
+| `src/bear.js`, `tools/bear.py` | The spirit bear: sculpted shape in `src/bear.json`, fur grown in layers when drawn |
+| `src/ice.js` | Ice, crystals, splinters and claw marks |
 | `tools/city.py`, `tools/city_art.py`, `tools/city.c` | Make the city's pictures into `src/city.json`: brick, concrete, asphalt, signs, graffiti, lit rooms, sky |
 | `geo/prep.py` | Turns city block outlines into `src/geo.json` |
 
