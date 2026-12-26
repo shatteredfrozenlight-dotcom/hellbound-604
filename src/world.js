@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import GEO from './geo.json';
-import {facade as wallOf,shops as shopsOf,surf,CT,SKY,SKYG,carGeo,carMat,wires} from './city.js';
+import {kitMat,facade as wallOf,shops as shopsOf,surf,CT,SKY,SKYG,carGeo,carMat,wires} from './city.js';
+import {Kit,NEAR} from './kit.js';
 export const FROST={value:Array.from({length:8},()=>new T.Vector4(0,0,0,0))},FCOL={value:new T.Color('#6cc8ff')},TM={value:0},DAWN={value:0};
 const NOISE=`vec2 fh(vec2 p){p=fract(p*vec2(.3183099,.3678794)+vec2(.11,.17));p+=dot(p,p.yx+19.19);return fract(vec2(p.x*p.y*95.43,(p.x+p.y)*p.x*47.17));}
  float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i).x,fh(i+vec2(1,0)).x,f.x),mix(fh(i+vec2(0,1)).x,fh(i+1.).x,f.x),f.y);}`;
@@ -94,7 +95,8 @@ export function buildWorld(scene){
  const lcol=(x,z,w,d,h,ry=0)=>col(X.x+x*X.c+z*X.s,X.z-x*X.s+z*X.c,w,d,h,X.ry+ry);
  const fuv=(h,m)=>{const S=m=='glass'?25:26,ou=floor(rnd()*8)/8,ov=floor(rnd()*8)/8,v=max(1,Math.round(h/S*8))/8;return(f,l)=>[ou+f*.25,ov,max(1,Math.round(l/S*8))/8,v]};
  // ---- a building: facade, base, cornice, roof gear
- const bld=(m,x,z,w,h,d,c='#fff',y=0,o={})=>{seed=1+floor(rnd2()*254);box(m,x,y,z,w,h,d,c,0,1,fuv(h,m));if(!y)lcol(x,z,w,d,h);const br=m=='brick';if(br){const t=pick2(['#8f8271','#7d766b','#6b5a4c','#a3988a','#5c6660']);box('flat',x,y+h-.62,z,w+.16,.16,d+.16,t);box('flat',x,y+h-.18,z,w+.62,.16,d+.62,t);box('flat',x,y+h-.02,z,w+.78,.14,d+.78,t);box('flat',x,y+h+.12,z,w+.3,.34,d+.3,t,0,.85);if(h<20&&!o.plain){det=true;for(const q of[-1,1]){const nx=max(2,Math.round(w/1.7)),nz=max(2,Math.round(d/1.7));for(let i=0;i<nx;i++)box('flat',x-w/2+(i+.5)*w/nx,y+h-.46,z+q*(d/2+.13),.2,.28,.24,t,0,.9);for(let i=0;i<nz;i++)box('flat',x+q*(w/2+.13),y+h-.46,z-d/2+(i+.5)*d/nz,.24,.28,.2,t,0,.9)}det=false}}else box('flat',x,y+h-.1,z,w+.16,.3,d+.16,'#b9bab6');box('flat',x,y+h+.38,z,w-.7,.1,d-.7,'#6f7170');
+ L.kf=[];
+ const bld=(m,x,z,w,h,d,c='#fff',y=0,o={})=>{seed=1+floor(rnd2()*254);box(m,x,y,z,w,h,d,c,0,1,fuv(h,m));if(!y)lcol(x,z,w,d,h);const br=m=='brick';if(br&&!y&&!o.plain&&h>8){const sd=1+floor(rnd2()*254);for(const[a,b,e]of[[0,1,0],[0,-1,PI],[1,0,PI/2],[-1,0,-PI/2]]){const lx=x+a*w/2,lz=z+b*d/2;L.kf.push({x:X.x+lx*X.c+lz*X.s,z:X.z-lx*X.s+lz*X.c,ry:X.ry+e,len:a?d:w,y0:3.74,y1:h-.50,c,seed:sd})}}if(br){const t=pick2(['#8f8271','#7d766b','#6b5a4c','#a3988a','#5c6660']);box('flat',x,y+h-.62,z,w+.16,.16,d+.16,t);box('flat',x,y+h-.18,z,w+.62,.16,d+.62,t);box('flat',x,y+h-.02,z,w+.78,.14,d+.78,t);box('flat',x,y+h+.12,z,w+.3,.34,d+.3,t,0,.85);if(h<20&&!o.plain){det=true;for(const q of[-1,1]){const nx=max(2,Math.round(w/1.7)),nz=max(2,Math.round(d/1.7));for(let i=0;i<nx;i++)box('flat',x-w/2+(i+.5)*w/nx,y+h-.46,z+q*(d/2+.13),.2,.28,.24,t,0,.9);for(let i=0;i<nz;i++)box('flat',x+q*(w/2+.13),y+h-.46,z-d/2+(i+.5)*d/nz,.24,.28,.2,t,0,.9)}det=false}}else box('flat',x,y+h-.1,z,w+.16,.3,d+.16,'#b9bab6');box('flat',x,y+h+.38,z,w-.7,.1,d-.7,'#6f7170');
   if(h>7&&!o.clean){det=true;for(let k=0;k<2;k++)box('metal',x+R(-w*.3,w*.3),y+h+.4,z+R(-d*.3,d*.3),R(1,2.4),R(.7,1.6),R(1,2),'#8a8c8b');det=false}if(h>20&&!y)box(m=='glass'?'glass':'flat',x+R(-1,1),y+h+.4,z+R(-1,1),w*.5,R(2.4,4.5),d*.5,'#a9adac',0,1,m=='glass'?fuv(4,m):null);
   if(!y&&!o.plain){box('shop',x,.13,z,w+.24,3.4,d+.24,'#fff',0,1,(f,l)=>[floor(rnd()*4)/4,floor(rnd()*2)/2,max(1,Math.round(l/5.2))/4,.5]);const t=br?pick2(['#6f6458','#4c4f4c','#7d7467']):'#8f908c';box('flat',x,3.5,z,w+.5,.12,d+.5,t);box('flat',x,3.62,z,w+.62,.12,d+.62,t)}
   if(br&&h>8&&h<30&&rnd()<.5){det=true;const s=rnd()<.5?1:-1,fx=x+s*(w/2+.55),fz=z+R(-1,1);for(let f=4.6;f<h-2;f+=3.25){box('metal',fx,f,fz,1,.07,3.4,'#2b2725');for(const q of[-1.7,1.7])box('metal',fx,f,fz+q,1,.95,.05,'#2b2725');box('metal',fx+s*.5,f+.9,fz,.05,.05,3.4,'#2b2725');box('metal',fx+s*.5,f+.45,fz,.04,.04,3.4,'#2b2725')}det=false}
@@ -317,6 +319,7 @@ export function buildWorld(scene){
  // low-rise on the far shores
  for(const p of BACK.slice(0,-4)){for(let i=0;i<1500;i++){const x=R(-1280,1200),z=R(-300,1040);if(!inP(p,x,z)||cellAt(x,z)||[[8,0],[-8,0],[0,8],[0,-8]].some(([a,b])=>cellAt(x+a,z+b)||!inP(p,x+a,z+b)))continue;const c=rnd();box(c<.2?'glass':c<.55?'brick':'apt',x,-.1,z,R(8,15),c<.2?R(18,44):R(6,13),R(8,15),'#fff',rnd()<.5?0:.02,1,fuv(c<.2?30:9,'office'))}}
  scene.add(wires(WR));
+ {const tall=boxes.filter(b=>b.h>5),H=new Map();for(const b of tall)for(let i=floor(b.x0/16);i<=floor(b.x1/16);i++)for(let j=floor(b.z0/16);j<=floor(b.z1/16);j++){const k=i*4096+j;(H.get(k)||H.set(k,[]).get(k)).push(b)}L.kit=new Kit(scene,kitMat(frosty,NEAR),L.kf,(x,z)=>(H.get(floor(x/16)*4096+floor(z/16))||[]).some(b=>{obb(b);const dx=x-b.x,dz=z-b.z;return min(b.hx,b.hz)>1&&abs(dx*b.c-dz*b.s)<b.hx&&abs(dx*b.s+dz*b.c)<b.hz}))}
  // ================= bake the buffers
  L.tiles={};const tile=k=>L.tiles[k]??=(()=>{const[a,b]=[Math.round(+k/1000),0],z=+k-a*1000;return{x:(a+.5)*TS,z:(z+.5)*TS,n:[]}})();
  for(const k in B){const b=B[k];if(!b.n)continue;const[m,t]=k.slice(1).split('|'),o=new T.Mesh(b.geo(),M[m]);o.castShadow=m!='glow'&&m!='walk';o.receiveShadow=true;if(m=='walk')o.layers.set(1);scene.add(o);B[k]=null;if(k[0]=='n')tile(t).n.push(o);else{const a=Math.round(+t/1000);o.userData.c=[(a+.5)*TS*2,(+t-a*1000+.5)*TS*2];L.far.push(o)}}
@@ -383,7 +386,7 @@ let hid=[];export function clearView(x,z,on){for(const it of hid)if(!on||hypot(i
 export function lights(x,z){const o=[];const a=floor(x/TS),b=floor(z/TS);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const l=L.lt[(a+i)*1000+b+j];if(l)for(const q of l){const d=hypot(q[0]-x,q[2]-z);if(d<44)o.push([q[3]?d*.82:d,...q])}}return o.sort((p,q)=>p[0]-q[0]).slice(0,4)}
 export function farCull(x,z,r){for(const o of L.far){const c=o.userData.c;o.visible=hypot(c[0]-x,c[1]-z)<r}}
 export function nearCull(x,z,r){for(const k in L.tiles){const t=L.tiles[k],v=hypot(t.x-x,t.z-z)<r;if(t.v!==v){t.v=v;for(const m of t.n)m.visible=v}}}
-export function cull(x,z,r,nr=80){for(const q of L.lod){const n=hypot(q.x-x,q.z-z)<nr;q.hi.visible=n;q.lo.layers.set(n?2:0)}for(const s of L.sg||[])s.visible=hypot(s.position.x-x,s.position.z-z)<r*1.05}
+export function cull(x,z,r,nr=80){L.kit?.update(x,z,r<150?38:r<230?52:70);for(const q of L.lod){const n=hypot(q.x-x,q.z-z)<nr;q.hi.visible=n;q.lo.layers.set(n?2:0)}for(const s of L.sg||[])s.visible=hypot(s.position.x-x,s.position.z-z)<r*1.05}
 export function mapCanvas(s=.5){const c=document.createElement('canvas');c.width=M0.w*s;c.height=M0.h*s;const g=c.getContext('2d');g.scale(s,s);g.translate(-M0.x0,-M0.z0);g.fillStyle='#10222c';g.fillRect(M0.x0,M0.z0,M0.w,M0.h);const P=(p,f)=>{g.fillStyle=f;g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](...q));g.fill()};BACK.forEach(p=>P(p,'#22282b'));LAND.forEach(p=>P(p,'#6b6f72'));for(const b of BL)P(b.p,b.k=='park'?'#4c5f3a':b.k=='beach'?'#8f8260':'#2f3538');g.fillStyle='#8b9296';for(const b of boxes)if(b.h>5&&b.hx>2){g.save();g.translate(b.x,b.z);g.rotate(-Math.atan2(b.s,b.c));g.fillRect(-b.hx,-b.hz,b.hx*2,b.hz*2);g.restore()}return c}
 // ================= collision: oriented boxes in a spatial hash
 export const all=()=>GATE.open?dyn:[...dyn,GATE.box];

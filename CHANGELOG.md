@@ -1,5 +1,10 @@
 # What's new
 
+## 0.24.0
+- Real windows. The old brick buildings of Gastown, Chinatown and Hastings now have fronts with depth: arches, sills, keystones, stone
+  corners, cornices and the odd air conditioner. Some rooms are lit, some have the curtains drawn, some panes are smashed.
+- Shops on those streets have been dealt out again, so some doors have a new sign over them.
+
 ## 0.23.0
 - Real clothes. Every outfit in the game was hung on its body as cloth in Blender, and the folds you see are where the fabric
   actually fell: at the waist, the elbows, the ankles. Suits hold their shape, shirts do not.

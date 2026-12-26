@@ -1,6 +1,11 @@
 # Bugs that were found once and must not come back. Exits with an error if any check fails.
 import json,sys
 from shot import *
+# saving needs a real address, not a file. A small local server: handing the page over through the browser tool takes half a minute
+import threading,functools,http.server,os.path as _p
+class _Q(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+_s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(_Q,directory=_p.dirname(F[7:])));threading.Thread(target=_s.serve_forever,daemon=True).start();WEB='http://127.0.0.1:%d'%_s.server_port
 bad=[]
 def check(n,ok,info=''):
  print('ok  ' if ok else 'FAIL',n,'' if ok else info)
@@ -73,7 +78,7 @@ with sync_playwright() as p:
  # the picture on a real phone: full resolution, and one hiccup never costs it for good
  # served from the app's own address, because the browser sometimes forgets what file:// pages stored
  for o,want in(('{"q":"low"}',['med',2]),('{"q":"low","gv":2}',['low',2])):
-  c=b.new_context(viewport={'width':800,'height':360},device_scale_factor=2.5);g=c.new_page();c.add_init_script("if(!sessionStorage.z){sessionStorage.z=1;localStorage.setItem('hb_opt',"+json.dumps(o)+")}");c.route('https://hellbound.local/**',lambda r:r.fulfill(path=F[7:],content_type='text/html'));g.goto('https://hellbound.local/index.html?dev');g.wait_for_function('window.__fb',timeout=60000);g.evaluate('window.__stop=1');r=g.evaluate('[__fb.opt.q,__fb.opt.gv]');check('graphics setting after the update: '+want[0],r==want,r)
+  c=b.new_context(viewport={'width':800,'height':360},device_scale_factor=2.5);g=c.new_page();c.add_init_script("if(!sessionStorage.z){sessionStorage.z=1;localStorage.setItem('hb_opt',"+json.dumps(o)+")}");g.goto(WEB+'/index.html?dev');g.wait_for_function('window.__fb',timeout=60000);g.evaluate('window.__stop=1');r=g.evaluate('[__fb.opt.q,__fb.opt.gv]');check('graphics setting after the update: '+want[0],r==want,r)
   r=g.evaluate("[document.querySelector('#c').width,document.querySelector('#c').height]");check('drawn at the full size of the screen: '+want[0],r==([2000,900] if want[0]=='med' else [1600,720]),r)
   g.click('#go');g.wait_for_timeout(300);r=g.evaluate("""()=>{const f=__fb,X=f.X,q=f.opt.q,o=[],A=X.w*X.h;let ch=0,l=X.lv;const run=(s,fn)=>{let t=0;ch=0;while(t<s){const r=fn();t+=r;f.pace(r);if(X.lv!=l){ch++;l=X.lv}}o.push([X.lv,ch])};f.pace(.2);run(25,()=>.012);run(60,()=>.004+.026*X.w*X.h/A);run(900,()=>.004+.026*X.w*X.h/A);const kept=JSON.parse(localStorage.hb_lv||'{}').n;run(400,()=>.012);run(40,()=>.05);const px=[X.w,X.h];return[o,f.opt.q==q,(JSON.parse(localStorage.hb_opt||'{}').q||q)==q,kept,px]}""")
   o=r[0];check('a fast phone keeps the full picture: '+want[0],o[0]==[0,0],r);check('a slow phone settles on a step that holds, and does not see-saw: '+want[0],1<=o[1][0]<=3 and o[2][0]==o[1][0] and o[2][1]<=14 and r[3]==o[2][0],r);check('the full picture comes back when the phone can manage: '+want[0],o[3][0]==0,r);check('a very slow phone goes to the lightest step, setting untouched: '+want[0],o[4][0]==6 and r[1] and r[2],r)
@@ -89,9 +94,9 @@ with sync_playwright() as p:
  r=g.evaluate("""()=>{const f=__fb,P=f.P,H=Math.hypot;f.opt.tp=false;let big=0,jit=0;for(const[x,z]of[[352.4,225.6],[330,147],[f.labs[0].x+8,f.labs[0].z]])for(let q=0;q<8;q++){P.x=x;P.z=z;P.yaw=q*.785+.2;let lx=0,lz=0;for(let i=0;i<150;i++){f.stick.y=-1;f.stick.run=true;const px=P.x,pz=P.z;f.frame(1/60);for(const z of[...f.Zs.values()])if(H(z.x-P.x,z.z-P.z)<3)f.drop(z);const dx=P.x-px,dz=P.z-pz;if(H(dx,dz)>.22&&i>1)big++;if(dx*lx+dz*lz<-.0009&&i>2)jit++;lx=dx;lz=dz}}return[big,jit]}""");check('walls and water never shake the player',r==[0,0],r)
  r=g.evaluate("""()=>{const f=__fb,P=f.P,W=(a=>Math.atan2(Math.sin(a),Math.cos(a))),K=['hips','head','shL','shR','thL','thR'],pr=new Map();let snap=0,hop=0,same=0;P.x=330;P.z=147;for(let i=0;i<1500;i++){P.yaw+=.004;f.stick.y=-1;f.stick.run=false;f.frame(1/60);const V=[...f.Zs.values()];for(const z of V){if(!z.rig)continue;const a=K.map(k=>z.rig.B[k].quaternion.toArray()),y=z.rig.root.position.y,o=pr.get(z.id);if(o&&o.r==z.rig){if(a.some((v,j)=>{const w=o.a[j];return 2*Math.acos(Math.min(1,Math.abs(v[0]*w[0]+v[1]*w[1]+v[2]*w[2]+v[3]*w[3])))>.45}))snap++;if(Math.abs(y-o.y)>.08)hop++}pr.set(z.id,{a,y,r:z.rig})}for(let a=0;a<V.length;a++)for(let b=a+1;b<V.length;b++)if(Math.hypot(V[a].x-V[b].x,V[a].z-V[b].z)<.2)same++}f.stick.y=0;return[snap,hop,same]}""");check('zombies do not snap, hop or stand inside each other',r[0]<4 and r[1]==0 and r[2]<20,r);c.close()
  # clips: a tap saves about ten seconds with sound, the app gets every byte, a pause leaves no gap, and memory stays bounded
- c=b.new_context(viewport={'width':480,'height':216});c.route('https://hellbound.local/**',lambda r:r.fulfill(path=F[7:],content_type='text/html'));g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(e.message[:160]))
+ c=b.new_context(viewport={'width':480,'height':216});g=c.new_page();er=[];g.on('pageerror',lambda e:er.append(e.message[:160]))
  c.add_init_script("window.__got=[];window.Native={ip:()=>'10.0.0.9',send(){},beacon(){},buzz(){},copy(){},clipAllowed:()=>true,clipBegin:n=>{__got=[n];return/^Hellbound604_[0-9]{8}_[0-9]{6}\\.mp4$/.test(n)},clipPart:s=>{__got.push(s);return true},clipEnd:()=>setTimeout(()=>onClip('content://media/1'),50),clipShare:u=>{window.__sh=u}}")
- g.goto('https://hellbound.local/index.html?dev&q=low');g.wait_for_function('window.__fb',timeout=90000)
+ g.goto(WEB+'/index.html?dev&q=low');g.wait_for_function('window.__fb',timeout=90000)
  if g.evaluate("__fb.clips.ok&&VideoEncoder.isConfigSupported({codec:'avc1.42E01F',width:848,height:384}).then(s=>s.supported)"):
   g.evaluate("__fb.toStep(4);__fb.clips.lvl=2;__fb.clips.n=-1e9;__fb.P.inv=1e9;document.querySelector('#go').click()");g.wait_for_timeout(9000);t0=g.evaluate("__fb.clips.t");g.evaluate("document.querySelector('#pad [data-k=menu]').dispatchEvent(new PointerEvent('pointerdown'))");g.wait_for_timeout(2500);t1=g.evaluate("__fb.clips.t");check('a pause leaves no gap in the clip',(t1-t0)/1e6<1,(t1-t0)/1e6)
   g.evaluate("document.querySelector('#go').click()");g.wait_for_function('__fb.clips.t>19e6',timeout=60000);r=g.evaluate("(()=>{const c=__fb.clips;return[c.rolling,(c.t-c.V[0].t)/1e6]})()");check('only the last few seconds are kept in memory',r[0] and r[1]<14,r)
@@ -168,6 +173,10 @@ with sync_playwright() as p:
   for(const k of[0,1,3,4,5]){for(let i=0;i<30;i++)h.pose(1/60,{spd:0,wep:0,pitch:0,guard:true});h.swing={t:0,dur:.6,kind:k};let d=0,l=tip();for(let i=0;i<34;i++){h.pose(1/60,{spd:0,wep:0,pitch:0,guard:true});const p=tip();d+=p.distanceTo(l);l=p}o.cut.push(+d.toFixed(1))}
   for(const n in J){const q=J[n].quaternion;if(!(Math.abs(q.length()-1)<.01))o.bad++}return o}""")
  check('animated moves fit the body',r['bad']==0 and all(-.12<float(a)<.2 for a,_ in r['feet']),r);check('the blade travels in every cut',all(x>3 for x in r['cut']),r);g.context.close()
+ # window sections: on open walls only, near ones only, and never more than there is room for
+ g=fresh(b);g.click('#go');fr(g,3)
+ r=g.evaluate("""()=>{const f=__fb,k=f.W3.L.kit,c=()=>Object.fromEntries(Object.entries(k.m).map(([n,m])=>[n,[m.count,m.instanceMatrix.count]]));k.update(330,147,70);const a=c();k.update(330,147,38);const b=c();k.update(-900,-900,70);const d=c(),s=o=>Object.values(o).reduce((q,v)=>q+v[0],0);return{fronts:k.fronts,all:f.W3.L.kf.length,near:s(a),short:s(b),none:s(d),fit:Object.values(a).every(([n,m])=>n<=m)}}""")
+ check('window sections stand on open walls near you',r['fronts']>500 and r['fronts']<r['all'] and r['near']>100 and r['short']<r['near'] and r['none']==0 and r['fit'],r);check('no errors on the new fronts',not g.errs,g.errs);g.context.close()
  # rain: belongs to the world, keeps time on a slow phone, hangs still in Absolute Zero, stays out of the mirror, and can be switched off
  g=fresh(b);g.click('#go');fr(g,3)
  r=g.evaluate("()=>{const R=__fb.X.rain,u=R.u,o={};const run=(n,dt,on,h)=>{const t=u.uT.value;for(let i=0;i<n;i++)R.at(0,dt,on,h);return u.uT.value-t};o.fast=run(120,1/60,1,0);o.slow=run(20,.1,1,0);o.ice=run(60,1/60,1,1);o.wet=[u.uAmt.value,R.mesh.visible];run(80,1/60,0,0);o.off=[u.uAmt.value,R.mesh.visible];o.dry=[...Array(240).keys()].filter(t=>{for(let i=0;i<40;i++)R.at(t,.1,1,0);return u.uAmt.value<.01}).length;const m=R.mesh.layers;o.lay=[m.isEnabled(0),m.isEnabled(1),m.isEnabled(2)];return o}")

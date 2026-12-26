@@ -89,6 +89,7 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/force.js` | The force each sword swing throws: crescents, ring, the finisher's blade and the split street |
 | `tools/drape.py` | Hangs each garment on its body as cloth in Blender (`pip install bpy`). `tools/people.py` calls it and bakes the folds; results are kept in `/tmp/drape` |
 | `src/moves.js`, `tools/moves.py` | Animation clips retargeted to this game's skeletons into `src/moves.json`, and the player that blends them |
+| `src/kit.js`, `tools/kit.py` | Real window sections on nearby brick buildings. Shapes in `src/kit.json`; the materials are `kitMat` in `src/city.js` |
 | `tools/city.py`, `tools/city_art.py`, `tools/city.c` | Make the city's pictures into `src/city.json`: brick, concrete, asphalt, signs, graffiti, lit rooms, sky |
 | `geo/prep.py` | Turns city block outlines into `src/geo.json` |
 
