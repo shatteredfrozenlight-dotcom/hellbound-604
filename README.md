@@ -40,11 +40,11 @@ players on the same Wi-Fi.
 
 ## Fighting
 
-- **A four-hit sword combo** that ends in a freezing spin.
+- **A five-hit sword combo.** Every swing throws a wave of your aura, and the finisher splits the street open.
 - **The bear.** When your meter fills, he freezes everything in sight, then claws through it until it shatters.
 - **Five guns that behave like guns**: bullets drop, slow down and take time to arrive, and police vests stop 9 mm.
 
-![The four-hit combo](docs/combo.jpg)
+![The sword combo](docs/combo.jpg)
 
 ![The bear](docs/bear.jpg)
 

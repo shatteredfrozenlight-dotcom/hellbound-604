@@ -1,5 +1,14 @@
 # What's new
 
+## 0.22.0
+- The sword combo is five hits now, and every swing throws its force ahead of the blade in the colour of your aura:
+  two flying crescents, a rising wave that drives ice up through the road, a ring that blasts everything around you, and a
+  finishing move. For that you leap, a giant blade of aura comes down with yours, and the street splits open for eleven metres.
+- The force does damage. It hits what the blade could not reach, once each, and walls stop it.
+- The blade's trail gets brighter with every hit in the chain. Friends in co-op see all of it.
+- People move like people. Your fighter stands, walks, jogs, sprints, strafes and swings with animator-made moves: deep lunges, a
+  spinning leap, a two-footed ground slam. The dead shamble, run and throw their whole body into a hit.
+
 ## 0.21.0
 - A new polar bear, sculpted from scratch: real fur, a jaw that opens to roar, teeth, and claws as long as your arm. It winds up
   and swings from the shoulder, and four claw marks tear through the air behind the paw.

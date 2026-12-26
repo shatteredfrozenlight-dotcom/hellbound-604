@@ -86,6 +86,8 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/arms.js`, `tools/arms.py` | Finished weapons: unwraps the guns from `src/guns.js`, paints wear, grime and engraving, and packs the scanned blades into `src/arms.json`. Needs `trimesh embreex xatlas fast-simplification` |
 | `src/bear.js`, `tools/bear.py` | The spirit bear: sculpted shape in `src/bear.json`, fur grown in layers when drawn |
 | `src/ice.js` | Ice, crystals, splinters and claw marks |
+| `src/force.js` | The force each sword swing throws: crescents, ring, the finisher's blade and the split street |
+| `src/moves.js`, `tools/moves.py` | Animation clips retargeted to this game's skeletons into `src/moves.json`, and the player that blends them |
 | `tools/city.py`, `tools/city_art.py`, `tools/city.c` | Make the city's pictures into `src/city.json`: brick, concrete, asphalt, signs, graffiti, lit rooms, sky |
 | `geo/prep.py` | Turns city block outlines into `src/geo.json` |
 

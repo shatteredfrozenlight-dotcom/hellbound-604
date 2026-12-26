@@ -3,8 +3,9 @@ export const MELEE={
  katana:{name:'Katana',dmg:38,reach:2.9,arc:.9,time:.29,note:'Fast cuts, short windup.'},
  axe:{name:'Splitting axe',dmg:88,reach:2.7,arc:.8,time:.66,note:'Slow. Cracks brutes open.'},
  stick:{name:'Hockey stick',dmg:34,reach:3.5,arc:1.35,time:.4,push:3,note:'Widest sweep, sends them flying.'}};
-// the four-hit chain: slash, backhand, rising cut, spinning finisher
-export const CHAIN=[{k:0,d:1,t:1,r:0,a:0,p:1},{k:1,d:1.15,t:.88,r:.1,a:0,p:1},{k:3,d:1.5,t:1.05,r:.3,a:.15,p:1.4},{k:4,d:2.7,t:1.6,r:1,a:3.2,p:2.6,fin:1}];
+// the five-hit chain: slash, backhand, rising cut, whirl, and the leaping finisher. Each throws force past the blade: w how far it flies,
+// f its share of the swing's damage, h half its width
+export const CHAIN=[{k:0,d:1,t:1,r:0,a:0,p:1,w:5.5,f:.35,h:1.5},{k:1,d:1.1,t:.88,r:.1,a:0,p:1,w:6.5,f:.4,h:1.6},{k:3,d:1.35,t:1.05,r:.3,a:.15,p:1.4,w:8.5,f:.5,h:1.1},{k:4,d:1.7,t:1.35,r:.8,a:3.2,p:2,w:5,f:.5,ring:1},{k:5,d:3.4,t:2,r:1.6,a:.3,p:3.2,w:11,f:.75,h:1.9,fin:1}];
 export const EDGE={
  frost:{name:'Frost edge',note:'Every hit chills. Three hits freeze.',chill:.36},
  heavy:{name:'Weighted',note:'+35% damage, 15% slower.',dmg:1.35,time:1.15},

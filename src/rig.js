@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {play,CLIP,GRIP,ALL,LEGS,HIPS,ARMS,TORSO,UPPER,SINK} from './moves.js';
 import {FIG,geo,skinTex} from './figs.js';
 import {weapon} from './actors.js';
 import {buildGun} from './guns.js';
@@ -56,7 +57,7 @@ export function hero(load){const aura=AURAS[load.aura]||'#6cc8ff',mat=manMat('he
  const mel=weapon(load.melee,aura),hold=new T.Group();let gun=buildGun(load.gun,aura,load.gmod);hold.position.set(...(FIG.hero.grip?.hR||[-.005,-.075,-.02]));B.hR.add(hold);hold.add(mel,gun);
  if(load.patch){const v=FIG.hero.sleeve,m=new T.MeshStandardMaterial({map:patch(),roughness:.8,side:2});if(v){const rz=(v[2]-v[1])/2,rx=-v[0],g=new T.CylinderGeometry(1,1,.052,14,1,true,-.62,1.24),p=new T.Mesh(g,m);p.scale.set(rz+.002,1,rx+.003);p.position.set(0,-.128,(v[1]+v[2])/2);p.rotation.y=-PI/2;B.shL.add(p)}else{const p=new T.Mesh(new T.PlaneGeometry(.085,.053),m);p.position.set(.082,-.115,0);p.rotation.y=PI/2;B.shR.add(p)}}
  const O={root:R.root,B,mat,aura,mel,gun,ph:0,muzzle:gun.userData.muzzle,swing:null,d:0,c:0,
- pose(dt,s){O.ph+=dt*(4+s.spd*1.35);const w=clamp(s.spd/4),a=Math.sin(O.ph)*.72*w,b=Math.cos(O.ph),g=!!s.guard,ex=k=>1-Math.exp(-dt*k),br=Math.sin((O.t=(O.t||0)+dt)*1.6)*.02;O.d=mix(O.d,s.down?1:0,ex(7));O.c=mix(O.c,s.cast?1:0,ex(9));const st=(1-w)*(g?1:.62),R=(o,x,y=0,z=0)=>o.rotation.set(x,y,z);
+ pose(dt,s){B.hips.position.x=0;B.hips.position.z=B.hips.userData.z;O.ph+=dt*(4+s.spd*1.35);const w=clamp(s.spd/4),a=Math.sin(O.ph)*.72*w,b=Math.cos(O.ph),g=!!s.guard,ex=k=>1-Math.exp(-dt*k),br=Math.sin((O.t=(O.t||0)+dt)*1.6)*.02;O.d=mix(O.d,s.down?1:0,ex(7));O.c=mix(O.c,s.cast?1:0,ex(9));const st=(1-w)*(g?1:.62),R=(o,x,y=0,z=0)=>o.rotation.set(x,y,z);
   R(B.thL,a+.42*st-w*-.06,.0,-.2*st);R(B.thR,-a-.2*st,-.25*st,.24*st);R(B.knL,-Math.max(0,b)*1.25*w-.5*st-.1*w);R(B.knR,-Math.max(0,-b)*1.25*w-.16*st-.1*w);R(B.ftL,.08*st+.1*w,0,.2*st);R(B.ftR,.36*st+.1*w,0,-.24*st);
   B.hips.position.y=B.hips.userData.y-.055*st+Math.abs(Math.sin(O.ph))*.045*w-.72*O.d;R(B.hips,-O.d*1.35-.05*w,g?.3:0,0);const P=s.pitch||0;R(B.spine,-.08*w+P*.18-O.c*.1+br,g?-.1:0);R(B.chest,-.05*w+P*.18-O.c*.12+(g?-.08:0),g?-.12:0);R(B.head,P*.4+(g?.02:0)-br,g?-.12:0);
   mel.visible=s.wep==0;gun.visible=s.wep==1;let rs=[.62,.1,.28],re=1.05,ls=[.78,-.62,-.2],le=1.05,hr=[-1.4,0,.25],lh=[0,0,0];if(g){rs=[.42,.35,.42];re=1.25;ls=[.72,-.75,-.12];le=1.12;hr=[-1.5,.0,.45]}
@@ -66,10 +67,11 @@ export function hero(load){const aura=AURAS[load.aura]||'#6cc8ff',mat=manMat('he
    if(K==1){r=[1.2+.1*e,0,mix(-1.05,1.15,e)];re2=mix(.75,.1,e);l=[1.0-.9*e,0,mix(.35,-.75,e)];h=[-PI+.3,0,mix(-.55,.35,e)];yaw=mix(.55,-.6,e);lean=-.1}
    else if(K==3){r=[mix(-.35,2.75,e),0,mix(.55,-.3,e)];l=[mix(.6,-.5,e),0,-.55];h=[mix(-PI+.2,-PI-.15,e),0,mix(.3,-.2,e)];yaw=mix(-.6,.45,e);lean=mix(-.42,.2,e);roll=.1*e}
    else if(K==4){r=[1.42,0,mix(-1.0,1.3,clamp(e*2))];re2=mix(.8,.06,clamp(e*2));l=[1.2,0,mix(.3,-1.25,e)];le2=.3;h=[-PI+.12,0,mix(-.5,.25,e)];lean=-.24;yaw=mix(.6,0,clamp(e*2));const z=clamp((t-.2)/.5);spin=-2*PI*z*z*(3-2*z)}
+   else if(K==5){r=[mix(3.05,.42,e),0,mix(.05,-.12,e)];l=[mix(2.9,.5,e),-.45,.1];re2=mix(.95,.08,e);le2=mix(1.05,.2,e);h=[mix(-1.45,-PI+.3,e),0,0];lean=mix(.34,-.72,e)}
    else if(K>=2){r=[mix(2.9,.55,e),0,mix(.05,-.12,e)];l=[mix(2.7,.6,e),-.45,.1];re2=mix(.7,.1,e);le2=mix(.8,.25,e);h=[mix(-1.7,-PI+.35,e),0,0];lean=mix(.22,-.5,e)}
    else{r=[1.45-.2*e,0,mix(1.25,-.95,e)];re2=mix(.35,.12,e);l=[mix(1.2,.1,e),0,mix(-.4,-.8,e)];h=[-PI+.3,0,mix(.5,-.4,e)];yaw=mix(-.6,.6,e);lean=-.12}
    const X=(p,q)=>p.map((v,i)=>mix(v,q[i],on));rs=X(rs,r);ls=X(ls,l);hr=X(hr,h);re=mix(re,re2,on);le=mix(le,le2,on);B.spine.rotation.y+=yaw*.55*on;B.chest.rotation.y+=yaw*.5*on;B.head.rotation.y-=yaw*.7*on;B.spine.rotation.x+=lean*.6*on;B.chest.rotation.x+=lean*.4*on;B.head.rotation.x-=lean*.6*on;B.chest.rotation.z+=roll*on;B.hips.rotation.y+=spin+yaw*.25*on;
-   const F=K==1||K==3?-1:1,A=F>0?[B.thL,B.knL,B.ftL,B.thR,B.knR,B.ftR]:[B.thR,B.knR,B.ftR,B.thL,B.knL,B.ftL];A[0].rotation.x+=.62*lg;A[1].rotation.x-=.8*lg;A[2].rotation.x+=.18*lg;A[3].rotation.x-=.42*lg;A[4].rotation.x-=.3*lg;A[5].rotation.x+=.5*lg;B.hips.position.y-=.1*lg}}
+   const F=K==1||K==3?-1:1,A=F>0?[B.thL,B.knL,B.ftL,B.thR,B.knR,B.ftR]:[B.thR,B.knR,B.ftR,B.thL,B.knL,B.ftL];A[0].rotation.x+=.62*lg;A[1].rotation.x-=.8*lg;A[2].rotation.x+=.18*lg;A[3].rotation.x-=.42*lg;A[4].rotation.x-=.3*lg;A[5].rotation.x+=.5*lg;B.hips.position.y-=.1*lg;if(K==5){const a=Math.sin(clamp(t/.4)*PI)*u,d=clamp((t-.36)/.08)*u;for(const s of[B.thL,B.thR])s.rotation.x+=.55*a+.35*d;for(const s of[B.knL,B.knR])s.rotation.x-=1.15*a+.6*d;B.hips.position.y-=.2*d}}}
   const c=O.c,S=(o,v,z)=>o.rotation.set(mix(v[0],.35,c),mix(v[1],0,c),mix(v[2],z,c));S(B.shR,rs,.95);S(B.shL,ls,-.95);R(B.elR,mix(re,.75,c));R(B.elL,mix(le,.75,c));if(w>.1&&s.wep==0&&!O.swing&&!(O.hk>.5)){B.shL.rotation.x=mix(ls[0],-a*.8,w*(1-c));B.shL.rotation.y*=1-w}hold.rotation.set(...hr);
   // both hands on whatever he is holding: the right places the weapon, the left finds its own grip on it
   {const busy=O.swing||O.c>.05||O.d>.05;O.hk=mix(O.hk||0,busy?0:s.wep==1?1:1-clamp((w-.45)/.3),ex(busy?30:11));const k=O.hk;if(k>.01){const gunny=s.wep==1,long=gunny&&gun.userData.len>.3,X=B.hips.rotation.x+B.spine.rotation.x+B.chest.rotation.x;
@@ -80,9 +82,21 @@ export function hero(load){const aura=AURAS[load.aura]||'#6cc8ff',mat=manMat('he
    reach(B,'R',HT,PR,k);B.hR.rotation.set(0,0,0);HQ.copy(B.shR.quaternion).multiply(B.elR.quaternion);hold.quaternion.slerp(IR.copy(HQ).invert().multiply(HW),k);
    // where that leaves the weapon, seen from the chest
    HP.copy(B.elR.position).applyQuaternion(B.shR.quaternion).add(B.shR.position).add(I1.copy(B.hR.position).applyQuaternion(HQ)).add(I2.copy(hold.position).applyQuaternion(HQ));const L=gun.userData.left;
-   if(gunny)HT.set(L[0],L[1]-(long?.03:.0),L[2]);else HT.set(0,-.150,0);HT.applyQuaternion(HW).add(HP);I2.copy(HT).sub(B.shL.position).normalize();HT.addScaledVector(I2,-.075);reach(B,'L',HT,PL,k);B.hL.rotation.x*=1-k}}},
+   if(gunny)HT.set(L[0],L[1]-(long?.03:.0),L[2]);else HT.set(0,-.150,0);HT.applyQuaternion(HW).add(HP);I2.copy(HT).sub(B.shL.position).normalize();HT.addScaledVector(I2,-.075);reach(B,'L',HT,PL,k);B.hL.rotation.x*=1-k}}
+  moves(B,O,s,dt,w,hold)},
  setGun(l){hold.remove(gun);scrap(gun);gun=O.gun=buildGun(l.gun,aura,l.gmod);hold.add(gun);O.muzzle=gun.userData.muzzle},
  dispose(){mat.dispose();R.mesh.skeleton.dispose();scrap(gun);scrap(mel)}};return O}
+// animator-made movement over the top: how he stands, walks, runs and swings. The hands keep whatever hold they had until he runs or cuts.
+// Each cut: clip, where it starts, the instant it lands, where it ends
+const CUT={0:['chop',.13,.30,.47],1:['cutB',.03,.42,.80],2:['heavy',.49,.60,.75],3:['cutA',.12,.50,1],4:['cutC',.04,.30,.46],5:['heavy',.47,.605,.76]},QY=new T.Quaternion();
+function moves(B,O,s,dt,w,hold){const k=1-Math.max(O.c,O.d),v=s.spd;if(k<=.01)return;const go=clamp((v-.1)/.9),jg=clamp((v-1.4)/2.8),sp=clamp((v-6.2)/2.4),fw=s.fw??1,sd=s.sd||0,S=.918*mix(mix(CLIP.walk.stride,CLIP.jog.stride*.72,jg),CLIP.sprint.stride*.72,sp),gun=s.wep==1;
+ O.mp=((O.mp||0)+dt*v/S*(fw<-.35?-1:1)+1)%1;const arm=gun?0:go*clamp((w-.45)/.3),run=arm>0?ALL:0,P=(n,u,x)=>{play(B,n,u,x*k,LEGS|SINK);if(run)play(B,n,u,x*k*arm,HIPS|UPPER,0)};
+ const id=gun?'gunIdle':s.guard?'swordIdle':'idle';play(B,id,O.t/CLIP[id].d,k,LEGS|SINK);P('walk',O.mp+CLIP.walk.contact,go);if(jg>0)P('jog',O.mp+CLIP.jog.contact,jg);if(sp>0)P('sprint',O.mp+CLIP.sprint.contact,sp);
+ if(arm>0)hold.quaternion.slerp(GRIP,arm*k);
+ // going sideways: the hips face the way he is moving, the chest keeps facing the enemy
+ if(go>0&&(sd||fw<0)){const a=-Math.atan2(sd*(fw<-.35?-1:1),Math.max(.25,Math.abs(fw)))*.72*go*k;O.tw=mix(O.tw||0,a,1-Math.exp(-dt*10))}else O.tw=mix(O.tw||0,0,1-Math.exp(-dt*10));
+ if(Math.abs(O.tw)>.01){B.hips.quaternion.premultiply(QY.setFromAxisAngle(YU,O.tw));B.spine.quaternion.premultiply(QY.setFromAxisAngle(YU,-O.tw))}
+ const q=O.swing,c=q&&CUT[q.kind];if(c){const t=q.t,h=q.kind==5?.383:.313,u=t<h?mix(c[1],c[2],(t/h)**1.5):mix(c[2],c[3],1-(1-clamp((t-h)/(.78-h)))**2),on=clamp(t/.09)*(1-sm(clamp((t-.74)/.26)))*k;play(B,c[0],u,on,UPPER);play(B,c[0],u,on*(1-.45*go),HIPS);play(B,c[0],u,on*(1-.8*go),LEGS,0);hold.quaternion.slerp(GRIP,on)}}
 export const scrap=g=>g.traverse(o=>{if(o.isMesh){if(!o.geometry.userData.keep)o.geometry.dispose();for(const m of[].concat(o.material))m.dispose()}});
 let pt;function patch(){if(pt)return pt;const c=document.createElement('canvas');c.width=192;c.height=120;const g=c.getContext('2d');g.scale(2,2);g.fillStyle='#d8232f';g.fillRect(0,0,96,60);g.fillStyle='#f4f1ea';g.fillRect(24,0,48,60);g.fillStyle='#d8232f';const L=[[0,-22],[4,-14],[9,-17],[7,-6],[13,-12],[15,-8],[21,-9],[18,-2],[21,0],[10,9],[11,13],[1.2,11],[1.2,21]];g.beginPath();L.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](48+x,30+y));[...L].reverse().forEach(([x,y])=>g.lineTo(48-x,30+y));g.fill();pt=new T.CanvasTexture(c);pt.colorSpace=T.SRGBColorSpace;return pt}
 // ---------------- the folded dead. fold 1 = bent double, asleep on their feet; 0 = awake
@@ -131,7 +145,7 @@ export function ipose(R,z,t){const B=R.B,id=z.id,S=(o,x,y=0,q=0)=>o.rotation.set
  S(B.shR,mix(1.22+.05*sw,1.9+.5*Math.sin(t*13),run),mix(-.25,0,run),.12);S(B.elR,mix(.42,.6,run));S(B.hR,0);if(R.stick)R.stick.rotation.set(mix(-2.3,-3.1,run),0,mix(-.12,0,run));
  S(B.shL,mix(.35+.75*Math.max(0,ta),2.3+.6*Math.sin(t*12+1),run),0,mix(-.5,-.4,run));S(B.elL,mix(1.35+.4*ta,.5,run));S(B.hL,.2);
  if(die){const q=die*die;B.hips.position.y-=q*.74;B.hips.rotation.x+=q*(z.dd>0?-1.5:1.65);B.thL.rotation.x+=q*.3;B.shL.rotation.z-=q*.9;B.shR.rotation.z+=q*.7}}
-export function zpose(R,z,t,run){const B=R.B,id=z.id,S=(o,x,y=0,q=0)=>o.rotation.set(x,y,q),f=z.fold??0,ph=z.ph||0,w=clamp((z.v||0)/1.1),sw=Math.sin(t*.55+id*1.7),s2=Math.sin(t*.9+id*2.3),die=clamp(z.die||0),tw=z.twitch||0;const at=z.atk>0?Math.sin(clamp(z.atk)*PI):0;
+export function zpose(R,z,t,run){const B=R.B;B.hips.position.x=0;const id=z.id,S=(o,x,y=0,q=0)=>o.rotation.set(x,y,q),f=z.fold??0,ph=z.ph||0,w=clamp((z.v||0)/1.1),sw=Math.sin(t*.55+id*1.7),s2=Math.sin(t*.9+id*2.3),die=clamp(z.die||0),tw=z.twitch||0;const at=z.atk>0?Math.sin(clamp(z.atk)*PI):0;
  // each one folds a little differently: some sideways, some nearly touching the ground
  const v=(id*.618)%1,side=((id*.37)%1-.5)*.7*f,deep=.82+.3*v;
  const hp=-(.62*deep*f+(run?.28:.1)*(1-f))+tw*.1,sp=-(.62*deep*f+(run?.22:.12)*(1-f))-.03*sw*f,ch=-(.66*deep*f+(run?.18:.2)*(1-f)),hd=-.55*f+(1-f)*(run?.55:.3)-.05*s2;
@@ -139,20 +153,26 @@ export function zpose(R,z,t,run){const B=R.B,id=z.id,S=(o,x,y=0,q=0)=>o.rotation
  const hs=(id*.7549)%1,lt=z.f==5||die?0:z.limp?(id%2?1:-1):hs<.3?1:hs<.6?-1:hs<.78?2:0,kn=z.kn>0&&!die?Math.sin(clamp(z.kn/1.15)*PI)**.6:0,fl=die?0:z.fl||0,g=(z.limp?.95:run?.4:lt==2?.7:.65+.35*((id*.569)%1))*(1-.35*f),lm=lt==2?0:lt;let sg=Math.sin(t*.63+id*4.1);sg=clamp((Math.abs(sg)-.86)*7.2)*Math.sign(sg)*w*(1-at)*(die||z.f==5?0:1)*(run?.6:1);sg*=Math.abs(sg);const lg=Math.sin(ph-.9)*w;
  S(B.hips,hp,.1*Math.sin(ph)*w,side*.4+.05*Math.sin(ph)*w+.07*sg);S(B.spine,sp-.10*Math.abs(sg),side*.4+tw*.12,side*.3+.16*sg);S(B.chest,ch-at*.35,-Math.sin(ph)*.12*w,side*.3);S(B.head,hd,tw*.4,side*.4+.22*Math.sin(id*3.1)+.06*s2);S(B.hair,-(hp+sp+ch+hd)*.9*clamp(f*1.2));
  const kb=.5*f*(.6+.8*v)+.12;B.hips.position.z=.2*f;const G=legs(B,z.v||0,ph,{run:run?1:0,fast:run,bad:lt,g:lt?g:0,back:.04*f,wide:.05*Math.abs(sg),base:kb*.13+.03*f+kn*.40});
+ // awake, they move the way an animator had them move, some more than others; folded over, they keep their own shape
+ const mc=die||z.f==5?0:(1-f)*(1-f)*(.55+.4*((id*.317)%1)),cy=ph/(2*PI);if(mc>.02){if(run)play(B,'jog',cy+CLIP.jog.contact,mc*.75,TORSO);else{play(B,'zIdle',t/CLIP.zIdle.d+id*.37,mc,TORSO);play(B,'zWalk',cy+CLIP.zWalk.contact,mc*w,TORSO)}}
  // the body drops onto the bad leg and the head follows late
  if(lm){const b=(lm>0?G.L:G.R).b*g;B.chest.rotation.z+=lm*.17*b;B.spine.rotation.z+=lm*.07*b;B.chest.rotation.x-=.07*b;B.head.rotation.z+=lm*.13*g*lg;B.head.rotation.x-=.10*g*w*Math.max(0,Math.sin(ph-.6+(lm>0?0:PI)))}else B.head.rotation.z+=.07*lg;
  B.head.rotation.z-=.24*sg;if(kn){B.spine.rotation.x-=.22*kn;B.chest.rotation.x-=.12*kn}
  // the blow lands: the body gives, the head snaps after it
  if(fl){B.spine.rotation.x+=.42*fl;B.chest.rotation.x+=.30*fl;B.chest.rotation.y+=.62*fl*(z.fs||1);B.head.rotation.x+=.45*fl;B.head.rotation.z+=.3*fl*(z.fs||1)}
  const up=-(hp+sp+ch),re=run?1.35:1.2;const al=mix(re+up*0+at*.9+.1*Math.sin(ph+id),up+.1*sw,f),ar=mix((id%3?re-.15:.35)+at*.9-.1*Math.sin(ph+id),up-.08*s2+.08,f);S(B.shL,al,0,-.1-.12*f);S(B.shR,ar,0,.1+.1*f);S(B.elL,mix(.35-at*.3,.1+.1*v,f));S(B.elR,mix(.4-at*.3,.22*(1-v),f));S(B.hL,mix(-.5,-.15,f));S(B.hR,mix(-.4,.1,f));
+ if(mc>.02&&id%4){if(!run){play(B,'zIdle',t/CLIP.zIdle.d+id*.37,mc,ARMS);play(B,'zWalk',cy+CLIP.zWalk.contact,mc*w,ARMS)}else if(id%4==1)play(B,'jog',cy+CLIP.jog.contact,mc,ARMS)}
  const da=z.type==2||z.f==5?1:(id*.445)%1;if(da<.22&&!at&&!die){const u=1-f;B.shL.rotation.x=mix(B.shL.rotation.x,.16-hp-sp-ch+.3*lg,u);B.elL.rotation.x=mix(B.elL.rotation.x,.12+.14*(1+lg),u);B.hL.rotation.x*=1-u}if(sg){B.shL.rotation.z-=Math.abs(sg)*.75;B.shR.rotation.z+=Math.abs(sg)*.75;B.shL.rotation.x-=.35*Math.max(0,sg);B.shR.rotation.x-=.35*Math.max(0,-sg)}
+ // the lunge: rakes and hooks, thrown with the whole body when it has stopped to strike
+ if(at&&!die&&z.f!=5&&z.type!=3){const u=1-z.atk,hk=id%3==1,n=hk?'hook':'zScratch',h=hk?.58:.42,e=hk?1:.86,x=u<.55?mix(.08,h,(u/.55)**1.4):mix(h,e,(u-.55)/.45),on=clamp(u*7)*clamp((1-u)*5)*(.35+.65*(1-f)),st=1-clamp((z.v||0)/1.2);play(B,n,x,on,UPPER);if(st>0){play(B,n,x,on*st,HIPS|LEGS,B.hips.userData.y/1.226);B.hips.position.y+=.05*on*st}}
  if(R.case?.visible&&!die){const u=-(hp+sp+ch);S(B.shL,u+1.0,-.18,.1);S(B.shR,u+1.0,.18,-.1);S(B.elL,.5);S(B.elR,.5);R.case.rotation.x=u*.85;R.case.position.y=-.1+at*.12;R.case.position.z=-.44-at*.2}
  if(die){const q=die*die;B.hips.position.y-=q*.72;B.hips.rotation.x+=q*(z.dd>0?-1.5:1.7);B.thL.rotation.x+=q*(z.dd>0?.2:-.4);B.shL.rotation.z-=q*1.1;B.shR.rotation.z+=q*.9;B.head.rotation.x-=q*.4}
  // office dead still scroll; police stand post; politicians still campaign, without words
  if(!die&&z.f&&z.f<3&&!(z.at0)){const d=z.aw?0:1,k=R.k;if(d){if(z.f==1){S(B.shR,1.0+.05*sw,.62,.02);S(B.elR,1.3);S(B.hR,.1);S(B.shL,.12-Math.sin(ph)*.25*w,0,-.12);S(B.elL,.25);S(B.head,-.42-.04*s2,.1*sw,.06*sw)}else if(k=='pol'){const g=Math.max(0,Math.sin(t*1.3+id));S(B.shR,1.35+.5*g,-.1,.35);S(B.elR,.85-.6*g);S(B.shL,.55,.2,-.35);S(B.elL,1.2);S(B.head,.1*sw,.35*Math.sin(t*.8+id),.22*sw)}else{S(B.shL,.42,0,-.42);S(B.elL,1.15);S(B.shR,.42,0,.42);S(B.elR,1.15);S(B.head,-.08,.6*Math.sin(t*.35+id),.2*Math.sin(id*3.1))}}
   if(R.phone)R.phone.visible=!!d}}
 // Whatever the poses ask for, limbs get there over a few frames instead of in one: no snapping when a zombie wakes, stops or lunges
-export function ease(r,k){const B=r.B;let p=r.pb,i=0;if(!p)p=r.pb=[];for(const n in B){const o=B[n],a=o.rotation;if(k<1&&p.length>i){a.x=p[i]+(a.x-p[i])*k;a.y=p[i+1]+(a.y-p[i+1])*k;a.z=p[i+2]+(a.z-p[i+2])*k}p[i++]=a.x;p[i++]=a.y;p[i++]=a.z}const h=B.hips.position;if(k<1&&p.length>i){h.y=p[i]+(h.y-p[i])*k;h.z=p[i+1]+(h.z-p[i+1])*k}p[i++]=h.y;p[i]=h.z}
+const EQ=new T.Quaternion();
+export function ease(r,k){const B=r.B;let p=r.pb,i=0;if(!p)p=r.pb=[];for(const n in B){const q=B[n].quaternion;if(k<1&&p.length>i)q.copy(EQ.set(p[i],p[i+1],p[i+2],p[i+3]).slerp(q,k));p[i++]=q.x;p[i++]=q.y;p[i++]=q.z;p[i++]=q.w}const h=B.hips.position;if(k<1&&p.length>i){h.x=p[i]+(h.x-p[i])*k;h.y=p[i+1]+(h.y-p[i+1])*k;h.z=p[i+2]+(h.z-p[i+2])*k}p[i++]=h.x;p[i++]=h.y;p[i]=h.z}
 // when the disco hits, even the dead can't help it
 export function dpose(R,z,t){const B=R.B,S=(o,x,y=0,q=0)=>o.rotation.set(x,y,q),b=t*7.4+(z.id%3)*.4,c=Math.sin(b),d=Math.abs(c),v=(z.id+Math.floor(t*.6))%4;S(B.hips,0,.4*c,.14*c);S(B.spine,.02,-.2*c,-.12*c);S(B.chest,.06,-.25*c,-.08*c);S(B.head,.14*d,.3*c,.14*c);S(B.hair,0);B.hips.position.y=B.hips.userData.y-.05+.06*d;B.hips.position.z=0;const l=Math.max(0,c),r=Math.max(0,-c);S(B.thL,.5*l,0,-.1);S(B.thR,.5*r,0,.1);S(B.knL,-.9*l-.1);S(B.knR,-.9*r-.1);S(B.ftL,.2);S(B.ftR,.2);
  if(v==0){S(B.shR,2.7,0,.35+.4*c);S(B.elR,.1);S(B.shL,.4,0,-.5);S(B.elL,1.5)}else if(v==1){S(B.shL,2.5+.3*c,0,-.5);S(B.shR,2.5-.3*c,0,.5);S(B.elL,.4);S(B.elR,.4)}else if(v==2){S(B.shL,1.4+.8*c,0,-.35);S(B.shR,1.4-.8*c,0,.35);S(B.elL,1);S(B.elR,1)}else{S(B.shL,1.4,0,-1.2+.3*c);S(B.shR,1.4,0,1.2+.3*c);S(B.elL,.5*l);S(B.elR,.5*r)}if(R.phone)R.phone.visible=false}
