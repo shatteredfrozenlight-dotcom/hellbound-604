@@ -1,5 +1,15 @@
 # What's new
 
+## 0.19.0
+- Bodies have weight. Zombies fall the way they were hit: a head shot folds them, a shotgun throws them, a blade spins them, and
+  they drape over whatever they land on. The ones still standing flinch, and a leg shot drops them to a knee and leaves them limping.
+- New sound for nearly everything: guns that echo down the street, wet footsteps, blades, bodies hitting the ground, and groans, snarls
+  and last breaths. You can hear which side it comes from and how far away it is. The bosses have a new voice cast.
+- Calls for help: rescue someone, hold a block, or walk a survivor to the SkyTrain. Plus one challenge a day for bonus XP.
+- Kilo's gate opens at level 25 instead of 50. He has less health if you get there early.
+- Rain stops under awnings, canopies and bridges. Lightning, and thunder that arrives when it arrives.
+- Holiday mode: snow, coloured lights and Santa hats. On by itself from December 10 to January 2, or whenever you like in Settings.
+
 ## 0.18.0
 - Zombies walk like bodies with weight. Each foot plants and holds while the body moves over it, where before they skated.
 - No two walk alike. Some drag a bad leg and drop onto it, some shuffle, some have an arm that no longer works, and now and

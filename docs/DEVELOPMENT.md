@@ -72,7 +72,11 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/figs.js` | Unpacks the models and their textures |
 | `src/world.js` | The city, landmarks, collision, street names and pathfinding |
 | `src/gore.js` | Blood, chunks and limbs |
-| `src/voice.json` | The bosses' recorded lines, made by `tools/voice.py` |
+| `src/voice.json` | The bosses' recorded lines, made by `tools/sound.py voice` |
+| `src/sfx.json` | Every other recorded sound, made by `tools/sound.py sfx` |
+| `src/doll.js` | Falling bodies |
+| `src/jobs.js` | Calls for help and the daily challenge |
+| `src/festive.js` | Holiday hats and lights |
 | `src/gfx.js` | Renderer: wet-street reflections, bloom, colour grade, frost, upscaling to the screen's own resolution |
 | `src/net.js` | The co-op mesh (WebRTC data channels) |
 | `android/` | The app shell: a full-screen WebView, plus `Lan.java`, which finds nearby phones over Wi-Fi |
@@ -126,7 +130,7 @@ Only assets on MakeHuman's own CC0 list are allowed; `people.py` refuses anythin
 
 ## Changing what the bosses say
 
-The lines are in `src/data.js`. After changing one, run `tools/voice.py` to record it again; the top of that file says what it needs.
+The lines are in `src/data.js`. After changing one, run `tools/sound.py voice` to record it again; the top of that file says what it needs.
 
 ## Tests
 

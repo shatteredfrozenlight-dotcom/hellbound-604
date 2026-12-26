@@ -50,6 +50,7 @@ export const ZT=[
 export const FACT=[['The Folded','Hastings is bent in half. Step softly.'],['Office Dead','Wake one and the whole floor follows.'],['Public Servants','Vests stop 9 mm, so aim high. Politicians draw a crowd.']];
 export const BAIT=['Unpopular opinion: rain is a mindset','I moved here Tuesday. Here is what is wrong with Vancouver','Hot take: the seawall is mid','Toronto does it better. Fight me','Ranking every bridge by vibes','Zombies just need a morning routine','Tip 40% or stay home','If you rent, you are renting your life','Nobody actually likes sushi. You like soy sauce','Skiing is just falling with a subscription','Umbrellas are for quitters','I woke up at 3 a.m. and so should you','The mountains are overrated','Got bit. Not sponsored','Your coffee order is a cry for help','Raccoons pay no taxes. Let that sink in','Comment APOCALYPSE for my course','Hockey is just angry ice dancing'];
 export const PANIC=['Chat, clip this!','Do NOT unfollow!','My ring light!','Is this a prank?','I will make a video about you!','Wait, get my good side!'];
+export const GATE=25;// Kilo's gate
 export const MAXL=50,need=l=>80+10*l;
 // how far up the climb a level is, on the 1 to 10 scale the fights are tuned in; and how many upgrade picks it has earned
 export const pl=l=>1+9*(Math.max(1,Math.min(MAXL,l||1))-1)/(MAXL-1),picks=l=>Math.floor((l-1)/3);

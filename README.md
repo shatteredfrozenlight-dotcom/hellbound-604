@@ -33,7 +33,7 @@ players on the same Wi-Fi.
   Bridge and the North Shore mountains. SkyTrain stations are your fast travel.
 - **Four more areas**, each with its own boss: Richmond, Burnaby, Surrey and North Vancouver.
 - **Clips**: tap the camera button to save the last 10 seconds to your gallery, with sound.
-- **50 levels**, five drug labs to destroy, and Kilo, the ape who started it all, waiting at the docks for a level 50 player.
+- **50 levels**, five drug labs to destroy, and Kilo, the ape who started it all, waiting at the docks behind a gate that opens at level 25.
 - **First or third person**, switched with one button.
 
 ![The Richmond night market](docs/market.jpg)

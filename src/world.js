@@ -84,7 +84,7 @@ export function buildWorld(scene){
  const C=new T.Color(),hx={};const rgb=(c,k)=>{let q=hx[c];if(!q){C.set(c);q=hx[c]=[C.r,C.g,C.b]}return q.map(v=>min(255,v*k*255))};
  // box centred on local x,z with its base at y. mode: uv layout
  const FACES=[[1,0,0,0,0,-1],[-1,0,0,0,0,1],[0,0,1,1,0,0],[0,0,-1,-1,0,0]];
- const box=(m,x,y,z,w,h,d,c='#fff',ry=0,k=1,uvf=null,taper=null)=>{const cc=cos(ry),ss=sin(ry),wx=X.x+x*X.c+z*X.s,wz=X.z-x*X.s+z*X.c,b=buf(m,wx,wz);b.need(20,30);const[r,g,bl]=rgb(c,k),sc=SC[m]||.1;const C1=X.c*cc-X.s*ss,S1=X.s*cc+X.c*ss;const tw=taper?taper[0]:1,td=taper?taper[1]:1;
+ const box=(m,x,y,z,w,h,d,c='#fff',ry=0,k=1,uvf=null,taper=null)=>{const cc=cos(ry),ss=sin(ry),wx=X.x+x*X.c+z*X.s,wz=X.z-x*X.s+z*X.c,b=buf(m,wx,wz);b.need(20,30);const[r,g,bl]=rgb(c,k),sc=SC[m]||.1;const C1=X.c*cc-X.s*ss,S1=X.s*cc+X.c*ss;const tw=taper?taper[0]:1,td=taper?taper[1]:1;if(h<.32&&y>2.25&&y<7&&w>1.1&&d>.6&&w*d<400)(L.cov??=[]).push([wx,wz,w/2,d/2,C1,S1,y]);
   const V=(lx,ly,lz,nx,ny,nz,u,v)=>{const i=b.n++;b.p[i*3]=wx+lx*C1+lz*S1;b.p[i*3+1]=y+ly;b.p[i*3+2]=wz-lx*S1+lz*C1;b.nr[i*4]=(nx*C1+nz*S1)*127;b.nr[i*4+1]=ny*127;b.nr[i*4+2]=(-nx*S1+nz*C1)*127;b.uv[i*2]=u;b.uv[i*2+1]=v;b.cl[i*4]=r;b.cl[i*4+1]=g;b.cl[i*4+2]=bl;b.cl[i*4+3]=uvf?seed:255};
   for(let f=0;f<4;f++){const[nx,,nz,tx,,tz]=FACES[f],n0=b.n,half=f<2?d/2:w/2,U=uvf?uvf(f,half*2):[0,0,half*2*sc,h*sc];for(const[a,q]of[[-1,0],[1,0],[1,1],[-1,1]]){const sx=q?tw:1,sz=q?td:1;V((nx*w/2+tx*a*w/2)*sx,q*h,(nz*d/2+tz*a*d/2)*sz,nx,0,nz,U[0]+(a>0?U[2]:0),U[1]+q*U[3])}b.i.set([n0,n0+1,n0+2,n0,n0+2,n0+3],b.m);b.m+=6}
   const n0=b.n,t=uvf?0:sc;for(const[a,q]of[[-1,1],[1,1],[1,-1],[-1,-1]])V(a*w/2*tw,h,q*d/2*td,0,1,0,t?a*w/2*t:.004,t?q*d/2*t:.003);b.i.set([n0,n0+1,n0+2,n0,n0+2,n0+3],b.m);b.m+=6};
