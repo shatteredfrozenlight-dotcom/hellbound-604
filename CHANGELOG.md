@@ -1,5 +1,13 @@
 # What's new
 
+## 0.20.0
+- Real materials. Brick, concrete, asphalt, sidewalks, shutters and boarded windows now come from photo scans of the real thing,
+  and the road's wear is a real road seen from the air.
+- Your everyday cold aura frosts the ground and no longer paints nearby walls, trees and cars blue. Absolute Zero still freezes
+  everything.
+- Steam rises from the manholes.
+- Balanced skips far-off reflections nobody could see, which makes busy streets lighter to draw.
+
 ## 0.19.0
 - Bodies have weight. Zombies fall the way they were hit: a head shot folds them, a shotgun throws them, a blade spins them, and
   they drape over whatever they land on. The ones still standing flinch, and a leg shot drops them to a knee and leaves them limping.

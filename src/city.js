@@ -24,7 +24,7 @@ const FACADE=`{${HEAD}
  if(N0.y>.5){diffuseColor.rgb=texture2D(uCA,vFW.xz*.22).rgb*.42;gR=.95;}else if(N0.y<-.5){diffuseColor.rgb=vec3(.1);}else{
  const vec2 CS=vec2(3.2,3.25);vec2 c=vFC,id=floor(c),m=(c-id)*CS;vec2 fw=fwidth(vFC)*CS;float px=max(max(fw.x,fw.y),1e-4);vec2 h=fh(id+vec2(sd*7.3,sd*3.1)+.5),bh_=fh(vec2(sd*1.7,sd*.9)+3.5),h2=fh(id.yx+vec2(sd*2.3,9.)+.5);vec2 wm=c*CS;
  #if KIND==0
-  vec2 wu=vec2(wm.x,-wm.y)/2.4;vec4 wn=texture2D(uWN,wu);vec3 wall=texture2D(uWA,wu).rgb;float wk=.9;vec2 ctr=vec2(1.6,1.72),hf=vec2(bh_.x<.5?.56:.74,.96);float dep=.24;vec3 trim=bh_.y<.6?vec3(.42,.38,.31):vec3(.30,.29,.27);vec3 frc=bh_.x<.3?vec3(.035,.07,.05):bh_.x<.65?vec3(.05,.045,.04):vec3(.42,.39,.33);
+  vec2 wu=vec2(wm.x,-wm.y)/2.4;vec4 wn=texture2D(uWN,wu);vec3 wall=texture2D(uWA,wu).rgb;float wk=1.35;vec2 ctr=vec2(1.6,1.72),hf=vec2(bh_.x<.5?.56:.74,.96);float dep=.24;vec3 trim=bh_.y<.6?vec3(.42,.38,.31):vec3(.30,.29,.27);vec3 frc=bh_.x<.3?vec3(.035,.07,.05):bh_.x<.65?vec3(.05,.045,.04):vec3(.42,.39,.33);
  #elif KIND==1
   vec2 wu=vec2(wm.x,-wm.y)*.25;vec4 wn=texture2D(uWN,wu);vec3 wall=texture2D(uWA,wu).rgb*mix(vec3(.50,.47,.43),vec3(.36,.36,.37),bh_.x);float wk=.55;vec2 ctr=vec2(m.x<1.6?.83:2.37,1.68),hf=vec2(.62,.98);float dep=.42;vec3 trim=wall*1.1;vec3 frc=vec3(.05,.052,.055);
  #elif KIND==2
@@ -54,7 +54,7 @@ const FACADE=`{${HEAD}
  vec2 p=m-ctr;float in0=sq(p,hf),ia=smoothstep(px*.6,-px*.6,in0);
  if(ia>.003){vec3 gc,ge=vec3(0.),gn=N0;float gr=.07,gm_=0.;vec2 q=p+dir*dep;float ed=sq(q,hf);
   bool board=KIND==0&&h.x>.90,lit=h.x<(KIND==0?.30:KIND==2?.36:.27),broke=!lit&&h.y>.93&&KIND<3;
-  if(board){float k=(p.y+hf.y)/(hf.y*2.)*5.+p.x*(h.y-.5)*.7;float pl=fract(k),pi_=floor(k);vec2 g=vec2(p.x*1.6+pi_*3.7,p.y*26.);float w=fn(g)*.6+fn(g*vec2(3.,2.6))*.4;gc=mix(vec3(.17,.11,.065),vec3(.30,.215,.13),w)*(.65+.6*fh(vec2(pi_,h.x*91.)).x);gc*=1.-.8*smoothstep(.10,.02,min(pl,1.-pl));gc*=1.-.75*smoothstep(.03,.012,length(vec2(abs(p.x)-hf.x+.1,(pl-.5)*.36)));gr=.85;}
+  if(board){float k=(p.y+hf.y)/(hf.y*2.)*5.+p.x*(h.y-.5)*.7;float pl=fract(k),pi_=floor(k);gc=textureGrad(uYard,vec2(fract(p.x*.55+pi_*.37+h.x*9.)*.484+.508,fract((floor(h.y*13.)+pi_*3.+.08+pl*.84)/13.)),vec2(fw.x*.2,0.),vec2(0.,fw.y*.4)).rgb*(.65+.6*fh(vec2(pi_,h.x*91.)).x)*1.05;gc*=1.-.8*smoothstep(.10,.02,min(pl,1.-pl));gc*=1.-.75*smoothstep(.03,.012,length(vec2(abs(p.x)-hf.x+.1,(pl-.5)*.36)));gr=.85;}
   else if(ed>0.){// the side of the opening
    vec2 e=abs(q)-hf;vec3 sn=e.x>e.y?-T0*sign(q.x):vec3(0.,-sign(q.y),0.);gc=wall*(q.y<-hf.y?1.15:.55);
    #if KIND==0
@@ -94,7 +94,7 @@ const SHOP=`{${HEAD}
  if(abs(N0.y)>.5){diffuseColor.rgb=vec3(.12);}else{const vec2 CS=vec2(5.2,3.4);vec2 c=vFC;c.y=fract(c.y-1e-4);vec2 id=vec2(floor(c.x),0.),m=vec2(c.x-id.x,c.y)*CS;vec2 fw=fwidth(vFC)*CS;float px=max(max(fw.x,min(fw.y,.5)),1e-4);vec2 h=fh(id+vec2(sd*5.3,sd*2.7)+.5),h2=fh(id.yx+vec2(sd*1.9,4.)+.5),b0=fh(vec2(sd*1.3,sd*.7)+2.5);vec2 wm=vec2(vFC.x,c.y)*CS;
  float si=floor(h2.x*15.999);const float RM[16]=float[16](0.,1.,2.,3.,2.,4.,0.,5.,6.,4.,1.,7.,0.,2.,1.,3.);float rm_=RM[int(si)];
  vec3 stone=texture2D(uCA,wm*.27).rgb;vec4 wn=texture2D(uWN,vec2(wm.x,-wm.y)/2.4);vec3 brk=texture2D(uWA,vec2(wm.x,-wm.y)/2.4).rgb;bool isB=b0.x<.55;vec3 pier=isB?brk*.8:stone*mix(vec3(.20,.19,.18),vec3(.30,.27,.23),b0.y);vec3 paint=mix(mix(vec3(.05,.085,.07),vec3(.09,.035,.03),step(.33,h2.y)),vec3(.045,.05,.065),step(.66,h2.y));
- vec3 col=pier;gN=isB?wallN(wn,.9,N0,T0):N0;gR=.85;
+ vec3 col=pier;gN=isB?wallN(wn,1.35,N0,T0):N0;gR=.85;
  float pil=min(m.x,CS.x-m.x)-.2;
  if(pil>-px){float up=m.y-2.70;
   if(up>0.){// the sign board
@@ -102,8 +102,8 @@ const SHOP=`{${HEAD}
   else{float ty=h.x;// under .40 a shutter, under .74 open for nobody, under .88 dark, then boarded
    vec2 ctr=vec2(2.6,1.35),hf=vec2(2.36,1.35);bool sh=ty<.40;float dep=sh?.10:.20;vec2 p=m-ctr,q=p+dir*dep;float ed=sq(q,hf);
    if(ed>0.&&q.y>-hf.y){vec2 e=abs(q)-hf;gN=e.x>e.y?normalize(-T0*sign(q.x)+N0*.4):vec3(0.,-1.,0.);col=e.x>e.y?paint*(.7+.5*stone.r):paint*.35;}
-   else if(sh){vec2 u=q+hf;float fz=u.y/.105,ph=fract(fz);float cu=smoothstep(.030,.010,px);vec3 mt=mix(mix(vec3(.34,.35,.36),vec3(.16,.22,.20),step(.45,h2.y)),vec3(.28,.24,.19),step(.8,h2.y));float gr=fn(vec2(wm.x*7.,u.y*1.1))*.6+stone.g*.6;col=mt*(.42+.62*gr);col*=mix(1.,.62+.55*sin(ph*3.14159),cu);gN=normalize(N0+vec3(0.,cos(ph*3.14159)*.75*cu,0.)+T0*(fn(wm*2.2)-.5)*.16);gR=.42;gMt=.35;
-    float ru=smoothstep(.62,.85,fn(vec2(wm.x*5.,u.y*2.))*.6+(1.-u.y/2.7)*.4);col=mix(col,vec3(.16,.075,.03),ru*.75);gMt*=1.-ru;
+   else if(sh){vec2 u=q+hf;float fz=u.y/.105,ph=fract(fz);float cu=smoothstep(.030,.010,px);vec3 mt=mix(mix(vec3(.34,.35,.36),vec3(.16,.22,.20),step(.45,h2.y)),vec3(.28,.24,.19),step(.8,h2.y));vec3 ys=textureGrad(uYard,vec2(fract(wm.x*.42+h2.x)*.484+.008,fract(u.y*.42+h2.y)),vec2(fw.x*.2,0.),vec2(0.,fw.y*.4)).rgb;float ry=clamp((ys.r-ys.b)*3.4-.14,0.,1.);float gr=clamp((ys.g-.2)*1.9,.15,1.15);col=mt*(.42+.95*gr);col*=mix(1.,.62+.55*sin(ph*3.14159),cu);gN=normalize(N0+vec3(0.,cos(ph*3.14159)*.75*cu,0.)+T0*(fn(wm*2.2)-.5)*.16);gR=.42;gMt=.35;
+    float ru=clamp(ry*(.45+1.1*(1.-u.y/2.7)),0.,1.);col=mix(col,ys*vec3(.62,.44,.30)*(.7+.4*sin(ph*3.14159)),ru*.85);gMt*=1.-ru;
     if(u.y<.12){col=vec3(.05);}float gi=floor(h.y*7.999);vec2 g=vec2((u.x-.12)/4.5,(u.y-.18)/2.25);if(g.x>0.&&g.x<1.&&g.y>0.&&g.y<1.&&h2.x>.12){vec4 a=textureGrad(uGraf,(vec2(mod(gi,2.),floor(gi*.5))+vec2(g.x,1.-g.y))/vec2(2.,4.),vec2(fw.x/9.,0.),vec2(0.,fw.y/9.));float k=a.a*(.86+.14*gr);col=mix(col,a.rgb*a.rgb*.0+a.rgb*(.55+.45*sin(ph*3.14159)),k*.92);gMt*=1.-k;gR=mix(gR,.5,k);}
     col*=mix(1.,.45,smoothstep(.45,.0,hf.y-q.y));}
    else{vec2 u=q+hf;float dx=h2.y<.5?u.x:4.72-u.x;bool door=dx>3.62;float fr=.055;float bar;vec2 g;
@@ -111,7 +111,7 @@ const SHOP=`{${HEAD}
     if(door)bar=min(min(dx-3.62-.07,4.72-dx-.07),min(min(u.y-.24,2.62-u.y),abs(u.y-2.12)-.04));else bar=min(min(dx-.04,3.62-dx-.02),min(min(u.y-.56,2.66-u.y),min(abs(u.y-2.10)-.04,max(abs(fract(dx/.9+.02)-.5)*-.9+.45-.02,2.14-u.y))));
     float fa=smoothstep(px*.6,-px*.6,bar);gn_:;
     if(!door&&u.y<.52){vec2 t=u/.105;vec2 ti=floor(t),tf=abs(fract(t)-.5);col=mix(paint*2.2,vec3(.35,.33,.29),step(.5,b0.y))*(.7+.5*fh(ti+sd).x)*(.6+.5*stone.r);col*=1.-.6*smoothstep(.44-px*4.,.5,max(tf.x,tf.y));gR=.28;}
-    else if(ty>=.88){float k=u.x/.61;float w=fn(vec2(u.x*22.,u.y*1.5+floor(k)*5.))*.6+fn(vec2(u.x*60.,u.y*4.))*.4;col=mix(vec3(.24,.17,.10),vec3(.40,.30,.19),w)*(.6+.55*fh(vec2(floor(k),sd)).x);col*=1.-.75*smoothstep(.03,.0,abs(fract(k)-.5)*-.61+.305);gR=.88;float gi=5.+2.*step(.5,h.y);vec2 g2=vec2((u.x-.3)/4.,(u.y-.7)/1.9);if(g2.x>0.&&g2.x<1.&&g2.y>0.&&g2.y<1.){vec4 a=textureGrad(uGraf,(vec2(1.,floor(gi*.5))+vec2(g2.x,1.-g2.y))/vec2(2.,4.),vec2(fw.x/8.,0.),vec2(0.,fw.y/8.));col=mix(col,a.rgb*.6,a.a*.9);}}
+    else if(ty>=.88){float k=u.x/.61;col=textureGrad(uYard,vec2(fract(u.y*.5+floor(k)*.31+h.y)*.484+.508,fract(u.x*.55+floor(k)*.23)),vec2(fw.x*.2,0.),vec2(0.,fw.y*.4)).rgb*(.75+.6*fh(vec2(floor(k),sd)).x)*1.5;col*=1.-.75*smoothstep(.03,.0,abs(fract(k)-.5)*-.61+.305);gR=.88;float gi=5.+2.*step(.5,h.y);vec2 g2=vec2((u.x-.3)/4.,(u.y-.7)/1.9);if(g2.x>0.&&g2.x<1.&&g2.y>0.&&g2.y<1.){vec4 a=textureGrad(uGraf,(vec2(1.,floor(gi*.5))+vec2(g2.x,1.-g2.y))/vec2(2.,4.),vec2(fw.x/8.,0.),vec2(0.,fw.y/8.));col=mix(col,a.rgb*.6,a.a*.9);}}
     else{bool on=ty<.74;vec3 r=room(uShopT,vec2(u.x*1.1,min(u.y*1.1,2.98)),dir*1.05,vec3(5.2,3.,5.),3.2,vec2(mod(rm_,2.),floor(rm_*.5)),vec2(2.,4.),clamp(log2(px*110.),0.,5.));vec2 b=u+dir*1.3;if(h2.x>.35){float w=who(b,1.+h.y*2.2,1.62);r*=mix(.05,1.,smoothstep(-.02,.03,w));}
      col=vec3(.10,.12,.125);gMt=.35;gR=.05;gN=normalize(N0+T0*(fn(wm*1.3)-.5)*.03);r*=.35+.9*r;if(on){gE+=r*.80;gMt=.12;}else{gE+=r*.035;
       // a star of cracks
@@ -129,8 +129,8 @@ const wrap=(m,key,body,extra,k,uni)=>{const f=m.onBeforeCompile;m.customProgramC
  s.fragmentShader=s.fragmentShader.replace('float fAmt,fEdge,fCrk;','float fAmt,fEdge,fCrk;'+extra).replace(/float fv\(vec2 p\)/,COMMON+'\n float fv(vec2 p)').replace('#include <map_fragment>',body).replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb;')
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=gR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gMt;')
   .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(gN,0.)).xyz);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gE;')};return m};
-export const facade=(frosty,kind)=>{const i=['brick','office','apt','glass'].indexOf(kind),b=i==0;const m=frosty(new T.MeshStandardMaterial({vertexColors:true,envMapIntensity:i==3?1.25:1}));m.defines={...m.defines,KIND:i};return wrap(m,'facade'+i,FACADE,'uniform sampler2D uWA,uWN,uHome;','8.,8.',{uWA:{value:CT[b?'brickC':'concC']},uWN:{value:CT[b?'brickN':'concN']},uHome:{value:CT.homeIn},uCA:{value:CT.concC}})};
-export const shops=frosty=>wrap(frosty(new T.MeshStandardMaterial({vertexColors:true})),'shops',SHOP.replace('gn_:;',''),'uniform sampler2D uWA,uWN,uShopT,uSign,uGraf;','4.,2.',{uWA:{value:CT.brickC},uWN:{value:CT.brickN},uShopT:{value:CT.shopIn},uSign:{value:CT.sign},uGraf:{value:CT.graf},uCA:{value:CT.concC}});
+export const facade=(frosty,kind)=>{const i=['brick','office','apt','glass'].indexOf(kind),b=i==0;const m=frosty(new T.MeshStandardMaterial({vertexColors:true,envMapIntensity:i==3?1.25:1}));m.defines={...m.defines,KIND:i};return wrap(m,'facade'+i,FACADE,'uniform sampler2D uWA,uWN,uHome,uYard;','8.,8.',{uWA:{value:CT[b?'brickC':'concC']},uWN:{value:CT[b?'brickN':'concN']},uHome:{value:CT.homeIn},uYard:{value:CT.yard},uCA:{value:CT.concC}})};
+export const shops=frosty=>wrap(frosty(new T.MeshStandardMaterial({vertexColors:true})),'shops',SHOP.replace('gn_:;',''),'uniform sampler2D uWA,uWN,uShopT,uSign,uGraf,uYard;','4.,2.',{uWA:{value:CT.brickC},uWN:{value:CT.brickN},uShopT:{value:CT.shopIn},uSign:{value:CT.sign},uGraf:{value:CT.graf},uYard:{value:CT.yard},uCA:{value:CT.concC}});
 // ---- cars: a smooth body lofted along its length, painted from side, top, front and back. a: wheel colour and a flag that says wheel
 const lerp=(a,b,t)=>a+(b-a)*t,curve=(P,z)=>{if(z<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(z<=P[i][0]){const a=P[i-1],b=P[i],p=P[i-2]||a,n=P[i+1]||b,t=(z-a[0])/(b[0]-a[0]),h=b[0]-a[0],m0=(b[1]-p[1])/(b[0]-p[0]||1)*h,m1=(n[1]-a[1])/(n[0]-a[0]||1)*h,s=Math.abs(b[1]-a[1])*2.4,cl=v=>Math.max(-s,Math.min(s,v)),t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*a[1]+(t3-2*t2+t)*cl(m0)+(3*t2-2*t3)*b[1]+(t3-t2)*cl(m1)}return P[P.length-1][1]};
 const CAR={car:{z:[-2.3,2.34],top:[[-2.3,.90],[-2.18,1.0],[-1.66,1.05],[-1.5,1.10],[-1.05,1.33],[-.72,1.43],[-.1,1.46],[.35,1.42],[.7,1.25],[1.12,1.02],[1.3,.965],[1.9,.86],[2.2,.76],[2.34,.62]],sh:[[-2.3,.86],[-1.6,.90],[0,.88],[1.2,.86],[2.0,.78],[2.34,.62]],w:[[-2.3,.74],[-2.12,.83],[-1.5,.895],[0,.91],[1.4,.89],[2.0,.82],[2.22,.72],[2.34,.56]],y0:[[-2.3,.36],[-2.0,.24],[2.0,.22],[2.34,.34]],wb:[1.36,-1.36],r:.345,row:0,h:1.5},

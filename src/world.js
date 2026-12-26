@@ -16,7 +16,7 @@ export function frosty(m){m.customProgramCacheKey=()=>'frost';m.onBeforeCompile=
  #endif`)
  .replace('#include <color_fragment>',`#include <color_fragment>
  fAmt=0.;fEdge=0.;fCrk=0.;
- for(int i=0;i<8;i++){vec4 q=uFrost[i];if(q.w<=.001)continue;float d=distance(vFW.xz,q.xy);if(d>q.z*1.3+1.)continue;
+ for(int i=0;i<8;i++){vec4 q=uFrost[i];if(q.w<=.001)continue;float d=distance(vFW.xz,q.xy);if(d>q.z*1.3+1.)continue;if(q.w<.5)q.w*=smoothstep(.9,.12,vFW.y);/* the everyday aura frosts the ground, not the shopfronts */
   d+=(fn(vFW.xz*.9+vFW.y*.6)-.5)*min(q.z*.5,5.)+vFW.y*.12;fAmt=max(fAmt,q.w*smoothstep(q.z,q.z*.72,d));fEdge=max(fEdge,q.w*smoothstep(1.2,0.,abs(d-q.z)));}
  if(fAmt>.01){vec2 fp=vFW.xz+vFW.y*vec2(.73,.61);fCrk=1.-smoothstep(0.,.07,fv(fp*.8));float fine=fn(fp*9.)*.6+fn(fp*31.)*.4;
   vec3 ic=mix(vec3(.03,.12,.2),vec3(.36,.56,.68),fine*.7+fCrk*.7);diffuseColor.rgb=mix(diffuseColor.rgb,ic,fAmt*.9);}`)
@@ -79,7 +79,7 @@ export const obb=b=>{if(b.c!=null)return b;b.x=(b.x0+b.x1)/2;b.z=(b.z0+b.z1)/2;b
 export function buildWorld(scene){
  const matte=m=>{m.defines={...m.defines,MATTE:1};return m};const M={shop:shopsOf(frosty)};for(const k of['glass','office','brick','apt'])M[k]=wallOf(frosty,k);
  const rust=cvs(256,256,g=>{g.fillStyle='#d8d4ce';g.fillRect(0,0,256,256);for(let i=0;i<256;i+=16){const q=g.createLinearGradient(i,0,i+16,0);q.addColorStop(0,'rgba(0,0,0,.42)');q.addColorStop(.35,'rgba(255,255,255,.18)');q.addColorStop(.7,'rgba(255,255,255,.1)');q.addColorStop(1,'rgba(0,0,0,.42)');g.fillStyle=q;g.fillRect(i,8,16,240)}g.fillStyle='rgba(0,0,0,.4)';g.fillRect(0,0,256,7);g.fillRect(0,249,256,7);for(let i=0;i<70;i++){g.fillStyle=`rgba(${90+rnd()*60},${40+rnd()*20},15,${rnd()*.5})`;g.fillRect(rnd()*256,rnd()*256,R(2,12),R(6,60))}});
- const S=o=>frosty(new T.MeshStandardMaterial({vertexColors:true,...o}));M.flat=matte(surf(S({roughness:.86}),'concC'));M.walk=surf(S({roughness:.62}),'walkC','walkN',.8);M.metal=surf(S({roughness:.42,metalness:.55}),'concC');M.cont=S({map:rust,bumpMap:rust,bumpScale:3,roughness:.6,metalness:.3});M.glow=new T.MeshBasicMaterial({vertexColors:true});M.dome=S({roughness:.22,metalness:.75});M.sail=S({roughness:.6,emissive:'#fff',emissiveMap:null,emissiveIntensity:.22,side:2});const SC={flat:.25,walk:1/3,metal:.3,sail:.16};let seed=255;
+ const S=o=>frosty(new T.MeshStandardMaterial({vertexColors:true,...o}));M.flat=matte(surf(S({roughness:.86}),'concC'));M.walk=surf(S({roughness:.62}),'walkC','walkN',1.4);M.metal=surf(S({roughness:.42,metalness:.55}),'concC');M.cont=S({map:rust,bumpMap:rust,bumpScale:3,roughness:.6,metalness:.3});M.glow=new T.MeshBasicMaterial({vertexColors:true});M.dome=S({roughness:.22,metalness:.75});M.sail=S({roughness:.6,emissive:'#fff',emissiveMap:null,emissiveIntensity:.22,side:2});const SC={flat:.25,walk:1/3,metal:.3,sail:.16};let seed=255;
  const B={},near={flat:1,metal:1};let X={x:0,z:0,c:1,s:0,ry:0},det=false;const at=(x,z,ry,f)=>{const o=X;X={x,z,c:cos(ry),s:sin(ry),ry};f();X=o};const buf=(m,x,z)=>{const n=det&&near[m],k=(n?'n':'f')+m+'|'+(n?tk(x,z):floor(x/TS/2)*1000+floor(z/TS/2));return B[k]??=new Buf()};
  const C=new T.Color(),hx={};const rgb=(c,k)=>{let q=hx[c];if(!q){C.set(c);q=hx[c]=[C.r,C.g,C.b]}return q.map(v=>min(255,v*k*255))};
  // box centred on local x,z with its base at y. mode: uv layout
@@ -100,7 +100,7 @@ export function buildWorld(scene){
   if(br&&h>8&&h<30&&rnd()<.5){det=true;const s=rnd()<.5?1:-1,fx=x+s*(w/2+.55),fz=z+R(-1,1);for(let f=4.6;f<h-2;f+=3.25){box('metal',fx,f,fz,1,.07,3.4,'#2b2725');for(const q of[-1.7,1.7])box('metal',fx,f,fz+q,1,.95,.05,'#2b2725');box('metal',fx+s*.5,f+.9,fz,.05,.05,3.4,'#2b2725');box('metal',fx+s*.5,f+.45,fz,.04,.04,3.4,'#2b2725')}det=false}
   if(o.balc){for(let f=y+2.6;f<y+h-1.5;f+=3.13)for(const[q,e]of o.balc)box('flat',q?x+q*(w/2+.42):x,f,q?z:z+e*(d/2+.42),q?.85:w*.62,.13,q?d*.62:.85,'#c9cdca'),box('glass',q?x+q*(w/2+.82):x,f+.13,q?z:z+e*(d/2+.82),q?.06:w*.62,.9,q?d*.62:.06,'#cfe4e6',0,.7,()=>[.02,.05,.01,.01])}};
  // ---- ground
- const gm=wet(frosty(surf(new T.MeshStandardMaterial({polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:3,roughness:.62,metalness:0,side:2}),'roadC','roadN',.9)));
+ const gm=wet(frosty(surf(new T.MeshStandardMaterial({polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:3,roughness:.62,metalness:0,side:2}),'roadC','roadN',1.5)));
  const flat=(p,y,m,us)=>{const v=p.map(q=>new T.Vector2(q[0],q[1])),F=T.ShapeUtils.triangulateShape(v,[]),g=new T.BufferGeometry(),P=new Float32Array(p.length*3),N=new Float32Array(p.length*3),Q=new Float32Array(p.length*2);p.forEach((q,i)=>{P.set([q[0],y,q[1]],i*3);N[i*3+1]=1;Q.set([q[0]*us,q[1]*us],i*2)});g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(Q,2));const I=[];for(const[a,b,c]of F){const A=(p[b][0]-p[a][0])*(p[c][1]-p[a][1])-(p[b][1]-p[a][1])*(p[c][0]-p[a][0]);A>0?I.push(a,c,b):I.push(a,b,c)}g.setIndex(I);return g};
  for(const p of LAND){const m=new T.Mesh(flat(p,0,gm,.25),gm);m.receiveShadow=true;m.layers.set(1);scene.add(m)}
  const backM=frosty(new T.MeshStandardMaterial({color:'#4b4d4f',roughness:.9}));for(const p of BACK){const m=new T.Mesh(flat(p,-.12,backM,.05),backM);m.layers.set(1);backM.side=2;scene.add(m)}

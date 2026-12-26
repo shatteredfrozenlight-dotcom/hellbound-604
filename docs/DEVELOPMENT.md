@@ -76,6 +76,7 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/sfx.json` | Every other recorded sound, made by `tools/sound.py sfx` |
 | `src/doll.js` | Falling bodies |
 | `src/jobs.js` | Calls for help and the daily challenge |
+| `src/steam.js` | Manhole steam |
 | `src/festive.js` | Holiday hats and lights |
 | `src/gfx.js` | Renderer: wet-street reflections, bloom, colour grade, frost, upscaling to the screen's own resolution |
 | `src/net.js` | The co-op mesh (WebRTC data channels) |

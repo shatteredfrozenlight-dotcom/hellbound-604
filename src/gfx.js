@@ -14,7 +14,7 @@ import {SKY,SKYG} from './city.js';
 // How hard the phone is asked to work. main.js walks down this list until the frame rate holds, and every step eases both chips:
 // s drawing size, m reflection (2 every frame, 1 every other, 0 none), md how far it reaches, sh frames between shadow updates (0 none, only as a starting setting: turning shadows off mid-game rebuilds every shader),
 // near how close a zombie must be to get its full-detail body, far how far small street things are drawn, crowd zombies wanted, dp sharpest canvas
-export const LV={high:{s:1,m:2,md:520,sh:1,near:18,far:230,crowd:1,dp:3},med:{s:1,m:1,md:200,sh:2,near:11,far:160,crowd:1,dp:3},low:{s:1,m:0,md:0,sh:0,near:7,far:110,crowd:1,dp:2}};
+export const LV={high:{s:1,m:2,md:520,sh:1,near:18,far:230,crowd:1,dp:3},med:{s:1,m:1,md:110,sh:2,near:11,far:160,crowd:1,dp:3},low:{s:1,m:0,md:0,sh:0,near:7,far:110,crowd:1,dp:2}};
 export const STEP=[{},{s:.88,sh:2,near:.85},{s:.78,m:1,md:.7,sh:2,near:.75,far:.85,dp:2.2},{s:.68,m:1,md:.5,sh:3,near:.65,far:.75,crowd:.85,dp:2},{s:.62,m:0,sh:3,near:.55,far:.7,crowd:.75,dp:1.75},{s:.58,m:0,sh:4,near:.5,far:.65,crowd:.65,dp:1.5},{s:.505,m:0,sh:4,near:.45,far:.6,crowd:.55,dp:1.25}];
 export function gfx(canvas,q){const R=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.0;R.shadowMap.type=T.PCFShadowMap;R.info.autoReset=true;
  const scene=new T.Scene();scene.fog=new T.FogExp2('#262a33',.0027);const cam=new T.PerspectiveCamera(74,1,.08,6500);cam.rotation.order='YXZ';cam.layers.enable(1);scene.add(cam);const rain=makeRain(q);scene.add(rain.mesh);
