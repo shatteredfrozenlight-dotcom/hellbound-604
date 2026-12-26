@@ -90,6 +90,7 @@ const FACADE=`{${HEAD}
   col=mix(col,gc,ia);gE+=ge*ia;gR=mix(gR,gr,ia);gMt=mix(gMt,gm_,ia);gN=normalize(mix(gN,gn,ia));}
  diffuseColor.rgb=col*mix(.45,1.,smoothstep(0.,1.3,vFW.y));}}`;
 // a run of shopfronts, 5.2 m by 3.4 m each
+export const OPEN={value:0};// how many shops are still in business: only the opening film raises it
 const SHOP=`{${HEAD}
  if(abs(N0.y)>.5){diffuseColor.rgb=vec3(.12);}else{const vec2 CS=vec2(5.2,3.4);vec2 c=vFC;c.y=fract(c.y-1e-4);vec2 id=vec2(floor(c.x),0.),m=vec2(c.x-id.x,c.y)*CS;vec2 fw=fwidth(vFC)*CS;float px=max(max(fw.x,min(fw.y,.5)),1e-4);vec2 h=fh(id+vec2(sd*5.3,sd*2.7)+.5),h2=fh(id.yx+vec2(sd*1.9,4.)+.5),b0=fh(vec2(sd*1.3,sd*.7)+2.5);vec2 wm=vec2(vFC.x,c.y)*CS;
  float si=floor(h2.x*15.999);const float RM[16]=float[16](0.,1.,2.,3.,2.,4.,0.,5.,6.,4.,1.,7.,0.,2.,1.,3.);float rm_=RM[int(si)];
@@ -99,7 +100,7 @@ const SHOP=`{${HEAD}
  if(pil>-px){float up=m.y-2.70;
   if(up>0.){// the sign board
    vec2 s=(m-vec2(.26,2.80))/vec2(4.68,.52);col=paint*1.3*(.6+.6*stone.r);gR=.55;if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.){vec2 su=vec2(mod(si,2.),floor(si*.5))+vec2(s.x,1.-s.y);vec3 sg=textureGrad(uSign,su/vec2(2.,8.),vec2(fw.x/9.4,0.),vec2(0.,fw.y/4.2)).rgb;sg*=.72+.4*stone.r;col=sg*.55;gR=.4;if(h.y>.38)gE+=sg*sg*.62*(.75+.25*smoothstep(.5,.0,abs(s.x-.5)));}col*=1.-.7*smoothstep(.05+px,.0,min(abs(m.y-2.72),abs(m.y-3.38)));}
-  else{float ty=h.x;// under .40 a shutter, under .74 open for nobody, under .88 dark, then boarded
+  else{float ty=h.x;if(ty<.40&&ty>.40*(1.-uOpen))ty=.41+ty*.5;else if(ty>=.74&&uOpen>.9)ty=.60;// under .40 a shutter, under .74 open for nobody, under .88 dark, then boarded
    vec2 ctr=vec2(2.6,1.35),hf=vec2(2.36,1.35);bool sh=ty<.40;float dep=sh?.10:.20;vec2 p=m-ctr,q=p+dir*dep;float ed=sq(q,hf);
    if(ed>0.&&q.y>-hf.y){vec2 e=abs(q)-hf;gN=e.x>e.y?normalize(-T0*sign(q.x)+N0*.4):vec3(0.,-1.,0.);col=e.x>e.y?paint*(.7+.5*stone.r):paint*.35;}
    else if(sh){vec2 u=q+hf;float fz=u.y/.105,ph=fract(fz);float cu=smoothstep(.030,.010,px);vec3 mt=mix(mix(vec3(.34,.35,.36),vec3(.16,.22,.20),step(.45,h2.y)),vec3(.28,.24,.19),step(.8,h2.y));vec3 ys=textureGrad(uYard,vec2(fract(wm.x*.42+h2.x)*.484+.008,fract(u.y*.42+h2.y)),vec2(fw.x*.2,0.),vec2(0.,fw.y*.4)).rgb;float ry=clamp((ys.r-ys.b)*3.4-.14,0.,1.);float gr=clamp((ys.g-.2)*1.9,.15,1.15);col=mt*(.42+.95*gr);col*=mix(1.,.62+.55*sin(ph*3.14159),cu);gN=normalize(N0+vec3(0.,cos(ph*3.14159)*.75*cu,0.)+T0*(fn(wm*2.2)-.5)*.16);gR=.42;gMt=.35;
@@ -130,7 +131,7 @@ const wrap=(m,key,body,extra,k,uni)=>{const f=m.onBeforeCompile;m.customProgramC
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=gR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gMt;')
   .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(gN,0.)).xyz);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gE;')};return m};
 export const facade=(frosty,kind)=>{const i=['brick','office','apt','glass'].indexOf(kind),b=i==0;const m=frosty(new T.MeshStandardMaterial({vertexColors:true,envMapIntensity:i==3?1.25:1}));m.defines={...m.defines,KIND:i};return wrap(m,'facade'+i,FACADE,'uniform sampler2D uWA,uWN,uHome,uYard;','8.,8.',{uWA:{value:CT[b?'brickC':'concC']},uWN:{value:CT[b?'brickN':'concN']},uHome:{value:CT.homeIn},uYard:{value:CT.yard},uCA:{value:CT.concC}})};
-export const shops=frosty=>wrap(frosty(new T.MeshStandardMaterial({vertexColors:true})),'shops',SHOP.replace('gn_:;',''),'uniform sampler2D uWA,uWN,uShopT,uSign,uGraf,uYard;','4.,2.',{uWA:{value:CT.brickC},uWN:{value:CT.brickN},uShopT:{value:CT.shopIn},uSign:{value:CT.sign},uGraf:{value:CT.graf},uYard:{value:CT.yard},uCA:{value:CT.concC}});
+export const shops=frosty=>wrap(frosty(new T.MeshStandardMaterial({vertexColors:true})),'shops',SHOP.replace('gn_:;',''),'uniform float uOpen;uniform sampler2D uWA,uWN,uShopT,uSign,uGraf,uYard;','4.,2.',{uOpen:OPEN,uWA:{value:CT.brickC},uWN:{value:CT.brickN},uShopT:{value:CT.shopIn},uSign:{value:CT.sign},uGraf:{value:CT.graf},uYard:{value:CT.yard},uCA:{value:CT.concC}});
 // The same brick, stone, paint and rooms, on walls with real windows (src/kit.js). vK: 0 brick 1 stone 2 painted wood 3 glass 4 air conditioner, and
 // how deep in a corner. vG: place in the pane, size of the pane. vS: building, window, material forced on it
 const KITB=`{${HEAD.replace('vColor.a','1.')}

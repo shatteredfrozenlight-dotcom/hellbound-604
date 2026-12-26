@@ -1,5 +1,10 @@
 # What's new
 
+## 0.26.0
+- How it started. The game now opens with a short film about the hero: the same alarm every morning, the same walk to work, and a city that gets worse
+  each day until he has had enough. It is played by the hero on the real streets, with his own voice, and ends where your game begins. Skip it with one
+  tap, or watch it again from the menu.
+
 ## 0.25.0
 - Four real cities. Richmond, Burnaby, Surrey and North Vancouver are now places you can walk through, laid out from real maps: Bridgeport and the
   river, Metrotown and Kingsway, Surrey Central and King George, Lower Lonsdale and the Quay. Real streets with their real names, real parks and

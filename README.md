@@ -27,6 +27,12 @@ stand in the streets, doubled over, until something wakes them. You have a runic
 **Privacy:** the game collects nothing and never contacts the internet. Its network permissions are only for finding other
 players on the same Wi-Fi.
 
+## The story
+
+One man, one alarm clock, the same twelve blocks to work. Then somebody is folded in half on the corner. The drug is called Fold, it is cheap, and it
+is everywhere. By the time the dead get up nobody is coming to help, so he trains, and something in the cold trains with him. The opening film is built
+into the game and plays the first time you enter the city.
+
 ## The city
 
 - **Downtown Vancouver from real block outlines**: Gastown and the steam clock, Hastings, Canada Place, the Lions Gate

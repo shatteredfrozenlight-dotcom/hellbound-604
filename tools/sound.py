@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Records every sound and boss line into src/sfx.json and src/voice.json (Opus).
 
-  python3 tools/sound.py sfx|voice|all    needs ffmpeg, numpy scipy soundfile pyworld kokoro-onnx,
+  python3 tools/sound.py sfx|voice|intro|all    needs ffmpeg, numpy scipy soundfile pyworld kokoro-onnx,
   KK=<folder with kokoro-v1.0.onnx and voices-v1.0.bin>, from github.com/thewh1teagle/kokoro-onnx (Apache 2.0)
 Nothing here is a recording: guns, steps and blades are built from layers of shaped noise with a street echo; the dead are a
 synthetic voice pushed down into a bigger, rougher throat. Each boss is a personality, not an accent.
@@ -133,7 +133,15 @@ def voice():
     for w in('DOORBUSTER','NO DEAL','YOUR','MY','FABULOUS','IS'):t=t.replace(w,w.lower())
     a=shape(raw(t,v,sp,lang),**kw);a=a/np.abs(a).max()*.8;p=subprocess.run(['ffmpeg','-v','error','-f','f64le','-ar',str(VR),'-ac','1','-i','-','-af','highpass=f=55,'+fx+',loudnorm=I=-15:TP=-1.5,aresample=48000','-c:a','libopus','-b:a','30k','-f','ogg','-'],input=a.tobytes(),stdout=subprocess.PIPE,check=True);out[f'{b}{k}{i}']=base64.b64encode(p.stdout).decode();print(f'{b}{k}{i}',round(len(a)/VR,1),t[:60],flush=True)
  json.dump(out,open(ROOT+'/src/voice.json','w'),separators=(',',':'));print(len(out),'lines',sum(map(len,out.values()))//1024,'KB')
+def intro():
+ # the hero, telling it plainly: tired, close to the microphone, nobody's idea of a movie trailer
+ L=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import fs from 'fs';const D=await import('data:text/javascript,'+encodeURIComponent(fs.readFileSync('src/data.js','utf8')));console.log(JSON.stringify(D.INTRO))"],cwd=ROOT));out={}
+ for i,t in enumerate(L):
+  a=raw(t,{'am_michael':.75,'am_onyx':.25},.84 if i not in(6,7) else .76);a=np.concatenate([np.zeros(int(.05*VR)),a,np.zeros(int(.12*VR))]);p=subprocess.run(['ffmpeg','-v','error','-f','f64le','-ar',str(VR),'-ac','1','-i','-','-af','highpass=f=70,bass=g=2.5:f=130,treble=g=1.5:f=4200,acompressor=threshold=-20dB:ratio=2.6:makeup=2,aecho=.9:.25:38:.06,loudnorm=I=-16:TP=-1.5,aresample=48000','-c:a','libopus','-b:a','32k','-f','ogg','-'],input=(a/np.abs(a).max()*.8).tobytes(),stdout=subprocess.PIPE,check=True)
+  out[f'n{i}']=[round(len(a)/VR,2),base64.b64encode(p.stdout).decode()];print(i,round(len(a)/VR,1),t,flush=True)
+ json.dump(out,open(ROOT+'/src/intro.json','w'),separators=(',',':'));print(os.path.getsize(ROOT+'/src/intro.json')//1024,'KB')
 if __name__=='__main__':
  w=sys.argv[1] if len(sys.argv)>1 else 'all'
- if w!='voice':sfx()
- if w!='sfx':voice()
+ if w in('sfx','all'):sfx()
+ if w in('voice','all'):voice()
+ if w in('intro','all'):intro()
