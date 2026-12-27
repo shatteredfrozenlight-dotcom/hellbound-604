@@ -47,7 +47,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: game
-          path: dist/index.html
+          path: dist/
           if-no-files-found: error
           retention-days: 7
 

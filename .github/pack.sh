@@ -17,6 +17,7 @@ bash apk.sh
 GOT=$(apksigner verify --print-certs Hellbound604.apk 2>/dev/null | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
 if [ $SIGNED = true ] && [ "$GOT" != "$CERT" ]; then echo "::error::The SIGNING_KEY secret holds a different key from the one the game was first signed with."; exit 1; fi
 cmp <(unzip -p Hellbound604.apk assets/index.html) dist/index.html
+cmp <(unzip -p Hellbound604.apk assets/film.webm) dist/film.webm
 SUM=$(sha256sum Hellbound604.apk | cut -d' ' -f1)
 {
   echo "An open-world zombie shooter set in Vancouver, for Android 8.0 or newer. Early test version."; echo

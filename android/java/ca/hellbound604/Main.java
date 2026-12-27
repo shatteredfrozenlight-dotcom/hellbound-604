@@ -11,7 +11,7 @@ import java.util.*;
 import org.json.JSONObject;
 
 public class Main extends Activity implements Lan.In {
-  private static final String HOME = "https://hellbound.local/index.html";
+  private static final String HOME = "https://hellbound.local/index.html", FILM = "https://hellbound.local/film.webm";
   private WebView w; private Lan lan; private WifiManager.MulticastLock lock; private long back;
 
   @Override protected void onCreate(Bundle b) {
@@ -37,6 +37,7 @@ public class Main extends Activity implements Lan.In {
       // The game is served from inside the app. Nothing is ever loaded from the internet.
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         if (HOME.equals(r.getUrl().toString())) try { return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html")); } catch (IOException e) { }
+        if (FILM.equals(r.getUrl().toString())) try { return new WebResourceResponse("video/webm", null, getAssets().open("film.webm")); } catch (IOException e) { }
         return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", new HashMap<String, String>(), new ByteArrayInputStream(new byte[0]));
       }
       public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }

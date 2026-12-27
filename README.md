@@ -30,8 +30,8 @@ players on the same Wi-Fi.
 ## The story
 
 One man, one alarm clock, the same twelve blocks to work. Then somebody is folded in half on the corner. The drug is called Fold, it is cheap, and it
-is everywhere. By the time the dead get up nobody is coming to help, so he trains, and something in the cold trains with him. The opening film is built
-into the game and plays the first time you enter the city.
+is everywhere. By the time the dead get up nobody is coming to help, so he trains, and something in the cold trains with him. The opening film
+plays the first time you enter the city.
 
 ## The city
 

@@ -9,4 +9,4 @@ const js=r.outputFiles[0].text.replace(/<\/script/gi,'<\\/script').replace(/<!--
 const ff=(n,w,p)=>`@font-face{font-family:"${n}";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(`node_modules/@fontsource/${p}/files/${p}-latin-${w}-normal.woff2`).toString('base64')}) format("woff2")}`;
 const f=[500,600,700,800].map(w=>ff('Barlow Condensed',w,'barlow-condensed')).join('')+ff('Big Shoulders Stencil Display',900,'big-shoulders-stencil-display');
 const mk=`@font-face{font-family:"Market TC";font-weight:900;src:url(data:font/woff2;base64,${fs.readFileSync('src/market.woff2').toString('base64')}) format("woff2")}`;
-fs.mkdirSync('dist',{recursive:true});fs.writeFileSync('dist/index.html',fs.readFileSync('src/index.html','utf8').replace('/*FONTS*/',()=>f+mk).replace('/*JS*/',()=>js));console.log(js.length);
+fs.mkdirSync('dist',{recursive:true});fs.writeFileSync('dist/index.html',fs.readFileSync('src/index.html','utf8').replace('/*FONTS*/',()=>f+mk).replace('/*JS*/',()=>js));fs.copyFileSync('src/film.webm','dist/film.webm');console.log(js.length);

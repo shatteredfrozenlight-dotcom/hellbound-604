@@ -1,5 +1,11 @@
 # What's new
 
+## 0.27.0
+- A real opening film. A minute-long story about the hero, made for the game from scratch: the same alarm, a street full of people he knew, a man
+  folded in half on the corner, the shutters coming down, what walks under the SkyTrain in Surrey, and the night he has had enough. It has a new
+  narrator, moving pictures and its own soundtrack, and replaces the old opening.
+- It plays the first time you enter the city, with subtitles. Skip it with one tap, or watch it again from the menu.
+
 ## 0.26.1
 - The opening film looks more like one: the camera breathes and takes a knock when something hits, there is a little film grain, and the title lands
   with more weight. Turning on calmer visuals keeps the camera still.
