@@ -179,6 +179,8 @@ export function zpose(R,z,t,run){const B=R.B;B.hips.position.x=0;const id=z.id,S
  // the lunge: rakes and hooks, thrown with the whole body when it has stopped to strike
  if(at&&!die&&z.f!=5&&z.type!=3){const u=1-z.atk,hk=id%3==1,n=hk?'hook':'zScratch',h=hk?.58:.42,e=hk?1:.86,x=u<.55?mix(.08,h,(u/.55)**1.4):mix(h,e,(u-.55)/.45),on=clamp(u*7)*clamp((1-u)*5)*(.35+.65*(1-f)),st=1-clamp((z.v||0)/1.2);play(B,n,x,on,UPPER);if(st>0){play(B,n,x,on*st,HIPS|LEGS,B.hips.userData.y/1.226);const l=Math.min(ankle(B,'L'),ankle(B,'R'));if(l<.066)B.hips.position.y+=.066-l}}
  if(R.case?.visible&&!die){const u=-(hp+sp+ch);S(B.shL,u+1.0,-.18,.1);S(B.shR,u+1.0,.18,-.1);S(B.elL,.5);S(B.elR,.5);R.case.rotation.x=u*.85;R.case.position.y=-.1+at*.12;R.case.position.z=-.44-at*.2}
+ // dead.js adds what fighting asks of a body: lunges, grabs, wounds, falls, getting up
+ zpose.more?.(R,z,t);
  if(die){const q=die*die;B.hips.position.y-=q*.72;B.hips.rotation.x+=q*(z.dd>0?-1.5:1.7);B.thL.rotation.x+=q*(z.dd>0?.2:-.4);B.shL.rotation.z-=q*1.1;B.shR.rotation.z+=q*.9;B.head.rotation.x-=q*.4}
  // office dead still scroll; police stand post; politicians still campaign, without words
  if(!die&&z.f&&z.f<3&&!(z.at0)){const d=z.aw?0:1,k=R.k;if(d){if(z.f==1){S(B.shR,1.0+.05*sw,.62,.02);S(B.elR,1.3);S(B.hR,.1);S(B.shL,.12-Math.sin(ph)*.25*w,0,-.12);S(B.elL,.25);S(B.head,-.42-.04*s2,.1*sw,.06*sw)}else if(k=='pol'){const g=Math.max(0,Math.sin(t*1.3+id));S(B.shR,1.35+.5*g,-.1,.35);S(B.elR,.85-.6*g);S(B.shL,.55,.2,-.35);S(B.elL,1.2);S(B.head,.1*sw,.35*Math.sin(t*.8+id),.22*sw)}else{S(B.shL,.42,0,-.42);S(B.elL,1.15);S(B.shR,.42,0,.42);S(B.elR,1.15);S(B.head,-.08,.6*Math.sin(t*.35+id),.2*Math.sin(id*3.1))}}
