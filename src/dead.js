@@ -132,7 +132,7 @@ export class Foes{
   z.ac=Math.max(0,(z.ac||0)-dt);z.lc=(z.lc??rand(.5,3))-dt;z.cd=(z.cd??rand(1,4))-dt;z.cc=(z.cc||0)-dt;z.fy=Math.max(0,(z.fy||0)-dt);z.kn=Math.max(0,(z.kn||0)-dt);z.gp=z.gp??fr(id,.7236);
   const w0=Math.atan2(-dx,-dz),off=Math.abs(angD(z.yaw,w0)),rg=b.fol?3.4+id%4*.5:K.r+(crawl?.72:z.type==2?1.3:1),high=(b.y||0)>(crawl?.6:2.2);
   // a blow on its way down
-  if(z.atk>0){z.atk-=dt/U.blow[z.type];if(!z.did&&z.atk<.45){z.did=1;if(bd<rg+.55&&(off<1.2||toy)){if(b.npc)c.H.dmg({id:b.npc.id,d:K.dmg*(b.npc.type==4?2.4:z.pal?5:3),k:[dx*2,dz*2]},0);else if(!high)this.hit(z,b,crawl?.6:z.type==2?1.15:1,z.type==2?dx*9:0,z.type==2?dz*9:0)}if(z.type==2&&him)c.bc('zx',{k:'slam',x:r2(z.x+dx*1.5),z:r2(z.z+dz*1.5)})}if(z.atk<=0){z.ac=rand(...U.rest)*(1-.5*th);z.tg=null}}
+  if(z.atk>0){z.atk-=dt/U.blow[z.type];if(!z.did&&z.atk<.45){z.did=1;if(bd<rg+.55&&(off<1.2||toy)){if(b.npc)c.H.dmg({id:b.npc.id,d:K.dmg*(b.npc.type==4?2.4:z.pal?5:3),k:[dx*2,dz*2]},0);else if(!high)this.hit(z,b,crawl?.6:z.type==2?1.15:1,z.type==2?dx*9:0,z.type==2?dz*9:0)}if(z.type==2&&him)c.bc('zx',{k:'slam',x:r2(z.x+dx*1.5),z:r2(z.z+dz*1.5)})}if(z.atk<=0){z.ac=b.npc?.15:rand(...U.rest)*(1-.5*th);z.tg=null}}
   // sight of the target, a few times a second
   if((z.lt=(z.lt??fr(id,.31)*.3)-dt)<0){z.lt=.28;z.los=bd<26&&W.ray({x:z.x,y:1,z:z.z},{x:dx,y:0,z:dz},bd)>=bd-.35;z.low=!z.los&&bd<18&&bd>2.4&&W.ray({x:z.x,y:1.75,z:z.z},{x:dx,y:0,z:dz},bd)>=bd-.35}
   // how it walks: some surge with every step, some drag a leg, some hold back and then come all at once
