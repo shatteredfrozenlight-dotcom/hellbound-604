@@ -22,8 +22,8 @@
 | Body movement (`src/moves.json`) | [Universal Animation Library 1 and 2](https://quaternius.com) by Quaternius | CC0 |
 | Window sections on the brick buildings (`src/kit.json`) | [Downtown City MegaKit](https://quaternius.com) by Quaternius | CC0 |
 | Scratches and wear on the guns (`src/arms.json`) | [Poly Haven](https://polyhaven.com): Metal Plate 02, Blue Metal Plate. The guns themselves are this project's own | CC0 |
-| Opening film (`src/film.webm`) | Drawn in [Blender](https://www.blender.org) with the game's own characters. Props and textures from [Poly Haven](https://polyhaven.com) (CC0), buildings from the Downtown City MegaKit by [Quaternius](https://quaternius.com) (CC0) |
-| The narrator of the opening film | An AI voice made with [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (OpenRAIL-M) through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0) |
+| Opening film (`src/film.webm`) | Drawn in [Blender](https://www.blender.org) with the game's own characters. Props and textures from [Poly Haven](https://polyhaven.com), buildings from the Downtown City MegaKit by [Quaternius](https://quaternius.com) | CC0 |
+| The narrator of the opening film | An AI voice made with [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx). No real person's voice was copied | OpenRAIL-M, Apache 2.0 |
 | Boss voices (`src/voice.json`), zombie voices (`src/sfx.json`) | Made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx), then reshaped with [WORLD](https://github.com/mmorise/World). Synthetic voices | Apache 2.0, MIT, BSD |
 | Guns, steps, blades, thunder (`src/sfx.json`) | Built from shaped noise by `tools/sound.py` | This project |
 | City blocks (`geo/blocks.json`) | City of Vancouver block outlines, taken from [visgl/deck.gl-data](https://github.com/visgl/deck.gl-data) | Contains information licensed under the Open Government Licence - Vancouver |

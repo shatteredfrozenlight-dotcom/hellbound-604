@@ -1,7 +1,7 @@
 import {build} from 'esbuild';import fs from 'fs';
 // "node build.mjs view out.js" bundles the character viewer that test/figures.py uses
 const [,,only,out]=process.argv;
-const r=await build({entryPoints:[`src/${only||'main'}.js`],bundle:true,minify:true,format:only?'iife':'esm',target:'es2022',write:false,legalComments:'eof',loader:{'.wasm':'binary'},external:['fs','path'],
+const r=await build({entryPoints:[only?.includes('/')?only:`src/${only||'main'}.js`],bundle:true,minify:true,format:only?'iife':'esm',target:'es2022',write:false,legalComments:'eof',loader:{'.wasm':'binary'},external:['fs','path'],
  // the texture unpacker is a plain script inside a package of modules: give it an export
  plugins:[{name:'basis',setup(b){b.onLoad({filter:/basis_transcoder\.js$/},a=>({contents:fs.readFileSync(a.path,'utf8').replace(/if \(typeof exports[\s\S]*$/,'')+'\nexport default BASIS;',loader:'js'}))}}]});
 if(only){fs.writeFileSync(out,r.outputFiles[0].text);process.exit()}

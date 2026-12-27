@@ -72,6 +72,12 @@ with sync_playwright() as p:
   g.click('#intro button') if how=='button' else g.evaluate('onBack()')
   check('Skip goes straight into the game: '+how,on and g.evaluate(IN) and not g.errs,[on,g.errs]);g.evaluate("localStorage.removeItem('hb_intro')");g.close()
  c.route('**/film.webm',lambda r:r.abort());g=cine();g.wait_for_function('!__fb.film.on',timeout=30000);check('a phone that cannot play the film still gets the game',g.evaluate(IN));c.close()
+ # the first minute of a new game, and running down an open street
+ g=fresh(b);g.evaluate('window.__stop=1');g.click('#go')
+ r=g.evaluate("""()=>{const f=__fb,P=f.P,z=[...f.Zs.values()].filter(z=>z.type<3).map(z=>{const x=z.x-P.x,w=z.z-P.z,d=Math.hypot(x,w);return[d,(-Math.sin(P.yaw)*x-Math.cos(P.yaw)*w)/d]});f.frame(.4);f.frame(.4);return{z,tip:document.querySelector('#toast').textContent}}""")
+ check('a new game starts with somebody folded in the road ahead, and says how to walk',len(r['z'])==3 and all(10<d<24 and a>.6 for d,a in r['z']) and 'thumb' in r['tip'],r)
+ r=[g.evaluate("""()=>{const f=__fb,P=f.P;let ahead=0,far=0,n=0;for(const z of[...f.Zs.values()])f.drop(z);f.stick.y=-1;f.stick.x=0;for(let x=110;x<235;x+=.16){P.x=x;P.z=144;P.y=0;P.yaw=-Math.PI/2;P.hp=100;f.frame(1/30);if(++n%30==0&&n>90){ahead+=[...f.Zs.values()].some(z=>z.type<3&&z.x-x>4&&Math.hypot(z.x-x,z.z-P.z)<36);far++}}f.stick.y=0;return ahead/far}""") for _ in range(3)]
+ check('running down Hastings there is nearly always someone close ahead',sum(r)/3>.78,r);check('no errors in the first minute',not g.errs,g.errs);g.context.close()
  # the four cities on real streets
  g=fresh(b);g.click('#go');fr(g,3)
  r=g.evaluate("""()=>{const f=__fb,W=f.W3,P=f.P,o=[];f.jobs.next=9999;for(const c of W.CITY){f.ride(4+c.i);for(let i=0;i<40;i++){P.inv=1e9;f.frame(.04)}const z=[...f.Zs.values()],own=z.filter(q=>q.f==3+c.i).length,near=z.every(q=>W.regionAt(q.x,q.z)==c.i),r=W.flow([{x:c.arr[0],z:c.arr[1]}],600),G=W.G,k=Math.floor((c.gate[1]-G.z0)/2)*G.w+Math.floor((c.gate[0]-G.x0)/2),walk=W.field[k]*2,goal=document.querySelector('#obj').textContent;

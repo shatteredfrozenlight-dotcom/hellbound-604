@@ -1,5 +1,12 @@
 # What's new
 
+## 0.27.1
+- The streets stay alive when you run. Zombies used to appear only behind you or out of sight, so a long open street could be empty for half a
+  minute. They are now ahead of you, and Hastings finally looks like Hastings. Later levels take a little more, so the game is as long as before.
+- A new game opens on somebody folded in the road, and tells you the controls as you need them.
+- The green marker no longer hides under the buttons, and Christmas bulbs are the size of bulbs when you walk past them.
+- A faulty message from another phone can no longer interrupt a sound.
+
 ## 0.27.0
 - A real opening film. A minute-long story about the hero, made for the game from scratch: the same alarm, a street full of people he knew, a man
   folded in half on the corner, the shutters coming down, what walks under the SkyTrain in Surrey, and the night he has had enough. It has a new
