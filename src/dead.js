@@ -45,7 +45,7 @@ const K_={
  up1:key(.92,{hips:[-.42,0,0],spine:[-.12,0,0],chest:[-.10,.12,0],head:[.45,0,0],shL:[2.15,0,-.12],shR:[1.85,0,.16],...both('el',.35,0,0),thL:[.95,0,-.06],knL:[-1.05,0,0],thR:[.1,0,.06],knR:[-.12,0,0],...both('ft',.1,0,0)}),
  over:key(.40,{hips:[-1.20,.1,.05],spine:[-.10,0,.1],chest:[.05,0,0],head:[.65,.2,0],shL:[1.75,0,-.3],shR:[1.25,0,.35],elL:[.25,0,0],elR:[.55,0,0],thL:[1.95,0,-.35],thR:[1.45,0,.3],knL:[-2.05,0,0],knR:[-1.75,0,0],...both('ft',-.2,0,0)}),
  fall:key(.80,{hips:[-.62,0,-.1],spine:[-.2,0,-.1],chest:[-.05,.2,0],head:[.5,0,.2],shL:[1.5,0,-.9],shR:[.9,0,1.1],...both('el',.3,0,0),thL:[1.2,0,-.1],knL:[-1.25,0,0],thR:[.55,0,.15],knR:[-1.1,0,0],...both('ft',.1,0,0)})};
-const RIN=[[0,K_.prone],[.34,K_.push],[.56,K_.four],[.76,K_.half]],SUP=[[0,K_.supine],[.36,K_.sit],[.62,K_.squat],[.80,K_.half]],OVR=[[0,K_.up1],[.26,K_.up1],[.42,K_.over],[.66,K_.over],[.80,K_.fall]];
+const RIN=[[0,K_.prone],[.34,K_.push],[.56,K_.four],[.76,K_.half]],SUP=[[0,K_.supine],[.36,K_.sit],[.62,K_.squat],[.80,K_.half]],OVR=[[0,K_.up1],[.12,K_.up1],[.32,K_.over],[.66,K_.over],[.80,K_.fall]];
 // put a body into key a, on its way to key b, at strength w over what it holds now
 function keyed(B,a,b,u,w){for(let i=0;i<16;i++){const o=i*4;Q.set(a.q[o],a.q[o+1],a.q[o+2],a.q[o+3]);if(u>0)Q.slerp(Q2.set(b.q[o],b.q[o+1],b.q[o+2],b.q[o+3]),u);const q=B[M.bones[i]].quaternion;w>=1?q.copy(Q):q.slerp(Q,w)}const h=B.hips.position,k=B.hips.userData.y/1.047;h.y=mix(h.y,mix(a.y,b.y,u)*k,w);h.z=mix(h.z,0,w)}
 function track(B,L,u,w){let i=0;while(i<L.length-1&&u>=L[i+1][0])i++;const a=L[i],b=L[i+1]||a;keyed(B,a[1],b[1],b==a?0:sm((u-a[0])/(b[0]-a[0])),w)}
@@ -108,19 +108,19 @@ export class Foes{
  fall(z,dx,dz,p=8,d){const l=hyp(dx,dz)||1;this.go(z,DOWN,d??rand(1.7,2.5),Math.atan2(dx,dz));z.sp0=p;z.ki=5;z.v=z.sv=0;if(this.c.near(z,34)){z.kx=z.kz=0}else{z.kx=dx/l*p*.6;z.kz=dz/l*p*.6}}
  slide(z,dt,r){z.x+=z.kx*dt;z.z+=z.kz*dt;const e=Math.exp(-5*dt);z.kx*=e;z.kz*=e;this.c.W3.collide(z,r,0,0)}
  // ---------- in the middle of something: true while that is all it can do
- busy(z,dt,ps,b,bd){if(!(z.mo>0))z.mo=0;else if(z.mo>CLIMB)this.room(z,this.c.D.ZT[z.type].r+.5);z.ki=Math.max(0,(z.ki||0)-dt);const st=z.mo;if(!st)return false;const c=this.c,W=c.W3,K=c.D.ZT[z.type];z.su+=dt;const u=z.su/z.sd;
+ busy(z,dt,ps,b,bd){if(!(z.mo>0))z.mo=0;else if(z.mo>DOWN&&z.mo!=CLIMB)this.room(z,this.c.D.ZT[z.type].r+.5);z.ki=Math.max(0,(z.ki||0)-dt);const st=z.mo;if(!st)return false;const c=this.c,W=c.W3,K=c.D.ZT[z.type];z.su+=dt;const u=z.su/z.sd;
   if(st==DOWN){z.v=z.sv=0;if(!z.doll)this.slide(z,dt,K.r*.8);if(u>=1){if(z.lost&3)this.go(z,0,0);else this.go(z,RISE,(z.type==1?1.15:z.type==2?1.9:1.6)*(1-.2*this.th))}return true}
   if(st==RISE){z.v=z.sv=0;this.slide(z,dt,K.r*.8);if(u>=1){this.go(z,0,0);z.ki=3.5;z.ac=.35}return true}
   if(st==CLIMB){z.v=0;const q=u<.28?.20*sm(u/.28):u<.74?mix(.20,.80,(u-.28)/.46):mix(.80,1,(u-.74)/.26);z.x=mix(z.c0,z.c2,q);z.z=mix(z.c1,z.c3,q);if(u>=1){this.go(z,0,0);z.kn=.65;z.cc=4;if(Math.random()<.14)this.fall(z,z.c2-z.c0,z.c3-z.c1,5,1)}return true}
   if(!b||c.dancing()){this.go(z,0,0);z.tg=null;return false}
   const dx=(b.x-z.x)/(bd||1),dz=(b.z-z.z)/(bd||1),off=angD(z.yaw,Math.atan2(-dx,-dz)),face=r=>{z.yaw+=cl(off,-r*dt,r*dt)},fx=-Math.sin(z.yaw),fz=-Math.cos(z.yaw);
   if(st==COIL){z.v=z.sv=0;if(u<.72)face(4);this.slide(z,dt,K.r*.8);if(u>=1){this.go(z,LUNGE,.44,z.yaw)}return true}
-  if(st==LUNGE){const sp=(z.type==1?10.5:8.6)*(1-.45*u*u),x=z.x,y=z.z;z.x+=fx*sp*dt;z.z+=fz*sp*dt;W.collide(z,K.r*.8,0,0);z.v=z.sv=sp*.5;if(bd<K.r+.72&&b.y<1.1){this.hit(z,b,1.25,fx*3,fz*3);this.go(z,0,0);z.kn=.6;z.ac=1;z.sv=0;return true}
+  if(st==LUNGE){const sp=(z.type==1?10.5:8.6)*(1-.45*u*u),x=z.x,y=z.z;z.x+=fx*sp*dt;z.z+=fz*sp*dt;this.room(z,K.r+.5);W.collide(z,K.r*.8,0,0);z.v=z.sv=sp*.5;if(bd<K.r+.72&&b.y<1.1){this.hit(z,b,1.25,fx*3,fz*3);this.go(z,0,0);z.kn=.6;z.ac=1;z.sv=0;return true}
    if(hyp(z.x-x,z.z-y)<sp*dt*.35||u>=1){z.lc=rand(4,7);if(Math.random()<.5)this.fall(z,fx,fz,6,rand(.9,1.4));else{this.go(z,0,0);z.kn=.9;z.ac=.7;z.sv=1}}return true}
   if(st==REACH){z.v=z.sv=0;face(2.4);this.slide(z,dt,K.r*.8);if(u>=1){const e=this.tk.get(b.id);if(bd<K.r+1.3&&Math.abs(off)<.75&&b.y<1&&e){e.g=rand(9,14)*(1-.3*this.th);this.go(z,HOLD,2.5);z.nt=.75;c.bc('zx',{k:'grab',to:b.id,id:z.id})}else{if(e)e.g=3;this.go(z,0,0);z.kn=.55;z.ac=.8}}return true}
   if(st==HOLD){z.v=z.sv=0;face(9);if(bd>1.15){z.x+=dx*2.5*dt;z.z+=dz*2.5*dt;W.collide(z,K.r*.8,0,0)}if((z.nt-=dt)<0){z.nt=.8;this.hit(z,b,.55)}if(u>=1||bd>2.7){if(u>=1)this.hit(z,b,.9);this.go(z,0,0);z.ac=1.6;z.kn=.4}return true}
   if(st==STAMP){z.v=z.sv=0;if(u<.8)face(2.6);this.slide(z,dt,K.r*.8);if(u>=1){this.go(z,CHARGE,cl((bd+5)/7.4,.7,1.9),z.yaw);z.hs=0}return true}
-  if(st==CHARGE){const sp=7.4*Math.min(1,.4+z.su*2.4),x=z.x,y=z.z;if(!z.hs)z.yaw+=cl(off,-.35*dt,.35*dt);z.x+=fx*sp*dt;z.z+=fz*sp*dt;W.collide(z,K.r*.8,0,0);z.v=z.sv=sp*.62;
+  if(st==CHARGE){const sp=7.4*Math.min(1,.4+z.su*2.4),x=z.x,y=z.z;if(!z.hs)z.yaw+=cl(off,-.35*dt,.35*dt);z.x+=fx*sp*dt;z.z+=fz*sp*dt;this.room(z,K.r+.5);W.collide(z,K.r*.8,0,0);z.v=z.sv=sp*.62;
    if(!z.hs&&bd<K.r+.85&&b.y<1.3){z.hs=1;this.hit(z,b,1.35,fx*13,fz*13)}
    for(const o of c.Zs.values())if(o!=z&&o.type<2&&!o.ch&&!(o.fz>0)&&o.mo!=DOWN&&o.f!=5){const ox=o.x-z.x,oz=o.z-z.z,l=hyp(ox,oz);if(l<K.r+.62&&ox*fx+oz*fz>0){const s=ox*fz-oz*fx>0?1:-1;this.fall(o,fx+fz*s*.8,fz-fx*s*.8,10)}}
    if(hyp(z.x-x,z.z-y)<sp*dt*.4){this.go(z,0,0);z.kn=1.9;z.ac=1.4;z.lc=rand(8,12);c.bc('zx',{k:'bump',x:r2(z.x+fx*.8),z:r2(z.z+fz*.8)})}else if(u>=1){this.go(z,0,0);z.kn=.7;z.ac=.9;z.lc=rand(7,11);z.sv=1}return true}
@@ -200,7 +200,7 @@ export class Foes{
  // ---------- a horde night: it builds, breaks over you, lets you breathe, and comes back worse
  phase(){const e=this.c.ev;if(e.k!='horde')return-1;const u=1-e.t/this.c.D.EV.horde.d;return u<.18?0:u<.47?1:u<.64?2:3}
  tide(){const g=this.lv<5?.7:1;return[8,19,-40,25][Math.max(0,this.phase())]*g}
- horde(dt,host){const c=this.c,p=this.phase();if(p==this.ph)return;this.ph=p;if(p<0)return;if(c.playing())c.toast(['','Here they come','A breather. Reload.','That was the small half'][p]||'They are waking up',2400);if(p==1||p==3){c.snd('howl',c.P.x+20,c.P.z,.7);c.bump(.25);if(host)for(const q of c.crowd()){const a=q.yaw+rand(-.6,.6)+(p==3?PI:0);this.swarm(q,a,p==3?9:7);if(p==3)this.swarm(q,a+PI*.75,6)}if(p==3)this.next=Math.min(this.next,1)}else if(p==2)c.snd('groan')}
+ horde(dt,host){const c=this.c,p=this.phase();if(p==this.ph)return;this.ph=p;if(p<0)return;if(c.playing())c.toast(['','Here they come','A breather. Reload.','That was the small half'][p]||'They are waking up',2400);if(p==1||p==3){c.snd('howl',c.P.x+20,c.P.z,.7);c.bump(.25);if(host)for(const q of c.crowd()){const a=q.yaw+rand(-.6,.6)+(p==3?PI:0);this.swarm(q,a,p==3?11:7);if(p==3)this.swarm(q,a+PI*.75,8)}if(p==3)this.next=Math.min(this.next,1)}else if(p==2)c.snd('groan')}
  // a pack from one side. a is the way they come from
  swarm(p,a,n){const c=this.c,R=c.reach(),W=c.W3;for(let t=0;t<160&&n>0&&R.n&&c.Zs.size<(c.low?38:54);t++){const[x,z]=W.cell(R.at(Math.random()*R.n|0)),d=hyp(x-p.x,z-p.z);if(d<17||d>36||Math.abs(angD(a,Math.atan2(-(x-p.x),-(z-p.z))))>.75||W.inDock(x,z,8))continue;const f=W.faction(x,z),q=c.apart(c.mkZ(c.newId(),Math.random()<.24+.12*this.th?1:0,x,z,f<0?0:f));q.wt=.05+Math.random()*.7;c.Zs.set(q.id,q);n--}}
  // ---------- the wire. Four numbers a zombie, left out when they are all nothing
@@ -248,7 +248,7 @@ export class Foes{
    for(const k of[-1,1]){const n=k<0?'L':'R',c_=Math.cos(p+(k<0?0:PI)),l=Math.max(0,Math.sin(p+(k<0?0:PI)))*w,s=k<0?-1:1;o('sh'+n,mix(1.25,1.25+.70*c_,w)+.35*l+at*(k<0?1.0:.3),0,s*(.34+.3*l));o('el'+n,.55-.40*c_*w+.35*l-at*.4);o('h'+n,-.35);o('th'+n,.02+.05*a*k*w,0,s*(.10+.05*Math.sin(p*.5+k)));o('kn'+n,-.10-.10*(1+a*k)*w);o('ft'+n,-1.05)}fit(R);return}
   const k=sm(u/.35);
   if(st==COIL){crouch(B,.72*k);add(B.spine,-.16*k);add(B.chest,-.10*k);add(B.head,.95*k);for(const n of['L','R']){const s=n=='L'?-1:1;to(B['sh'+n],-.75,0,s*.55,k);to(B['el'+n],1.45,0,0,k)}B.hips.position.x+=.012*Math.sin(t*46)*k}
-  else if(st==LUNGE){const a=Math.sin(u*PI);add(B.hips,-.52);add(B.spine,-.12);add(B.head,.62);B.thL.rotation.x+=.95;B.knL.rotation.x-=.55;B.thR.rotation.x-=.10;B.knR.rotation.x-=.45;B.hips.position.y+=.14*a-.05;for(const n of['L','R']){const s=n=='L'?-1:1;B['sh'+n].rotation.set(2.25,0,s*.22);B['el'+n].rotation.set(.28,0,0);B['h'+n].rotation.set(-.55,0,0)}}
+  else if(st==LUNGE){const a=Math.sin(u*PI);add(B.hips,-.42);add(B.chest,.24);add(B.head,.95);B.thL.rotation.x+=.95;B.knL.rotation.x-=.55;B.thR.rotation.x-=.10;B.knR.rotation.x-=.45;B.hips.position.y+=.14*a-.05;for(const n of['L','R']){const s=n=='L'?-1:1;B['sh'+n].rotation.set(2.25,0,s*.22);B['el'+n].rotation.set(.28,0,0);B['h'+n].rotation.set(-.55,0,0)}}
   else if(st==REACH){crouch(B,.26*k);add(B.spine,.10*k);add(B.chest,.14*k);add(B.head,.2*k,0,.18*Math.sin(t*9)*k);for(const n of['L','R']){const s=n=='L'?-1:1;to(B['sh'+n],1.35-.5*(1-u),0,s*mix(1.25,.70,sm((u-.6)/.4)),k);to(B['el'+n],.55,0,0,k);to(B['h'+n],-.5,0,0,k)}}
   else if(st==HOLD){const j=Math.sin(t*15);crouch(B,.16);to(B.hips,-.20,0,0,.8);to(B.spine,-.14+.05*j,0,0,.85);to(B.chest,-.10,.10*j,0,.85);B.head.rotation.set(.22+.30*Math.sin(t*11),.22*Math.sin(t*7),.25*Math.sin(t*5.5));for(const n of['L','R']){const s=n=='L'?-1:1;B['sh'+n].rotation.set(1.72+.06*j*s,0,-s*.16);B['el'+n].rotation.set(.42,0,0);B['h'+n].rotation.set(-.7,0,0)}}
   else if(st==STAMP){crouch(B,.50*k);add(B.spine,-.28*k);add(B.chest,-.20*k,.42*k);add(B.head,.55*k,-.4*k);const f=Math.max(0,Math.sin(u*PI*5));B.thR.rotation.x+=.5*f*k;B.knR.rotation.x-=.9*f*k;to(B.shR,.75,0,.35,k);to(B.elR,1.9,0,0,k);to(B.shL,-.7,0,-.5,k);to(B.elL,.9,0,0,k)}
