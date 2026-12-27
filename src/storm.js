@@ -81,7 +81,7 @@ export class Storm{
   const wet=opt.rain!==false&&!o.snow;X.rain.next=w.rain<.02?0:w.rain;const g=this.gust=w.wind*(1+.45*sin(this.t*.53)+.3*sin(this.t*1.31+1));X.rain.blow(g,wet?w.heavy:0,this.e,dt*(1-o.hold));
   // ---- lightning: in linked games every phone reads the same dice off the same clock
   const q=this.clock(),sl=floor(q/9);if(sl!=this.slot){this.slot=sl;const r=h1(sl);this.go=0;if(wet&&o.play&&!P.cast&&r<w.bolt*.85)this.go=q+h1(sl+.5)*4}
-  if(this.go&&q>this.go){this.go=0;const n=h1(sl+.21);this.strike((n-.5)*1.7,1100+h1(sl+.77)*3600)}
+  if(this.go&&q>this.go){this.go=0;if(wet&&o.play){const n=h1(sl+.21);this.strike((n-.5)*1.7,1100+h1(sl+.77)*3600)}}
   // once a storm, one comes down in the street, and the lights go with it
   if(p[0]!='storm')this.hitS=0;else if(!this.hitS&&w.bolt>.8&&wet&&o.play&&!o.busy&&c.warden()&&(this.near-=dt)<0){this.near=2;const b=c.box();if(b){this.hitS=1;c.out({k:'bolt',i:b.i})}}
   let e=0;if(this.bt!=null){const t=this.bt+=dt;e=calm?.2*sin(min(1,t/1.5)*PI):t<.05?t/.05:max(exp(-(t-.05)*9),t>.17?.62*exp(-(t-.17)*4.2)*cl((t-.17)/.05):0);e*=this.bp;const B=this.bolt;B.m.visible=t<.75&&!calm||calm&&t<1.2;B.u.uG.value=cl(t/.055)*1.05;B.u.uK.value=calm?e*1.6:min(1.25,e*1.3);if(t>1.6){this.bt=null;B.m.visible=false;e=0}}this.e=e;
