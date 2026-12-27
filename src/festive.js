@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 const MX=1500;
-export const season=(d=new Date())=>{const m=d.getMonth(),q=d.getDate();return m==11&&q>=10||m==0&&q<=2};
+export const season=(d=new Date())=>{const m=d.getMonth(),q=d.getDate();return m==11&&q>=10&&q<=26};
 const tint=(g,c)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,a=new Float32Array(n*3),k=new T.Color(c);for(let i=0;i<n;i++)a.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g};
 export class Festive{constructor(scene){this.scene=scene;this.on=false;this.at=[1e9,0]}
  build(){// a cone that flops over, a fur brim and a pompom

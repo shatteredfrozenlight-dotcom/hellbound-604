@@ -1,5 +1,9 @@
 # What's new
 
+## 0.29.1
+- Christmas is over: the snow, coloured lights and Santa hats are gone. They come back by themselves from December 10 to 26, or any time with Holiday
+  mode in Settings.
+
 ## 0.29.0
 - Levels are a real climb now. Level 50 takes about seven times the experience it did, and level 10 about four times. Fold labs, calls for help and
   bosses pay much more than they used to, so the quick way up is through the city, not round in circles. Nobody loses a level.
