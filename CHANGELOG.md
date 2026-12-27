@@ -1,5 +1,8 @@
 # What's new
 
+## 0.27.2
+- The first zombies you meet in Richmond, Burnaby, Surrey or North Vancouver are now always that city's own.
+
 ## 0.27.1
 - The streets stay alive when you run. Zombies used to appear only behind you or out of sight, so a long open street could be empty for half a
   minute. They are now ahead of you, and Hastings finally looks like Hastings. Later levels take a little more, so the game is as long as before.

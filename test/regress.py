@@ -23,8 +23,11 @@ with sync_playwright() as p:
  g=fresh(b,None,'{"sens":"x","q":"ultra","vol":null}');check('damaged settings load',bool(g) and not g.errs);g.context.close()
  g=fresh(b);g.click('#go');fr(g,3);g.evaluate("__fb.gain(320)");g.reload();g.wait_for_function('window.__fb');g.evaluate('window.__stop=1');g.click('#go');fr(g,3)
  check('unclaimed upgrade survives a restart',g.evaluate("!!__fb.offer"));g.evaluate("__fb.choose(0)")
- g.evaluate("(()=>{"+RIDE%(3,3)+"const z=f.mkZ(1,3,A.x,A.z,3);z.hp=z.max=9e3;z.act='deal';z.fight=1;z.qd=9;z.q=0;f.Zs.set(1,z);f.frame(.02);f.gain(700);f.H.boss({k:'deal',f:3,i:0,j:1,x:z.x,z:z.z},f.net.id);f.choose(2)})()");g.wait_for_timeout(700)
- check('upgrade choice comes back after a boss deal',g.evaluate("!!__fb.offer&&!__fb.offer.deal"));g.evaluate("while(__fb.offer)__fb.choose(0)")
+ g.evaluate("(()=>{"+RIDE%(3,3)+"const z=f.mkZ(1,3,A.x,A.z,3);z.hp=z.max=9e3;z.act='deal';z.fight=1;z.qd=9;z.q=0;f.Zs.set(1,z);f.frame(.02);f.gain(700);f.H.boss({k:'deal',f:3,i:0,j:1,x:z.x,z:z.z},f.net.id);f.choose(2)})()")
+ for _ in range(50):# it comes back after a short pause; a busy machine may need longer
+  if g.evaluate("!!__fb.offer"):break
+  g.wait_for_timeout(200)
+ check('upgrade choice comes back after a boss deal',g.evaluate("!!__fb.offer&&!__fb.offer.deal"),g.evaluate("[!!__fb.offer,__fb.S.lvl,__fb.S.xp,__fb.S.up,__fb.dead]"));g.evaluate("while(__fb.offer)__fb.choose(0)")
  r=g.evaluate("(()=>{"+RIDE%(1,1)+"const z=f.mkZ(1,3,A.x,A.z,1);z.hp=5e3;z.max=9e3;z.act='';f.Zs.set(1,z);const s=new Set();for(let i=0;i<1000;i++){f.P.inv=1e9;f.frame(.04);const b=f.Zs.get(1);if(b)s.add(b.act)}return[...s]})()")
  check('a boss handed over by a leaving host still attacks',len([a for a in r if a in('throw','slam','charge','swipe','dance')])>2,r)
  g.evaluate("__fb.ride(0)");fr(g,30);r=g.evaluate("(()=>{const f=__fb;const i=f.X.R.info.memory;const go=()=>{for(let k=0;k<100;k++){f.nextGun();f.frame(.016);if(k%9==0)f.render()}f.render();return i.geometries};go();go();const a=go();return go()-a})()");check('switching guns does not leak',r<8,r)
