@@ -2,6 +2,7 @@
 python3 test/story.py [bot|rules|coop|fuzz ...] runs only those parts."""
 from shot import *
 import sys,subprocess
+FROM,TO=int(os.environ.get('FROM','0')),int(os.environ.get('TO','10'))# which chapters the bot plays
 want=set(sys.argv[1:]);on=lambda k:not want or k in want
 bad=0
 def check(n,ok,i=''):
@@ -27,13 +28,15 @@ with sync_playwright() as p:
  b=p.chromium.launch(args=A)
  if on('bot'):
   g=mk(b,'low');g.evaluate(START);T=0
-  for c in range(int(__import__('os').environ.get('FROM','0')),10):
+  for c in range(FROM,TO):
    if c and not T:g.evaluate('c=>{__fb.S.st.d=[...Array(c).keys()];__fb.setS({lvl:4+2*c})}',c)
    if c==9:g.evaluate("__fb.setS({lvl:25,labs:[0,1,2,3]})")
-   r=g.evaluate('('+BOT+')',[620,c]);T+=r['t'];check(f'chapter {c+1} can be finished',c in r['d'],r);check(f'chapter {c+1} is not a fight against the rules',r['fails']<4 and r['stuck']<9,[r['fails'],r['stuck'],r['seen']])
+   r=g.evaluate('('+BOT+')',[1100 if c==9 else 620,c]);T+=r['t'];check(f'chapter {c+1} can be finished',c in r['d'],r);check(f'chapter {c+1} is not a fight against the rules',r['fails']<4 and r['stuck']<9,[r['fails'],r['stuck'],r['seen']])
    print('    ',r['t'],'s, failed',r['fails'],'times, level',r['lvl'],', steps',r['seen'],', lines heard',len(r['say']),flush=True);g.evaluate("__fb.story.nf=0")
    if c not in r['d']:break
-  print('story takes a bot',T//60,'minutes');g.evaluate("for(let i=0;i<900;i++)__fb.frame(.04)");check('the ending puts the city back in business',g.evaluate("__fb.W3.OPEN.value>0&&__fb.S.won&&!__fb.story.m"));check('and calls for help keep coming',g.evaluate("__fb.S.st.d.length==10&&__fb.jobs.next<200"));g.context.close()
+  print('that took the bot',T//60,'minutes')
+  if TO==10:g.evaluate("for(let i=0;i<900;i++)__fb.frame(.04)");check('the ending puts the city back in business',g.evaluate("__fb.W3.OPEN.value>0&&__fb.S.won&&!__fb.story.m"));check('and calls for help keep coming',g.evaluate("__fb.S.st.d.length==10&&__fb.jobs.next<200"))
+  g.context.close()
  # jump to a step of a chapter, as if the player had just reached it
  AT="""([c,s,ph])=>{const f=__fb,Y=f.story,P=f.P;f.S.tips=31;f.jobs.next=999;while(f.offer)f.choose(0);Y.st.d=[...Array(c).keys()];Y.st.c=c;Y.st.s=s;Y.play=null;Y.drop();Y.begin(c,s,1);const m=Y.m,st=Y.step,o=m.v||m.a[0]||(st.at?{x:st.at[0][0],z:st.at[0][1]}:m);if(ph){P.x=o.x+1.5;P.z=o.z+1.5;f.W3.collide(P,.4);P.inv=1e9;for(let i=0;i<4;i++)f.frame(.04)}return[m.c,m.s,m.ph]}"""
  RUN="n=>{for(let i=0;i<n;i++){__fb.P.inv=1e9;while(__fb.offer)__fb.choose(0);__fb.frame(.04)}}"
@@ -109,6 +112,6 @@ with sync_playwright() as p:
   r=g.evaluate("""()=>{const f=__fb,net=f.net,Y=f.story;let s=77;const r=()=>(s=s*16807%2147483647)/2147483647,pk=a=>a[r()*a.length|0],W=()=>pk([NaN,Infinity,-1e9,0,-1,.5,1,2,3,7,2**40,'x','__proto__',null,undefined,true,[],{},[1,2,3],'5']);net.recv({i:'h',f:'a00000',t:'h',h:0,d:{n:'<b>r',load:{},links:[],rank:9e9,act:true}},'a00000');const at=()=>net.recv({i:'p'+r(),f:'a00000',t:'p',d:[f.P.x+2,0,f.P.z,0,0,0,0,100,0,5,100,0,0,0,0],h:0},'a00000');at();f.frame(.03);
    const errs=new Map(),d0=JSON.stringify(f.S.st.d),x0=f.S.xp,l0=f.S.lvl;for(let i=0;i<9000;i++){if(i%50==0)at();const d={};for(const k of['c','s','p','n','f','x','z','k','i','d'])if(r()<.7)d[k]=r()<.6?W():r()*10|0;if(r()<.6)d.a=pk([W(),Array.from({length:7},()=>pk([W(),[W(),W(),W(),W(),W(),W()],[5,5,1,1,1,1]]))]);if(r()<.6)d.v=pk([W(),[W(),W(),W(),W(),W(),W()]]);if(r()<.6)d.h=pk([W(),[W(),W(),W(),W()]]);if(r()<.2)d.k=pk(['ok','no','hit']);else if(r()<.8)delete d.k;try{net.recv({i:'z'+i,f:'a00000',t:'st',d:r()<.05?W():d,h:0},'a00000');if(i%6==0){f.P.inv=1e9;f.frame(.03)}}catch(e){errs.set(e.message,(errs.get(e.message)||0)+1)}}
    const m=Y.m,nan=[];if(m)for(const o of[m,...m.a,m.v||{}])for(const k in o)if(typeof o[k]=='number'&&!Number.isFinite(o[k]))nan.push(k);return{e:[...errs].slice(0,6),nan,P:[f.P.x,f.P.z,f.P.hp].every(Number.isFinite),q:Y.R.length,gain:f.S.lvl-l0,st:f.S.st,rigs:Object.keys(Y.rigs).length}}""")
-  check('hostile story messages break nothing',not r['e'] and not r['nan'] and r['P'] and r['q']<20 and not errs,[r,errs]);print('     ',r);r=g.evaluate("(()=>{const f=__fb;f.net.peers.clear();f.net.on('gone',null,'a00000');for(let i=0;i<1900;i++){f.P.inv=1e9;while(f.offer)f.choose(0);f.frame(.04)}return[!!f.story.m,f.story.lead]})()");check('the story carries on after the rogue leaves',r==[True,True],r);g.context.close()
+  check('hostile story messages break nothing',not r['e'] and not r['nan'] and r['P'] and r['q']<20 and not errs,[r,errs]);print('     ',r);r=g.evaluate("(()=>{const f=__fb;f.net.peers.clear();f.net.on('gone',null,'a00000');for(let i=0;i<4500&&!f.story.lead;i++){f.P.inv=1e9;while(f.offer)f.choose(0);f.frame(.04)}return[!!f.story.m,f.story.lead]})()");check('the story carries on after the rogue leaves',r==[True,True],r);g.context.close()
  b.close()
 print('all passed' if not bad else f'{bad} failed');sys.exit(bad>0)

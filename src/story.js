@@ -291,7 +291,8 @@ export class Story{
   this.crew();let m=this.m;if(this.fin&&!this.R.length&&!this.now)this.end();
   if(!m){if(!this.R.length&&(this.gap-=dt)<=0&&!c.dead()&&!c.menu()){this.gap=1;const i=this.play??this.next();if(i>=0){const o=this.st;this.begin(i,this.play==null&&o.c==i?o.s:0)}}return}
   const s=this.step;m.t+=dt;
-  if(m.ph)c.quiet();
+  // in the middle of a chapter nobody else rings, unless you have clearly gone off to do something else
+  if(m.ph||m.s&&!s.soft&&m.t<150)c.quiet();
   if(!this.lead){m.seen+=dt;m.age+=dt;this.mirror(m,dt);
    // the one in charge has gone quiet: the lowest name still here carries on from what everybody saw
    if(m.age>2.5){let id=c.net.id;for(const p of this.cr)if(p.id&&p.id<id)id=p.id;if(!c.together(m.by)&&s.p!=c.here()||m.age>7){this.drop();this.R.length=0;this.gap=2;return}if(id==c.net.id&&s.p==c.here()){m.by=id;m.w=2;for(const a of m.a)a.tx=null;if(m.v)m.v.tx=null;if(s.w&&!m.v)m.u=m.f*s.w.n;if(s.k=='escort')m.w0=null}}}

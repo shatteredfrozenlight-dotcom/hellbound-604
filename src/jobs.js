@@ -27,7 +27,7 @@ export class Jobs{
  kill(x,z){const j=this.j;if(j?.k=='rescue'&&j.st&&h2(x,z,j.x,j.z)<26&&--j.n<=0)this.end(true)}
  wave(n,r0=9,r1=20){this.c.wave(this.j.x,this.j.z,n,r0,r1)}
  update(dt){const c=this.c,P=c.P;if(this.bye&&(this.bye.t-=dt)<=0)this.bye=null;
-  if(this.j?!c.alive():!c.free()){if(this.j)this.end(false);this.next=Math.max(this.next,25);return}
+  if(this.j?!c.alive()||c.W3.placeAt(P.x,P.z)!=c.W3.placeAt(this.j.x,this.j.z):!c.free()){if(this.j)this.end(false);this.next=Math.max(this.next,25);return}
   if(!this.j){if((this.next-=dt)<=0){this.next=12;this.start()}return}
   const j=this.j,s=j.sv,d=h2(P.x,P.z,j.x,j.z);if((j.t-=dt)<=0){c.toast(s?'You were too late':'The block is lost',2800);this.end(false);return}
   if(!j.st&&d<(j.k=='rescue'?30:j.k=='hold'?9:3.4)){j.st=1;if(j.k=='rescue'){this.wave(7,3,13);c.toast('Clear them out!',2200)}if(j.k=='hold'){this.wave(4);j.w=7;c.toast('Hold it!',2200)}if(j.k=='escort')c.toast(`Take them to ${j.to.n} station`,3400)}
