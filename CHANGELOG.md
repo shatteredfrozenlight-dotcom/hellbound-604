@@ -1,5 +1,11 @@
 # What's new
 
+## 0.28.0
+- The sword's energy is now made of the same magic as the spirit bear: mist in the colour of your aura, veins of light running through it, and edges
+  that fray and drift away. The blade itself glows with it while a combo is alive, and motes of light hang in the air where it has been.
+- Reloading is done by hand. The left hand pulls the magazine, takes it to the belt, brings a fresh one up, and racks the action if the gun was empty.
+  The shotgun is fed one shell at a time. You see it in first person, from behind, and on your friends in co-op, with the sounds to match.
+
 ## 0.27.2
 - The first zombies you meet in Richmond, Burnaby, Surrey or North Vancouver are now always that city's own.
 

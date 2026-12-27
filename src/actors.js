@@ -2,6 +2,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {frosty} from './world.js';
 import {COATS,HAIRS,AURAS} from './data.js';
+import {SPIRIT} from './force.js';
 import {skin,piece} from './arms.js';
 import {ice,crystal,splinter,rake} from './ice.js';
 const EDGE={katana:[[0.16,0.0164],[0.2072,0.0172],[0.2544,0.018],[0.3016,0.018],[0.3488,0.0177],[0.396,0.0174],[0.4432,0.0158],[0.4904,0.0142],[0.5376,0.0122],[0.5848,0.0095],[0.632,0.0068],[0.6792,0.0018],[0.7264,-0.0032],[0.7736,-0.0089],[0.8208,-0.0146],[0.868,-0.0365]],axe:[[0.4861,0.236],[0.5002,0.2393],[0.5142,0.242],[0.5283,0.2438],[0.5424,0.2447],[0.5565,0.2447],[0.5705,0.2435],[0.5846,0.2417],[0.5987,0.2392],[0.6128,0.2356],[0.6268,0.2317],[0.6409,0.2267]]};// where each cutting edge runs, measured off the scans: height, reach
@@ -61,14 +62,28 @@ export class FX{constructor(scene){this.scene=scene;const N=this.N=700;this.p=[]
   this.spikes=this.spikes.filter(s=>(s.t+=dt)<s.life);this.spikes.forEach((s,i)=>{const g=clamp(s.t/.16),e=clamp((s.life-s.t)/.8),k=Math.max(.001,(1-Math.pow(1-g,3))*e);this.M.compose(this.v.set(s.x,-.05,s.z),this.q.setFromEuler(this.e.set(s.rx,s.w*5,s.rz)),this.s.set(s.w*Math.min(1,k*1.5),s.h*k,s.w*Math.min(1,k*1.5)));this.sp.setMatrixAt(i,this.M)});this.sp.count=this.spikes.length;this.sp.instanceMatrix.needsUpdate=true;
   this.tr=this.tr.filter(t=>{if((t.t-=dt)<=0){this.scene.remove(t.m);return false}return true})}}
 
-// The arc a blade leaves: a bright cutting edge at the tip, frost streaming back along the swing, thinning to a crescent as it dies.
-// Smoothed between frames, so it stays round on a slow phone
-export class Trail{constructor(scene){const N=this.N=64,g=new T.BufferGeometry();this.P=new Float32Array(N*6);this.A=new Float32Array(N*6);g.setAttribute('position',new T.BufferAttribute(this.P,3));g.setAttribute('a',new T.BufferAttribute(this.A,3));const I=[];for(let i=0;i<N-1;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(I);this.g=g;this.d=0;
-  this.u={uC:{value:new T.Color()},uK:{value:1},uT:{value:0}};this.m=new T.Mesh(g,new T.ShaderMaterial({uniforms:this.u,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:2,toneMapped:false,vertexShader:'attribute vec3 a;varying vec3 v;void main(){v=a;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:`varying vec3 v;uniform vec3 uC;uniform float uK,uT;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-   void main(){float l=v.x,y=v.y,s=v.z;float in_=mix(.86,.10,l*l*(3.-2.*l));if(y<in_)discard;float w=(y-in_)/(1.-in_);
-    float st=n(vec2(y*46.,s*2.2+uT))*.6+n(vec2(y*110.,s*5.+uT*2.))*.4;st=smoothstep(.30,.85,st+w*.30);
-    float edge=smoothstep(.090,.0,abs(y-.955))*l,core=smoothstep(.026,.0,abs(y-.965))*l*l,lead=smoothstep(.90,1.,l);
-    vec3 c=uC*st*w*w*l*.50+uC*edge*1.0+vec3(1.4,1.8,2.1)*core*1.5+(uC*.9+.5)*lead*smoothstep(.2,1.,w)*.26;gl_FragColor=vec4(c*uK*smoothstep(0.,.10,l),1.);}`}));this.m.frustumCulled=false;this.m.renderOrder=41;scene.add(this.m);this.s=[]}
- update(dt,o,on,tip,col,k=1){this.u.uT.value+=dt;for(const q of this.s)q.l-=dt*4.6;this.s=this.s.filter(q=>q.l>0);if(on){o.updateWorldMatrix(true,false);const m=o.matrixWorld,a=new T.Vector3(0,.16*tip,0).applyMatrix4(m),b=new T.Vector3(0,tip,0).applyMatrix4(m),p=this.s[0];if(p)this.d+=Math.hypot(b.x-p.b[0],b.y-p.b[1],b.z-p.b[2]);this.s.unshift({a:a.toArray(),b:b.toArray(),l:1,d:this.d});if(this.s.length>28)this.s.pop();this.tip=b}else this.tip=null;
-  const S=this.s,L=S.length;this.m.visible=L>1;if(L<2)return;this.u.uC.value.set(col).multiplyScalar(1.15);this.u.uK.value=k;const cr=(p,q,r,s,t)=>.5*(2*q+(r-p)*t+(2*p-5*q+4*r-s)*t*t+(3*q-p-3*r+s)*t*t*t);for(let i=0;i<this.N;i++){const u=i/(this.N-1)*(L-1),j=Math.min(L-2,u|0),t=u-j,q0=S[Math.max(0,j-1)],q1=S[j],q2=S[j+1],q3=S[Math.min(L-1,j+2)],l=q1.l+(q2.l-q1.l)*t,d=q1.d+(q2.d-q1.d)*t;for(let n=0;n<3;n++){this.P[i*6+n]=cr(q0.a[n],q1.a[n],q2.a[n],q3.a[n],t);this.P[i*6+3+n]=cr(q0.b[n],q1.b[n],q2.b[n],q3.b[n],t)}this.A.set([l,0,d,l,1,d],i*6)}this.g.attributes.position.needsUpdate=this.g.attributes.a.needsUpdate=true}}
+// The arc a blade leaves: aura torn off the steel. It billows outward, veins of light run through it, and it frays into nothing. The steel itself
+// wears a thin sheath of the same light. Smoothed between frames, so it stays round on a slow phone. Two strips take turns, so that one swing
+// can still be fading while the next begins.
+class Strip{constructor(scene){const N=this.N=80,g=new T.BufferGeometry();this.P=new Float32Array(N*6);this.A=new Float32Array(N*8);g.setAttribute('position',new T.BufferAttribute(this.P,3));g.setAttribute('a',new T.BufferAttribute(this.A,4));const I=[];for(let i=0;i<N-1;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}g.setIndex(I);this.g=g;this.d=Math.random()*40;this.s=[];
+  this.u={uC:{value:new T.Color()},uK:{value:1},uT:{value:0}};this.m=new T.Mesh(g,new T.ShaderMaterial({uniforms:this.u,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:2,toneMapped:false,vertexShader:'attribute vec4 a;varying vec4 v;void main(){v=a;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:`varying vec4 v;uniform vec3 uC;uniform float uK,uT;${SPIRIT}
+   void main(){float l=clamp(v.x,0.,1.),y=v.y,o=1.-l;vec2 m=spirit(vec2(v.z*1.15-o*.5,y*2.1-o*.9),uT*1.5);
+    float outer=smoothstep(1.,.70+.18*m.x,y+(m.x-.5)*.30),inner=smoothstep(.06+.62*o*o,.86,y+(m.x-.5)*.45),wear=smoothstep(o*1.05-.30,o*1.05+.12,m.x+.12);
+    float d=outer*inner*wear*smoothstep(0.,.12,l)*smoothstep(0.,1.,v.w+(m.x-.5)*.8);if(d<.004)discard;float lead=smoothstep(.80,1.,l);
+    vec3 c=mix(sec(uC),uC,smoothstep(.25,.75,m.x+.25*l))*d*(.16+1.0*m.x*m.x)+(uC*1.15+.28)*m.y*d*(.35+.75*l)+(uC*.8+.30)*lead*d*.30;gl_FragColor=vec4(c*uK,1.);}`}));this.m.frustumCulled=false;this.m.renderOrder=41;this.m.visible=false;scene.add(this.m)}
+ push(a,b){const p=this.s[0];if(p)this.d+=Math.hypot(b.x-p.b[0],b.y-p.b[1],b.z-p.b[2]);this.s.unshift({a:a.toArray(),b:b.toArray(),l:1,d:this.d});if(this.s.length>60)this.s.pop()}
+ update(dt,col,k){this.u.uT.value+=dt;for(const q of this.s)q.l-=dt*2.7;while(this.s.length&&this.s[this.s.length-1].l<=0)this.s.pop();const S=this.s,L=S.length;this.m.visible=L>1;if(L<2)return;this.u.uC.value.set(col).multiplyScalar(1.1);this.u.uK.value=k;
+  const cr=(p,q,r,s,t)=>.5*(2*q+(r-p)*t+(2*p-5*q+4*r-s)*t*t+(3*q-p-3*r+s)*t*t*t),A=[0,0,0],B=[0,0,0];for(let i=0;i<this.N;i++){const u=i/(this.N-1)*(L-1),j=Math.min(L-2,u|0),t=u-j,q0=S[Math.max(0,j-1)],q1=S[j],q2=S[j+1],q3=S[Math.min(L-1,j+2)],l=q1.l+(q2.l-q1.l)*t,d=q1.d+(q2.d-q1.d)*t,o=1-l,w=.16+.34*o;for(let n=0;n<3;n++){A[n]=cr(q0.a[n],q1.a[n],q2.a[n],q3.a[n],t);B[n]=cr(q0.b[n],q1.b[n],q2.b[n],q3.b[n],t)}
+   // it billows: outward along the blade, and a little up
+   for(let n=0;n<3;n++){this.P[i*6+n]=A[n]+(n==1?o*o*.10:0);this.P[i*6+3+n]=B[n]+(B[n]-A[n])*w+(n==1?o*o*.16:0)}const f=(d-S[L-1].d)/1.1;this.A.set([l,0,d,f,l,1,d,f],i*8)}this.g.attributes.position.needsUpdate=this.g.attributes.a.needsUpdate=true}}
+export class Trail{constructor(scene){this.q=[new Strip(scene),new Strip(scene)];this.i=0;this.on=false;this.w=0;this.k=1;
+  // the sheath: a ribbon along the blade that always faces the viewer
+  const g=new T.BufferGeometry(),P=[],I=[],n=14;for(let i=0;i<=n;i++){P.push(0,i/n,0,1,i/n,0);if(i<n){const j=i*2;I.push(j,j+1,j+2,j+1,j+3,j+2)}}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);this.u={uC:{value:new T.Color()},uK:{value:0},uT:{value:0},uA:{value:new T.Vector3()},uB:{value:new T.Vector3()}};
+  this.b=new T.Mesh(g,new T.ShaderMaterial({uniforms:this.u,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:2,toneMapped:false,vertexShader:`varying vec2 v;uniform vec3 uA,uB;void main(){v=position.xy;vec3 d=normalize(uB-uA),p=mix(uA-d*.02,uB+d*.16,position.y),s=normalize(cross(d,cameraPosition-p));gl_Position=projectionMatrix*viewMatrix*vec4(p+s*(position.x*2.-1.)*.125,1.);gl_Position.z-=.0004*gl_Position.w;}`,
+   fragmentShader:`varying vec2 v;uniform vec3 uC;uniform float uK,uT;${SPIRIT}
+   void main(){float x=abs(v.x*2.-1.),y=v.y;vec2 m=spirit(vec2(v.x*1.5,y*3.4-uT*2.2),uT*1.4);float w=(.36+.55*m.x)*smoothstep(1.,.80,y)*smoothstep(0.,.10,y),d=smoothstep(w,w*.12,x);gl_FragColor=vec4((mix(sec(uC),uC,m.x*1.3)*d*(.10+.75*m.x)+(uC*1.1+.25)*m.y*d*.55)*uK,1.);}`}));this.b.frustumCulled=false;this.b.renderOrder=40;this.b.visible=false;scene.add(this.b);this.x=new T.Vector3();this.y=new T.Vector3()}
+ // o the weapon, on while it cuts, tip how long it is, sheath how strongly the steel glows
+ update(dt,o,on,tip,col,k=1,sheath=0){if(on&&!this.on)this.i^=1;this.on=on;if(on)this.k=k;this.w+=((on?1:sheath)-this.w)*(1-Math.exp(-dt*(on?24:5)));const a=this.x,b=this.y;this.tip=null;
+  if(on||this.w>.02){o.updateWorldMatrix(true,false);a.set(0,.16*tip,0).applyMatrix4(o.matrixWorld);b.set(0,tip,0).applyMatrix4(o.matrixWorld);this.u.uA.value.copy(a);this.u.uB.value.copy(b);this.u.uC.value.set(col).multiplyScalar(1.1);this.u.uT.value+=dt}this.b.visible=this.w>.02;this.u.uK.value=this.w*.9;
+  if(on){this.q[this.i].push(a,b);this.tip=b;this.hand=a}for(const s of this.q)s.update(dt,col,this.k)}}
