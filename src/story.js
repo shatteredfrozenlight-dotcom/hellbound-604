@@ -230,7 +230,7 @@ export class Story{
   if(st.apos&&!st.at)m.a=st.apos.map(p=>q0(...p));K[st.k].ini?.(m,st,this);if(m.v)this.drive(m,st);this.m=m;
   if(!s&&this.cardC!=c&&!soft){this.cardC=c;this.c.card(CH[c].t,'Chapter '+(c+1),1)}this.voice(m,st);this.tgSync()}
  voice(m,st){const k=m.c+'.'+m.s;if(this.said==k)return;this.said=k;this.R=this.R.filter(r=>!r.mid);if(st.in)this.say(st.in);const B=st.k=='ride'&&st.p>4?this.c.BOSS[st.p-4]:null;if(B&&this.c.S.lvl<B.lv-3&&!this.replay)this.say([['J','You could go now. You could also answer a few calls first, get stronger, and live. No rush.']])}
- say(L,mid){for(const[w,t]of L)if(this.R.length<16)this.R.push({w,t,mid})}
+ say(L,mid){for(const[w,t]of L)if(this.R.length<14)this.R.push({w,t,mid})}
  done(m,st){if(st.out)this.say(st.out);this.gh={m,s:st,t:0};const e=m.s>=CH[m.c].s.length-1;this.send({k:'ok',c:m.c,s:m.s});this.credit(m.c,m.s,e);if(!e)this.begin(m.c,m.s+1);else{this.old=null;this.m=null;this.play=null;this.gap=9}}
  credit(c,s,e){const o=this.st,C=this.c;if(e){const nu=!o.d.includes(c);if(nu){o.d.push(c);if(o.c==c)o.s=0;C.gain(Math.round(150*(1+.12*C.lv10())))}if(c<N-1){C.toast('Chapter done: '+CH[c].t,3400);C.snd('level')}C.drop(C.P.x+1.3,C.P.z);C.drop(C.P.x-1.3,C.P.z);if(c==N-1)this.fin=1}
   else if(!o.d.includes(c)&&(this.next()==c||this.lead)&&!(o.c==c&&o.s>s+1)){o.c=c;o.s=s+1;C.snd('pick')}C.save()}
@@ -280,7 +280,7 @@ export class Story{
   if(d.k!==undefined)return;const c=d.c,s=d.s;if(!Number.isInteger(c)||!Number.isInteger(s)||!CH[c]?.s[s]||c<0||s<0)return;const st=CH[c].s[s];if(!SHARE(st))return;
   // two people running something in one city: the lower name leads, the other joins in
   if(m&&m.by!=f&&(this.lead?m.ph>0&&this.c.net.id<f:m.age<2.5&&m.by<f))return;
-  const nu=!m||m.c!=c||m.s!=s||m.by!=f;if(nu){if(this.t-(this.nuT??-9)<.4)return;this.nuT=this.t;const was=m&&m.c==c&&m.by==f;this.old=null;m=this.m={c,s,by:f,t:0,ph:0,n:0,f:0,w:3,x:0,z:0,a:[],v:null,h:[],said:0,seen:was?1.2:0,age:0};K[st.k].ini?.(m,st,this);if(!was)this.c.toast(`${this.c.pl.get(f).n||'A friend'}: ${CH[c].t}`,2600);this.voice(m,st)}
+  const nu=!m||m.c!=c||m.s!=s||m.by!=f;if(nu){if(this.t-(this.nuT??-9)<.4)return;this.nuT=this.t;const was=m&&m.c==c&&m.by==f,same=m&&m.c==c&&m.s==s?m.seen:0;this.old=null;m=this.m={c,s,by:f,t:0,ph:0,n:0,f:0,w:3,x:0,z:0,a:[],v:null,h:[],said:0,seen:same?same:was?1.2:0,age:0};K[st.k].ini?.(m,st,this);if(!was)this.c.toast(`${this.c.pl.get(f).n||'A friend'}: ${CH[c].t}`,2600);this.voice(m,st)}
   m.age=0;m.ph=d.p?1:0;m.n=num(d.n,0,999);m.f=num(d.f,0,1);const ok=(x,z)=>{const q=this.c.place(x,z);return q==st.p};if(ok(num(d.x),num(d.z))){m.x=num(d.x);m.z=num(d.z)}const want=st.cast?st.cast.length:st.door?1:0;
   if(Array.isArray(d.a))for(let i=0;i<want;i++){const a=d.a[i];if(!Array.isArray(a)||!ok(num(a[0]),num(a[1])))continue;const o=m.a[i]??=q0(num(a[0]),num(a[1]));o.tx=num(a[0]);o.tz=num(a[1]);o.tw=num(a[2],-7,7);o.v=num(a[3],0,9);o.hp=num(a[4],0,1);o.p=num(a[5],0,5)|0}
   if(Array.isArray(d.v)&&(st.k=='tail'||st.k=='stop')&&ok(num(d.v[0]),num(d.v[1]))){const v=m.v;v.tx=num(d.v[0]);v.tz=num(d.v[1]);v.tw=num(d.v[2],-7,7);v.v=num(d.v[3],0,12);v.hp=num(d.v[4],0,1);v.u=num(d.v[5],0,st.w.n)}
@@ -294,7 +294,7 @@ export class Story{
   if(m.ph)c.quiet();
   if(!this.lead){m.seen+=dt;m.age+=dt;this.mirror(m,dt);
    // the one in charge has gone quiet: the lowest name still here carries on from what everybody saw
-   if(m.age>2.5){let id=c.net.id;for(const p of this.cr)if(p.id&&p.id<id)id=p.id;if(!c.together(m.by)&&s.p!=c.here()||m.age>7){this.drop();this.gap=2;return}if(id==c.net.id&&s.p==c.here()){m.by=id;m.w=2;for(const a of m.a)a.tx=null;if(m.v)m.v.tx=null;if(s.w&&!m.v)m.u=m.f*s.w.n;if(s.k=='escort')m.w0=null}}}
+   if(m.age>2.5){let id=c.net.id;for(const p of this.cr)if(p.id&&p.id<id)id=p.id;if(!c.together(m.by)&&s.p!=c.here()||m.age>7){this.drop();this.R.length=0;this.gap=2;return}if(id==c.net.id&&s.p==c.here()){m.by=id;m.w=2;for(const a of m.a)a.tx=null;if(m.v)m.v.tx=null;if(s.w&&!m.v)m.u=m.f*s.w.n;if(s.k=='escort')m.w0=null}}}
   else{const away=s.p!=null&&s.k!='boss'&&s.k!='ride'&&s.k!='level'&&c.here()!=s.p;
    if(away){if(m.ph){this.begin(m.c,m.s,1);return}m.f=0}
    else if(!s.skip||!c.S.bs.includes(s.skip)||this.replay){const r=!this.cr.length&&s.k!='boss'?0:K[s.k].run(this,m,s,dt);
