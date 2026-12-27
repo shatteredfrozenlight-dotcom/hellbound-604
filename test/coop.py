@@ -26,6 +26,8 @@ with sync_playwright() as p:
    P[0].wait_for_timeout(20)
  rnd(25);S="({w:__fb.isW(),z:__fb.Zs.size,pl:[...__fb.pl.values()].map(o=>o.n+':'+o.hp),k:__fb.S.kills,xp:__fb.S.xp})";print([g.evaluate(S) for g in P])
  P[0].evaluate('__fb.S.inf=[80,-70,-40]');rnd(6);print('each player keeps their own influence, and the others know it',[g.evaluate('[__fb.S.inf,[...__fb.pl.values()].map(o=>o.n+o.inf)]') for g in P]);P[0].evaluate('__fb.S.inf=[0,0,0]')
+ P[1].evaluate("__fb.S.pw=['orbit','cub'];__fb.load.abil='spears';__fb.P.cd=0;__fb.ability()");rnd(1);print("a friend's spears are in the air",[g.evaluate('__fb.powers.sp.length') for g in P]);P[1].evaluate("__fb.load.abil='storm';__fb.P.cd=0;__fb.ability();__fb.powers.show('dawn',__fb.P.x,0,__fb.P.z)");rnd(4)
+ r=[g.evaluate('[__fb.powers.cubs.size,__fb.powers.blades.count,__fb.powers.st.length]') for g in P];print("everyone sees a friend's cub, blades and storm",r);assert all(q[0]==1 and q[1]>=3 and q[2]==1 for q in r);P[1].evaluate("__fb.S.pw=[]");rnd(4);assert all(g.evaluate('__fb.powers.cubs.size')==0 for g in P)
  P[2].evaluate("()=>{for(const v of __fb.labs[1].v)__fb.isW()?__fb.H.dmg({id:v.id,d:999},__fb.net.id):__fb.net.send('dmg',{id:v.id,d:999})}");rnd(6);print('labs',[g.evaluate('[__fb.S.labs,__fb.S.xp,__fb.S.lvl]') for g in P])
  for i,g in enumerate(P):g.evaluate(f"__fb.setS({{lvl:50}});__fb.P.x=__fb.W3.LAIR.x-4;__fb.P.z=__fb.W3.LAIR.z+{i*2-2};__fb.P.inv=99;__fb.P.yaw=-1.57")
  rnd(60);print('boss',[g.evaluate("__fb.boss&&[__fb.boss.act,__fb.boss.hp|0,__fb.boss.x|0]") for g in P])

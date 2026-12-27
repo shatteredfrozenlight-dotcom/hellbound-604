@@ -86,6 +86,7 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/arms.js`, `tools/arms.py` | Finished weapons: unwraps the guns from `src/guns.js`, paints wear, grime and engraving, and packs the scanned blades into `src/arms.json`. Needs `trimesh embreex xatlas fast-simplification` |
 | `src/bear.js`, `tools/bear.py` | The spirit bear: sculpted shape in `src/bear.json`, fur grown in layers when drawn |
 | `src/ice.js` | Ice, crystals, splinters and claw marks |
+| `src/powers.js` | Spirit powers, and the abilities that open later: Blizzard, Ice spears, Bear leap |
 | `src/force.js` | The force each sword swing throws: crescents, ring, the finisher's blade and the split street |
 | `tools/drape.py` | Hangs each garment on its body as cloth in Blender (`pip install bpy`). `tools/people.py` calls it and bakes the folds; results are kept in `/tmp/drape` |
 | `src/moves.js`, `tools/moves.py` | Animation clips retargeted to this game's skeletons into `src/moves.json`, and the player that blends them |
@@ -153,7 +154,7 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 |---|---|
 | `npm test` (`test/regress.py`) | Past bugs: damaged saves, lost upgrades, host handover, leaks, influence rules, police ammo, gore, voices, buttons covered on small phones. Fails loudly |
 | `test/rules.py` | Trigger types, ballistics, vests, reloads, districts, influencers, combo, old saves |
-| `test/playthrough.py` | A bot plays from level 1 |
+| `test/playthrough.py` | A bot plays the whole game, level 1 to Kilo, and prints how long each part takes |
 | `test/boss.py` | A bot with a level 50 build fights Kilo |
 | `test/areas.py` | A bot clears each area and beats its boss |
 | `test/events.py` | Horde nights, party moments, and an area boss with three linked players |

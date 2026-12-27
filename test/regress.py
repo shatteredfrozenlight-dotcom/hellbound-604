@@ -21,6 +21,24 @@ with sync_playwright() as p:
  for n,s in[('labs null','{"lvl":3,"labs":null}'),('caches number','{"lvl":3,"caches":5}'),('text xp','{"lvl":3,"xp":"abc","up":{"gun":"x"}}'),('not JSON','{{{'),('level 99','{"lvl":99}'),('influence junk','{"lvl":3,"v":2,"inf":[1e9,"x"]}')]:
   g=fresh(b,s);check('damaged save loads: '+n,bool(g) and not g.errs);g and g.context.close()
  g=fresh(b,None,'{"sens":"x","q":"ultra","vol":null}');check('damaged settings load',bool(g) and not g.errs);g.context.close()
+ # levels, spirit powers and the abilities that open later
+ g=fresh(b,'{"lvl":31,"v":2,"up":{"gun":3},"pw":["orbit","orbit","nope","great","__proto__",7]}');g.click('#go');fr(g,3)
+ check('a save with odd powers is repaired',g.evaluate("JSON.stringify(__fb.S.pw)")=='["orbit"]',g.evaluate("__fb.S.pw"))
+ r=g.evaluate("(()=>{const f=__fb,L=[];let n=0;while(n++<400){f.P.inv=1e9;f.frame(.04);if(!f.offer)continue;L.push(f.offer.pw?'p':f.offer.ab?'a':'u');f.choose(0)}return[L.join(''),f.S.pw.length,new Set(f.S.pw).size,f.S.ab,f.load.abil,f.S.up]})()")
+ check('an old save is owed every choice it earned',r[0]=='p'*5+'aaa'+'u'*7 and r[1]==r[2]==6 and r[3]==3 and r[4]=='leap',r)
+ r=g.evaluate("(()=>{const f=__fb,D=f.D;let s=0,o=0;for(let l=1;l<D.GATE;l++)s+=D.need(l);const a=[];for(let l=1;l<50;l++)a.push(D.next(l)?.l>l);return[s,a.every(Boolean),D.next(50)]})()")
+ check('the climb is long and every level names what is next',r[0]>28000 and r[1] and r[2] is None,r)
+ r=g.evaluate("""(()=>{const f=__fb,P=f.P,D=f.D,out={};f.jobs.next=9999;f.S.pw.length=0;const clear=()=>{for(const q of[...f.Zs.values()])f.drop(q);f.powers.reset();P.x=150;P.z=144;P.y=0;P.yaw=.6;P.vx=P.vz=P.kx=P.kz=0;P.cd=0;P.hp=100;P.wep=0;P.down=0},put=(n,fz,r=4)=>{for(let i=0;i<n;i++){const a=.6+(i-(n-1)/2)*.3,z=f.mkZ(7000+i,2,P.x-Math.sin(a)*r,P.z-Math.cos(a)*r,0);z.aw=1;z.hp=z.max=5000;z.fz=fz||0;f.Zs.set(z.id,z)}},run=t=>{for(let k=0;k<t*25;k++){P.inv=1e9;f.frame(.04);for(const q of[...f.Zs.values()])if(q.id<7000||q.id>7100)f.drop(q)}},lost=()=>[...f.Zs.values()].reduce((s,z)=>s+5000-z.hp,0);
+  for(const k of['storm','spears','leap']){clear();put(4,0,k=='leap'?13:4);f.load.abil=k;f.ability();run(3);out[k]=lost()>50}
+  for(const k of['orbit','cub','dawn']){clear();f.S.pw=[k];put(3,0,k=='dawn'?9:2);run(k=='dawn'?4:3);out[k]=lost()>20}
+  clear();f.S.pw=[];put(3,0,9);run(1);out.none=lost()==0;
+  clear();f.S.pw=['heart'];P.inv=0;f.H.hurt({to:f.net.id,d:100});out.heart=P.hp>30&&!P.down&&!f.dead;P.inv=0;P.hp=1;f.H.hurt({to:f.net.id,d:50});out.heartOnce=!!P.down;return out})()""")
+ for k,v in r.items():check('power works: '+k,v)
+ g.click('#again');fr(g,3);r=g.evaluate("""(()=>{const f=__fb,P=f.P,out={};f.S.pw=['breath','sky'];P.inv=1e9;P.cd=0;f.load.abil='dash';f.ability();for(let i=0;i<12;i++)f.frame(.04);const a=P.cd;f.ability();out.twice=P.cd>a;for(let i=0;i<12;i++)f.frame(.04);const c=P.cd;f.ability();out.notThree=P.cd==c;
+  const J=n=>{f.keys.add('Space');for(let i=0;i<n;i++)f.frame(.04);f.keys.delete('Space');f.frame(.04)};P.x=150;P.z=144;P.y=0;P.vy=0;for(let i=0;i<9;i++)f.frame(.04);J(6);let y=P.y;J(1);out.jump=P.vy>4;J(1);out.jumpTwiceOnly=P.vy<7;for(let i=0;i<60;i++)f.frame(.04);out.lands=P.y<.6&&!P.sky&&!P.dj;
+  f.S.lvl=3;f.S.pw=[];return out})()""")
+ for k,v in r.items():check('power works: '+k,v)
+ check('no errors from the powers',not g.errs,g.errs);g.context.close()
  g=fresh(b);g.click('#go');fr(g,3);g.evaluate("__fb.gain(320)");g.reload();g.wait_for_function('window.__fb');g.evaluate('window.__stop=1');g.click('#go');fr(g,3)
  check('unclaimed upgrade survives a restart',g.evaluate("!!__fb.offer"));g.evaluate("__fb.choose(0)")
  g.evaluate("(()=>{"+RIDE%(3,3)+"const z=f.mkZ(1,3,A.x,A.z,3);z.hp=z.max=9e3;z.act='deal';z.fight=1;z.qd=9;z.q=0;f.Zs.set(1,z);f.frame(.02);f.gain(700);f.H.boss({k:'deal',f:3,i:0,j:1,x:z.x,z:z.z},f.net.id);f.choose(2)})()")

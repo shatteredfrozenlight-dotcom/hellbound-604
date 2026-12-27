@@ -28,7 +28,25 @@ export const GMOD={
 export const ABIL={
  claw:{name:'Bear claw',cd:7,note:'The bear rakes everything in front of you.'},
  wall:{name:'Ice wall',cd:12,note:'Raise a barrier that blocks the horde for 9 s.'},
- dash:{name:'Frost dash',cd:5,note:'Slide through enemies and freeze them.'}};
+ dash:{name:'Frost dash',cd:5,note:'Slide through enemies and freeze them.'},
+ storm:{name:'Blizzard',cd:14,lv:9,note:'A storm rolls down the street, drags them in and freezes them.'},
+ spears:{name:'Ice spears',cd:8,lv:18,note:'Five spears find the five nearest targets.'},
+ leap:{name:'Bear leap',cd:9,lv:30,note:'Leap over the crowd and bring the bear down on it.'}};
+// ---- spirit powers: pick one of three at each of these levels. They are always on, and yours for good
+export const PWAT=[2,6,11,15,20,26,32,38,44];
+export const PW={
+ orbit:{t:'Winter blades',d:'Three blades of ice circle you and cut whatever comes close.'},
+ cub:{t:'Spirit cub',d:'A small bear runs at your side and claws the nearest zombie.'},
+ sky:{t:'Sky jump',d:'Jump again in the air. The landing freezes everyone around you.'},
+ chain:{t:'Chain shatter',d:'A frozen zombie that breaks throws shards into three more.'},
+ dawn:{t:'Northern lights',d:'Every 7 seconds a pillar of light strikes the toughest one near you.'},
+ heart:{t:'Second heart',d:'A killing blow wakes the bear instead. Once every 90 seconds.'},
+ rounds:{t:'Bear rounds',d:'Every sixth shot bursts into ice where it lands.'},
+ trail:{t:'Winter road',d:'Run 8% faster. Sprinting leaves ice that slows and freezes.'},
+ fury:{t:'Cold fury',d:'Eight quick kills: 7 seconds of faster, harder attacks.'},
+ breath:{t:'Two breaths',d:'Your ability can be used twice in a row.'},
+ blood:{t:'Cold blood',d:'Every frozen zombie you break heals you and feeds Absolute Zero.'},
+ great:{t:'The Great Bear',d:'Level 50. The bear strikes along with every finishing move.'}};
 export const ULT={
  wide:{name:'Whiteout',r:32,dur:5,note:'32 m radius, frozen 5 s.'},
  deep:{name:'Deep freeze',r:22,dur:9,note:'22 m radius, frozen 9 s.'},
@@ -52,9 +70,14 @@ export const FACT=[['The Folded','Hastings is bent in half. Step softly.'],['Off
 export const BAIT=['Unpopular opinion: rain is a mindset','I moved here Tuesday. Here is what is wrong with Vancouver','Hot take: the seawall is mid','Toronto does it better. Fight me','Ranking every bridge by vibes','Zombies just need a morning routine','Tip 40% or stay home','If you rent, you are renting your life','Nobody actually likes sushi. You like soy sauce','Skiing is just falling with a subscription','Umbrellas are for quitters','I woke up at 3 a.m. and so should you','The mountains are overrated','Got bit. Not sponsored','Your coffee order is a cry for help','Raccoons pay no taxes. Let that sink in','Comment APOCALYPSE for my course','Hockey is just angry ice dancing'];
 export const PANIC=['Chat, clip this!','Do NOT unfollow!','My ring light!','Is this a prank?','I will make a video about you!','Wait, get my good side!'];
 export const GATE=25;// Kilo's gate
-export const MAXL=50,need=l=>80+10*l+7*Math.max(0,l-3);// quick at first, then a little longer each time
+// a slow climb: about four times the old one to level 10, five times to Kilo's gate, seven to 50. Labs, calls for help and
+// bosses pay far more than kills, so the way up leads through the city and not round in circles
+export const MAXL=50,need=l=>Math.round(180+60*l+2.2*l*l);
 // how far up the climb a level is, on the 1 to 10 scale the fights are tuned in; and how many upgrade picks it has earned
 export const pl=l=>1+9*(Math.max(1,Math.min(MAXL,l||1))-1)/(MAXL-1),picks=l=>Math.floor((l-1)/3);
+const LATE=Object.keys(ABIL).filter(k=>ABIL[k].lv);
+// powers due by a level, abilities open by a level, and the next thing worth looking forward to
+export const powers=l=>PWAT.filter(q=>q<=l).length,opened=l=>LATE.filter(k=>ABIL[k].lv<=l),next=l=>{const a=PWAT.find(q=>q>l)??(l<MAXL?MAXL:99),b=ABIL[LATE.find(k=>ABIL[k].lv>l)]?.lv??99,u=l+3-(l-1)%3,m=Math.min(a,b,u);return m>MAXL?null:{l:m,t:m==MAXL?'the Great Bear':m==a?'a spirit power':m==b?'a new ability':'an upgrade'}};
 // ---- influence. Each group of the dead has an opinion of you from -100 to 100. Pleasing one annoys the others
 export const GRP=[{n:'The Folded',s:'Folded',c:'#9fd46a'},{n:'Office Dead',s:'Office',c:'#7fb4ff'},{n:'Public Servants',s:'Public',c:'#ffb25a'}];
 export const INF={kill:[-1.2,.7],star:[-4,1.5],credit:[26,-13],vouch:[25,-10],love:55,hate:-45,

@@ -40,6 +40,8 @@ plays the first time you enter the city.
 - **Four more cities on their real streets**, each with its own zombies and boss: Richmond around Bridgeport, Burnaby around Metrotown, Surrey around
   Surrey Central, and North Vancouver from Lower Lonsdale to the Quay. Ride there by train, then find the boss's gate.
 - **Clips**: tap the camera button to save the last 10 seconds to your gallery, with sound.
+- **Levels that mean something**: nine times on the way up you choose a spirit power, from a bear cub that fights beside you to pillars of northern
+  light, and three more abilities open as you climb. At level 50 the Great Bear strikes with you.
 - **50 levels**, five drug labs to destroy, and Kilo, the ape who started it all, waiting at the docks behind a gate that opens at level 25.
 - **First or third person**, switched with one button.
 

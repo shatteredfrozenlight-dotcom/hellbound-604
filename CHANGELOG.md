@@ -1,5 +1,15 @@
 # What's new
 
+## 0.29.0
+- Levels are a real climb now. Level 50 takes about seven times the experience it did, and level 10 about four times. Fold labs, calls for help and
+  bosses pay much more than they used to, so the quick way up is through the city, not round in circles. Nobody loses a level.
+- Spirit powers. At levels 2, 6, 11, 15, 20, 26, 32, 38 and 44 you choose one of three, and it is yours for good: a spirit cub that fights at your
+  side, blades of ice that circle you, pillars of northern light, a second jump that lands like a hammer, a bear that will not let you die, and
+  more. At level 50 the Great Bear strikes along with every finishing move. Friends see yours in co-op.
+- Three new abilities: Blizzard at level 9, Ice spears at 18, Bear leap at 30.
+- Every level tells you what is coming next. An old save gets all the choices it has already earned.
+- Zombies toughen a little with every power you own.
+
 ## 0.28.0
 - The sword's energy is now made of the same magic as the spirit bear: mist in the colour of your aura, veins of light running through it, and edges
   that fray and drift away. The blade itself glows with it while a combo is alive, and motes of light hang in the air where it has been.
