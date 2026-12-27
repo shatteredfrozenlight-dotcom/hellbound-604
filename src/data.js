@@ -18,7 +18,7 @@ export const GUNS={
  pistol:{name:'Service pistol',dmg:38,rpm:330,mag:15,res:75,v0:375,m:.008,kd:.0032,kg:.85,acc:.003,hip:.02,rec:.026,zero:25,pel:1,rl:1.7,re:2.1,stop:480,fov:52,loud:28,note:'9 mm, 375 m/s. Light and quick to draw. Police vests stop it.'},
  shotgun:{name:'Pump shotgun',dmg:19,rpm:72,mag:7,res:35,v0:400,m:.0035,kd:.0105,kg:3.6,acc:.021,hip:.018,rec:.038,zero:25,pel:9,shell:.55,stop:400,push:.9,fov:56,loud:38,note:'12 gauge, nine 00 pellets a shell. Deadly close, weak past 30 m. Loads one shell at a time.'},
  smg:{name:'Submachine gun',dmg:42,rpm:520,mag:30,res:120,v0:400,m:.008,kd:.0032,kg:2.9,acc:.0024,hip:.017,rec:.0095,zero:50,pel:1,rl:2.3,re:2.8,stop:480,fov:46,loud:26,note:'9 mm, 400 m/s, semi-auto. Barely kicks. Police vests stop it.'},
- sniper:{name:'Sniper rifle',dmg:340,rpm:46,mag:5,res:30,v0:900,m:.0162,kd:.0006,kg:7.3,acc:.00025,hip:.06,rec:.042,zero:100,pel:1,rl:3,re:3.6,stop:1400,ap:1,fov:13,scope:1,loud:54,note:'.338 bolt action, 900 m/s. Passes through several bodies. Heavy and slow to bring up.'},
+ sniper:{name:'Sniper rifle',dmg:340,rpm:46,mag:5,res:30,v0:900,m:.0162,kd:.0006,kg:7.3,acc:.00025,hip:.06,rec:.042,zero:100,pel:1,rl:3,re:3.6,stop:1400,push:2,ap:1,fov:13,scope:1,loud:54,note:'.338 bolt action, 900 m/s. Passes through several bodies. Heavy and slow to bring up.'},
  rifle:{name:'Service rifle',dmg:62,rpm:700,mag:30,res:150,v0:920,m:.004,kd:.0012,kg:3.9,acc:.0012,hip:.02,rec:.014,zero:100,pel:1,rl:2.5,re:3,stop:1100,ap:1,auto:1,scope:2,fov:24,loud:44,note:'5.56, 920 m/s, fully automatic. Punches through vests. Climbs if you hold it down.'}};
 export const GORD=['pistol','shotgun','smg','sniper','rifle'];
 export const GMOD={
