@@ -186,7 +186,7 @@ let hurtG=0;const ACTS=['','sit','roar','beat','slam','swipe','throw','die','cha
 const floats=[];
 // two of them must never spawn inside each other
 const apart=q=>{for(let t=0;t<9;t++){let o=null;for(const z of Zs.values())if(z!=q&&hyp(z.x-q.x,z.z-q.z)<.85){o=z;break}if(!o)return q;const a=Math.random()*6.283;q.x=o.x+Math.cos(a)*.95;q.z=o.z+Math.sin(a)*.95;W3.collide(q,.5)}return q};
-const mkZ=(id,type,x,z,f=0)=>({id,type,f:type==4?3:f,x,z,tx:x,tz:z,yaw:rand(-3,3),tyaw:0,hp:D.ZT[type].hp*(type>=3?1:1+.09*(D.pl(S.lvl)-1)+.03*S.pw.length)*(f==4&&type<3?1.5:1),max:D.ZT[type].hp*(type>=3?1:1+.09*(D.pl(S.lvl)-1)+.03*S.pw.length)*(f==4&&type<3?1.5:1),fz:0,chill:0,atk:0,ph:Math.random()*6,v:0,kx:0,kz:0,hit:0,y:0,fold:type==4?0:f?.25:1,aw:0,wt:0,twitch:0});
+const mkZ=(id,type,x,z,f=0)=>foe.born({id,type,f:type==4?3:f,x,z,tx:x,tz:z,yaw:rand(-3,3),tyaw:0,hp:D.ZT[type].hp*(type>=3?1:1+.09*(D.pl(S.lvl)-1)+.03*S.pw.length)*(f==4&&type<3?1.5:1),max:D.ZT[type].hp*(type>=3?1:1+.09*(D.pl(S.lvl)-1)+.03*S.pw.length)*(f==4&&type<3?1.5:1),fz:0,chill:0,atk:0,ph:Math.random()*6,v:0,kx:0,kz:0,hit:0,y:0,fold:type==4?0:f?.25:1,aw:0,wt:0,twitch:0});
 const drop=z=>{if(z.rig){pool.put(z.rig);z.rig=null}Zs.delete(z.id)};
 function rouse(z,del=0){if(z.aw||z.wt>0||z.type>=3)return;if(del>0){z.wt=del;return}z.aw=1;z.twitch=1;snd('snap',z.x,z.z,.8)}
 function wakeNear(x,z,r,p=1){if(!isW())return;for(const q of Zs.values())if(!q.aw&&!(q.wt>0)&&q.type<3){const d=hyp(q.x-x,q.z-z);if(d<r&&Math.random()<p*(1.15-d/r))rouse(q,.05+d*.03+Math.random()*.4)}}

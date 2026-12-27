@@ -86,6 +86,8 @@ function gear(k){const G={k,z:null,r:null,parts:[]},put=(bone,L,m)=>{const o=new
  for(const p of G.parts)p.o.visible=true;return G}
 const disc=()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),q=g.createRadialGradient(128,128,0,128,128,126);q.addColorStop(0,'rgba(255,255,255,.02)');q.addColorStop(.7,'rgba(255,255,255,.06)');q.addColorStop(.88,'rgba(255,255,255,.22)');q.addColorStop(.945,'rgba(255,255,255,1)');q.addColorStop(.98,'rgba(255,255,255,.55)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,256,256);g.globalCompositeOperation='destination-out';for(let i=0;i<46;i++){const a=Math.random()*7,r=112+Math.random()*14;g.lineWidth=1+Math.random()*4;g.beginPath();g.arc(128,128,r,a,a+.05+Math.random()*.16);g.stroke()}return new T.CanvasTexture(c)};
 
+// every zombie starts with the same fields in the same order, so the engine keeps them all in one fast shape
+const BORN={rig:undefined,doll:undefined,ac:0,bait:undefined,bh:0,blk:undefined,c0:undefined,c1:undefined,c2:undefined,c3:undefined,cc:undefined,cd:undefined,ch:0,dd:undefined,did:undefined,die:undefined,dm:0,dp:0,dx:undefined,dz:undefined,f0:undefined,fk:0,fl:0,fn:undefined,fp:0,fq:undefined,fs:undefined,ft:9,fy:undefined,gp:undefined,gv:undefined,gy:undefined,held:undefined,hh:undefined,hold:undefined,hs:0,hunt:undefined,hx:undefined,hz:undefined,ki:0,kn:0,l0:0,lc:undefined,lg:0,lie:0,limp:0,los:undefined,lost:0,low:undefined,lt:undefined,mo:0,now:undefined,nt:0,p0:undefined,pa:undefined,pal:undefined,panic:undefined,pd:0,pl:0,pm:undefined,pose4:undefined,posed:undefined,pt:undefined,pw:undefined,rise:undefined,s0:0,sa:0,sd:0,sd2:undefined,sh:undefined,side:0,sp0:undefined,st:undefined,stk:0,su:0,sup:undefined,sv:0,tg:undefined,turn:undefined};
 export class Foes{
  // c is what the game lends: see main.js
  constructor(c){this.c=c;this.t=0;this.lv=1;this.th=0;this.tk=new Map();this.gcd=new Map();this.next=45;this.gears=[];this.bombs=[];this.dolls=0;this.held=null;this.seen=new Set();this.ph=-1;this.boom=null;
@@ -103,6 +105,7 @@ export class Foes{
  may(z,b){if(b.npc)return true;const e=this.tk.get(b.id);if(!e||e.n>=TUNE.slots[this.tier]+(this.c.ev.k=='horde'?1:0))return false;const dx=z.x-b.x,dz=z.z-b.z,bh=-Math.sin(b.yaw)*dx-Math.cos(b.yaw)*dz<0;if(bh&&e.b>=TUNE.back[this.tier])return false;z.tg=b.id;z.bh=bh;e.n++;if(bh)e.b++;return true}
  go(z,st,d,a=0){z.mo=st;z.su=0;z.sd=d;z.sa=a;z.atk=0;z.did=0}
  hit(z,b,m,kx=0,kz=0){const D=this.c.D,K=D.ZT[z.type];this.c.bc('hurt',{to:b.id,d:Math.round(K.dmg*m*(z.f==5?1.5:1)*(1+.06*D.pl(b.lvl))*(1+TUNE.hurt*this.th)),f:z.f,...(kx||kz?{kx:r2(kx),kz:r2(kz)}:{})})}
+ born(z){for(const k in BORN)z[k]=BORN[k];return z}
  // nobody walks through a player
  room(z,r){for(const p of this.ps){const x=z.x-p.x,y=z.z-p.z,l=hyp(x,y);if(l<r&&l>.01&&(p.y||0)<1.4){z.x+=x/l*(r-l);z.z+=y/l*(r-l)}}}
  fall(z,dx,dz,p=8,d){const l=hyp(dx,dz)||1;this.go(z,DOWN,d??rand(1.7,2.5),Math.atan2(dx,dz));z.sp0=p;z.ki=5;z.v=z.sv=0;if(this.c.near(z,34)){z.kx=z.kz=0}else{z.kx=dx/l*p*.6;z.kz=dz/l*p*.6}}
@@ -228,7 +231,7 @@ export class Foes{
  // ---------- drawing. pre runs just before a zombie is drawn, pose while it is, post just after
  pre(z,dt,host){if(z.type>2)return;if(!host){z.su=(z.su||0)+dt;if(z.atk>0)z.atk+=dt/.8-dt/TUNE.blow[z.type]}const st=z.mo||0,r=z.rig,c=this.c;
   if(st!=(z.s0||0)){if(!host){z.su=0;z.sd=LAST[st]}const was=z.s0;z.s0=st;
-   if(st==DOWN&&r?.pb&&!z.doll&&!(z.rise>0)&&this.dolls<(c.low?3:6)&&c.near(z,32)){const a=z.sa||0;z.doll=new Doll(r,z,0,cl(z.sp0||8,3,12),1,Math.sin(a),Math.cos(a),c.D.ZT[z.type].s);z.dp=0}
+   if(st==DOWN&&r?.pb&&!z.doll&&!(z.rise>0)&&this.dolls<(c.low?2:4)&&c.near(z,32)){const a=z.sa||0;z.doll=new Doll(r,z,0,cl(z.sp0||8,3,12),1,Math.sin(a),Math.cos(a),c.D.ZT[z.type].s);z.dp=0}
    if(was==DOWN&&z.doll)this.wake(z);else if(st==RISE)z.p0=null;
    if((st==COIL||st==REACH||st==STAMP)&&c.near(z,26))c.snd('snarl',z.x,z.z,1.15,st==STAMP?.6:st==REACH?.85:1.2);if(st==HOWL)c.snd('kroar',z.x,z.z,.45,1.8);if(st==CLIMB&&c.near(z,24))c.snd('clack',z.x,z.z,.5)}
   if(z.doll){this.dn++;z.dm=0;if(!(z.fz>0)){z.dm=z.doll.update(dt,c.ev.k=='moon');const P=z.doll.P,o=z.doll.o;z.x=(P[8].x+P[9].x)/2;z.z=(P[8].z+P[9].z)/2;o.set(z.x,c.gY(z.x,z.z),z.z);z.yaw=z.doll.y0??=z.yaw;if(z.doll.thud){c.snd('thud',z.x,z.z,cl(z.doll.thud*.2,.3,1));z.doll.thud=0}}}
