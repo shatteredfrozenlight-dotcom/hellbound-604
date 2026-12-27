@@ -76,6 +76,7 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/sfx.json` | Every other recorded sound, made by `tools/sound.py sfx` |
 | `src/doll.js` | Falling bodies |
 | `src/jobs.js` | Calls for help and the daily challenge |
+| `src/story.js` | The story: ten chapters, their people, props and radio lines, and how friends share a step. `CH` holds every chapter as plain data; `K` is how each kind of step plays |
 | `src/steam.js` | Manhole steam |
 | `src/festive.js` | Holiday hats and lights |
 | `src/gfx.js` | Renderer: wet-street reflections, bloom, colour grade, frost, upscaling to the screen's own resolution |
@@ -159,6 +160,7 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 | `test/areas.py` | A bot clears each area and beats its boss |
 | `test/events.py` | Horde nights, party moments, and an area boss with three linked players |
 | `test/fuzz.py` | Hostile co-op messages and Wi-Fi noise cannot freeze, corrupt or script the game |
+| `test/story.py` | A bot plays all ten story chapters; failing, saving, old saves, replays, radio layout, three linked players, hostile messages. Name parts to run only those: `bot rules coop fuzz` |
 | `test/soak.py` | Long sessions: memory and scene size stay level |
 | `test/codes.py` | Pairing two phones by pasted codes |
 | `test/coop.py` | Three linked players, shared labs and boss, host leaving |
