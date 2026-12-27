@@ -1,5 +1,9 @@
 # What's new
 
+## 0.26.1
+- The opening film looks more like one: the camera breathes and takes a knock when something hits, there is a little film grain, and the title lands
+  with more weight. Turning on calmer visuals keeps the camera still.
+
 ## 0.26.0
 - How it started. The game now opens with a short film about the hero: the same alarm every morning, the same walk to work, and a city that gets worse
   each day until he has had enough. It is played by the hero on the real streets, with his own voice, and ends where your game begins. Skip it with one
