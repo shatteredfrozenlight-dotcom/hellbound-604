@@ -47,7 +47,7 @@ export class Smash{
   this.ms=street().map(g=>{const n=c.low?16:26;g.setAttribute('own',new T.InstancedBufferAttribute(new Float32Array(n*3),3));const o=new T.InstancedMesh(g,m,n);o.frustumCulled=false;o.count=0;o.receiveShadow=true;o.castShadow=true;o.layers.set(1);scene.add(o);return o});
   // shopfronts, by where they are
   this.shop=new Map();for(const q of W3.L.shop||[]){const[x,z,nx,nz,h]=q,n=Math.ceil(h/6);let lk;for(let i=-n;i<=n;i++){const u=h*i/n,k=floor((x+nz*u)/24)*4096+floor((z-nx*u)/24);if(k==lk)continue;lk=k;(this.shop.get(k)||this.shop.set(k,[]).get(k)).push(q)}}
-  this.copter=new Copter({...c,boom:this.boom})}
+  this.copter=new Copter(Object.assign(Object.create(c),{boom:this.boom,blast:(...a)=>this.blast(...a)}))}
  // ---------- finding things
  near(x,z,r,f){const a=floor((x-r)/24),b=floor((x+r)/24),p=floor((z-r)/24),q=floor((z+r)/24);for(let i=a;i<=b;i++)for(let j=p;j<=q;j++){const l=this.cells.get(i*4096+j);if(l)for(const o of l)if((o.x-x)**2+(o.z-z)**2<r*r)f(o)}}
  // the pane at a spot on a wall, if there is glass there: its middle, and which way it faces

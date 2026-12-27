@@ -93,7 +93,7 @@ export class Storm{
   X.hemi.intensity*=lerp(1,.80,cd)*(1+fl*1.1);X.scene.environmentIntensity=this.envI*lerp(1,.78,cd)*(1+fl*1.5);const F=X.scene.fog;F.density=this.fog0*(1+w.haze*1.7*dawn);F.color.lerp(this.v3??=new T.Color('#141a24'),.6*cd);if(fl>.01)F.color.multiplyScalar(1+fl*2.6);
   this.k0.value=lerp(.40,.24,cd);this.u.uCl.value=cd;this.u.uBo.value.set(D[0]*.93,.36,D[1]*.93,fl*1.15);
   // ---- the bank comes in from the north and leaves the same way it came
-  {const C=X.cam.position.z;if(p[7]){this.bk=(this.bk??-240)+dt*7.5}else this.bk=min(this.bk??-240,400)-dt*(w.bank<.03?1e3:6);if(this.bk<-240)this.bk=-240;if(this.bk>-240&&this.bz==null)this.bz=C;if(this.bk<=-240)this.bz=null;ROLL[0]=.30*w.bank*dawn;ROLL[1]=(this.bz??C)+this.bk;ROLL[2]=this.t;ROLL[3]=fl}
+  {const C=X.cam.position.z;if(p[7]){this.bk=(this.bk??-240)+dt*7.5}else this.bk=min(this.bk??-240,400)-dt*(w.bank<.03?1e3:6);if(this.bk<-240)this.bk=-240;if(this.bk>-240&&this.bz==null)this.bz=C;if(this.bk<=-240)this.bz=null;ROLL[0]=.21*w.bank*dawn;ROLL[1]=(this.bz??C)+this.bk;ROLL[2]=this.t;ROLL[3]=fl}
   // ---- aurora: seven seconds to open, then it lingers
   if(this.auT<26){const t=this.auT+=dt,k=cl(t/1.2)*cl((26-t)/9);this.u.uAu.value.x=k*(calm?.75:1);this.u.uAu.value.y=t*.62;const a=k*.55;X.hemi.color.lerp(this.u.uAC.value,a*.25);X.hemi.intensity*=1+a*.45}else this.u.uAu.value.x=0;
   // ---- the power failure: out block by block, and back the same way
