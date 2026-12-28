@@ -23,7 +23,7 @@ def gore(c,h,m,P,K,s):
   e=K.sm(.02,.35,m)*K.sm(.85,.45,m);c=K.mix(c,np.array([.10,.035,.028],np.float32),K.sm(0,.3,m)*.75);c=K.mix(c,fl,K.sm(.35,.6,m));return c,h-K.sm(.2,.7,m)*.38+e*.18+f*.12*K.sm(.4,.7,m)
 def dummy(p,o,src,P,N,ao,L,K):
   """a shop mannequin: gloss paint over plaster, crazed and chipped"""
-  s=o['seed'];_,e=K.cells(P,9,s);_,e2=K.cells(P,26,s+1);n=K.fbm(P,20,4,0,s+2);cr=K.sm(.030,.008,e+(n-.5)*.06);c2=K.sm(.05,.015,e2)*K.sm(.52,.62,n);c=np.repeat(K.hx('#e6e0d4')[None],len(P),0)*(.90+.16*n)[:,None];ch=K.sm(.60,.64,n);c=K.mix(c,np.array([.52,.47,.40],np.float32)*(.8+.4*K.fbm(P,90,3,0,s))[:,None],ch);c=K.mix(c,np.array([.05,.03,.03],np.float32),np.maximum(cr,c2*.8));h=.6-cr*.5-c2*.3-ch*.18
+  s=o['seed'];_,e=K.cells(P,9,s);_,e2=K.cells(P,26,s+1);n=K.fbm(P,20,4,0,s+2);cr=K.sm(.014,.003,e+(n-.5)*.030)*K.sm(.44,.56,K.fbm(P,7,2,0,s+5));c2=K.sm(.022,.006,e2)*K.sm(.50,.62,n)*.8;c=np.repeat(K.hx('#e6e0d4')[None],len(P),0)*(.90+.16*n)[:,None];ch=K.sm(.60,.64,n);c=K.mix(c,np.array([.52,.47,.40],np.float32)*(.8+.4*K.fbm(P,90,3,0,s))[:,None],ch);c=K.mix(c,np.array([.05,.03,.03],np.float32),np.maximum(cr,c2*.8));h=.6-cr*.5-c2*.3-ch*.18
   if p.name=='head':dm=np.linalg.norm((P-L['mouth'])*[.72,1.3,.8],axis=1);l0=lum(src);red=np.clip((src[:,0]-src[:,1])*2.6-.28,0,1);c=K.mix(c,np.array([.55,.05,.07],np.float32),K.sm(.030,.018,dm)*np.clip(red*1.6,0,1));E=[L['eyeL'],L['eyeR']];de=np.minimum(np.linalg.norm((P-E[0])*[1,1.6,.8],axis=1),np.linalg.norm((P-E[1])*[1,1.6,.8],axis=1));c=K.mix(c,np.array([.08,.03,.035],np.float32),K.sm(.024,.012,de)*.9)
   b,fr=blood(P,L,o,K);c=K.mix(c,np.array([.24,.015,.012],np.float32),b*.9);return np.concatenate([shade(c,ao,.9,(.8,.75,.75)),np.ones((len(P),1),np.float32)],1),h
 def creases(P,L,K,s,age=1.):
@@ -42,7 +42,9 @@ def creases(P,L,K,s,age=1.):
   return np.clip(np.maximum.reduce(f)*(.12+.88*br),0,1)*fr,hol*fr
 def scalp(c,p,o,P,L,K):
   if p.name!='head' or L.get('hairtree') is None:return c
-  d=L['hairtree'].query(P)[0];bk=P[:,2]-L['eyeL'][2];k=K.sm(.016,.006,d)*K.sm(-.03,.03,P[:,1]-L['eyeL'][1]+np.clip(bk-.05,0,1)*1.2)*np.maximum(K.sm(.035,.055,bk),K.sm(.066,.078,P[:,1]-L['eyeL'][1]));return K.mix(c,(K.hx(o.get('browc',o['hairc']))*.42 if 'hairc' in o else np.array([.07,.055,.05],np.float32)),k*.92)
+  d=L['hairtree'].query(P)[0];bk=P[:,2]-L['eyeL'][2];st=K.fbm(P,(620,130,620),2,0,63)
+  # hair does not stop at a line: it thins to stubble over a couple of centimetres
+  k=np.clip(K.sm(.030,.004,d)*1.25-K.sm(.35,.75,st)*.45,0,1)*K.sm(-.035,.03,P[:,1]-L['eyeL'][1]+np.clip(bk-.05,0,1)*1.2)*np.maximum(K.sm(.035,.055,bk),K.sm(.066,.078,P[:,1]-L['eyeL'][1]));hc=(K.hx(o.get('browc',o['hairc']))*(.75 if o.get('dead',1)<=0 else .42) if 'hairc' in o else np.array([.07,.055,.05],np.float32));return K.mix(c,hc,k*(.72 if o.get('dead',1)<=0 else .88))
 def hide(p,o,src,P,N,ao,L,K):
   """an animal's bare pads and knuckles, or a glove"""
   q=o['hide'];n=K.fbm(P,70,4,0,3);cr=K.fbm(P,(90,150,90),4,1,4);st=K.fbm(P,(300,60,300),3,0,5);c=K.hx(q['c'])*(.62+.55*n+(.5*(st-.5) if q.get('fur') else 0))[:,None];c=K.mix(c,c*.55,K.sm(.78,.94,cr)*q.get('wr',.8));tp=np.linalg.norm(P[:,None]-L['tips'][None],axis=2).min(1)

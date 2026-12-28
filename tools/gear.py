@@ -116,7 +116,7 @@ def policecap(c='#141a26'):
       th=(p[:,2]-zc)*.16;y=p[:,1]+th;q=np.hypot(p[:,0]/a,(p[:,2]-zc)/b);r=(q-1)*a;band=mx(np.abs(y-y0-.018)-.020,mx(r-.004,-r-.004));cr=mx(np.hypot(mx(r-.022,0),(y-y0-.052)*1.5)-.020,-99);disc=mx(r-.024,np.abs(y-y0-.054)-.0135)-.004;slope=mx(mx(r-.004-(y-y0-.03)*1.1,y-y0-.056),y0+.03-y);v=mx(mx(np.abs(y-y0-.004+np.clip(-(p[:,2]-zc)-b*.72,0,1)*.62)-.0024,r-.046+np.abs(p[:,0])**2*4.2),mx(-r-.002,p[:,2]-zc+b*.42));return mn(smin(mn(band,slope),disc,.006),v)
     def bd(p):return mn(ell(p,[0,y0+.044,zc-b-.018],[.014,.019,.006]),1e9)
     def m(P,N,K,L):
-      y=P[:,1]+(P[:,2]-zc)*.16;q=np.hypot(P[:,0]/a,(P[:,2]-zc)/b);r=(q-1)*a;band=(np.abs(y-y0-.018)<.013)&(np.abs(r)<.008);vis=(y<y0+.006)&(P[:,2]<zc-b*.4)&(r>.004);col=np.where(band[:,None],K.hx('#7a1c22'),np.where(vis[:,None],K.hx('#08090b'),K.hx(c))).astype(np.float32);return col,(.5+.05*np.sin(P[:,1]*1500)).astype(np.float32)
+      y=P[:,1]+(P[:,2]-zc)*.16;q=np.hypot(P[:,0]/a,(P[:,2]-zc)/b);r=(q-1)*a;band=(np.abs(y-y0-.018)<.013)&(np.abs(r)<.008);vis=(y<y0+.006)&(P[:,2]<zc-b*.4)&(r>.004);col=np.where(band[:,None],K.hx('#7a1c22'),np.where(vis[:,None],K.hx('#08090b'),K.hx(c))).astype(np.float32);tw=np.sin((P[:,0]+P[:,2])*2400)*.5+.5;pipe=K.sm(.0022,.0010,np.abs(np.hypot(P[:,0]/(a+.024),(P[:,2]-zc)/(b+.024))-1)*a)*(y>y0+.045);col=col*(.86+.22*tw*(~vis))[:,None];col=K.mix(col,K.hx('#2b3650'),pipe*.8);return col.astype(np.float32),(.5+.035*tw*(~vis)).astype(np.float32)
     lo=[-.16,y0-.05,C['front']-.09];hi=[.16,y0+.11,C['back']+.06];return[part('pcap',f,lo,hi,.0045,1500,c,C,(200,160),bone='head',rough=.6,mats=m),part('badge',bd,[-.03,y0,zc-b-.05],[.03,y0+.08,zc-b+.01],.003,90,'#c9a24a',C,(30,34),bone='head',rough=.28,metal=.9)]
   return g
 def vest(c='#12161c',pouch=True,plate=True,hi=.0,label=None,trimc=None,mol=True):
@@ -256,24 +256,28 @@ def sheath(c='#14171c'):
   def g(V,Vg,Nf,parts):return[]
   return g
 
-def tousle(n=300,length=.040,seed=3):
-  """loose, layered tufts over the hair cap, swept up and forward"""
+def tousle(n=300,length=.040,seed=3,wd=.0092,lie=.20,size=None):
+  """a head of hair in locks: each one a curved card of single strands that thins out toward its tips. It covers the whole cap,
+  long and swept on top, short and flat down the sides and the nape"""
   def g(V,Vg,Nf,parts):
     import people as K
-    hp=[p for p in parts if p.kind=='hair'][0];rng=np.random.default_rng(seed);T=np.concatenate([hp.F[:,[0,1,2]],hp.F[:,[0,2,3]]]) if hp.F.shape[1]==4 else hp.F;C=ctx(V,Vg,Nf,parts);eye=C['eL'];zc=(C['front']+C['back'])/2;top=C['top'];cen=np.array([0,top-.085,zc])
-    A=hp.P[T];ct=A.mean(1);ok=(ct[:,1]>eye[1]+.045);T=T[ok];ct=ct[ok];ar=np.linalg.norm(np.cross(hp.P[T[:,1]]-hp.P[T[:,0]],hp.P[T[:,2]]-hp.P[T[:,0]]),axis=1);up=np.clip((ct[:,1]-eye[1]-.03)/.09,.12,1);i=rng.choice(len(T),n,p=ar*up/(ar*up).sum());P=[];N=[];F=[];U=[]
-    for j in i:
-      w=rng.dirichlet([1,1,1]);r=(hp.P[T[j]]*w[:,None]).sum(0);o=r-cen;o/=np.linalg.norm(o);r=r-o*.006;t=np.clip((r[1]-eye[1]-.05)/.07,0,1);fr=np.clip((zc-r[2])/.09,-1,1);tg=np.array([.10*np.sign(r[0]),.10*t-.55*(1-t),-.95*t+.35*(1-t)]);tg-=o*(tg@o);d=o*(.30+.16*t*rng.random())+tg*.95+np.array([0,.26*t*(fr>.35),0])+rng.normal(0,.17,3);d/=np.linalg.norm(d);L=length*(.55+.75*rng.random())*(.45+.75*t)*(1+.25*max(fr,0));wd=(.0062 if n<400 else .0042)*(.7+.7*rng.random());side=np.cross(d,o);side/=np.linalg.norm(side)+1e-9;nn=np.cross(side,d);bend=(o*-.35+np.array([0,-.35,0])+rng.normal(0,.22,3))*L*.5;b=len(P);S=4
+    hp=[p for p in parts if p.kind=='hair'][0];rng=np.random.default_rng(seed);T=np.concatenate([hp.F[:,[0,1,2]],hp.F[:,[0,2,3]]]) if hp.F.shape[1]==4 else hp.F;C=ctx(V,Vg,Nf,parts);eye=C['eL'];zc=(C['front']+C['back'])/2;top=C['top'];cen=np.array([0,top-.085,zc]);bz=C['back']-zc
+    A=hp.P[T];ct=A.mean(1);bk=np.clip((ct[:,2]-zc)/bz,0,1);ok=ct[:,1]>eye[1]+.045-.085*bk;T=T[ok];ct=ct[ok];ar=np.linalg.norm(np.cross(hp.P[T[:,1]]-hp.P[T[:,0]],hp.P[T[:,2]]-hp.P[T[:,0]]),axis=1);up=np.clip((ct[:,1]-eye[1]+.02)/.11,.40,1);i=rng.choice(len(T),n,p=ar*up/(ar*up).sum());P=[];N=[];F=[];U=[]
+    for q_,j in enumerate(i):
+      w=rng.dirichlet([1,1,1]);r=(hp.P[T[j]]*w[:,None]).sum(0);o=r-cen;o/=np.linalg.norm(o);r=r-o*.004;t=np.clip((r[1]-eye[1]-.05)/.07,0,1);fr=np.clip((zc-r[2])/.09,-1,1);part_=np.sign(r[0]+.018)
+      tg=np.array([.30*part_*t+.06*np.sign(r[0]),-.10*t-1.0*(1-t),-.80*t*(1 if fr>-.2 else .15)+(.30 if fr<0 else .05)*(1-t)]);tg-=o*(tg@o);tg/=np.linalg.norm(tg)+1e-9
+      d=o*(.05+lie*t*(.7+.6*rng.random()))+tg+np.array([0,.30*t*(fr>.35),0])+rng.normal(0,.05+.11*t,3);d/=np.linalg.norm(d);L=length*(.60+.70*rng.random())*(.42+.70*t)*(1+.30*max(fr,0)*t);hw0=wd*(.7+.6*rng.random());side=np.cross(d,o);side/=np.linalg.norm(side)+1e-9;nn=np.cross(side,d);nn*=np.sign(nn@o) or 1;bend=(o*-(.16+.40*t)+np.array([0,-.22,0])+side*rng.normal(0,.30))*L*.55;b=len(P);S=4
       for k in range(S+1):
-        u=k/S;c=r+d*L*u+bend*u*u;hw=wd*(1-u)**.75*(.75+.5*np.sin(min(u*2.2,1.57)))
-        for q,lift in((-1,0),(0,.0022*(1-u)),(1,0)):P.append(c+side*hw*q+nn*lift);m=nn*.8+side*q*.7+o*.6;N.append(m/np.linalg.norm(m));U.append([(q+1)/2*.9+.05,u]);N[-1]=(lambda z:z/np.linalg.norm(z))(o*1.0+side*q*.30+nn*.18+d*.15)
+        u=k/S;c=r+d*L*u+bend*u*u;hw=hw0*(1-.45*u)*min(1,.6+u*2)
+        for q,lift in((-1,0),(0,.0016*(1-.5*u)),(1,0)):P.append(c+side*hw*q+nn*lift);z=o+side*q*.28+nn*.35+d*.12;N.append(z/np.linalg.norm(z));U.append([(q+1)/2*.046+.002+(q_%20)*.05,u])
       for k in range(S):
         for q in(0,1):a=b+k*3+q;F+=[[a,a+1,a+4],[a,a+4,a+3]]
-      U[b:]=[[x*.045+((b//15)%20)*.05,y] for x,y in U[b:]]
     P=np.array(P);W=np.zeros((len(P),17));W[:,K.BI['head']]=1
     def pt(p,o,src,P_,N_,ao,L_,K):
-      U0=p.at(np.array(p.uv[:,0]));V0=p.at(np.array(p.uv[:,1]));n1=K.fbm(np.stack([U0*420,V0*3,U0*0],1),1.,3,0,7);n2=K.fbm(P_,30,2,0,8);u=V0;c=(.30+.85*n1)*(.60+.75*u)*(.8+.4*n2)*(1 if o.get('hairc')=='#ffffff' else .30*o.get('hairg',2.4));return np.concatenate([((c*(.55+.45*ao))[:,None]*(K.hx(o['hairc']) if 'hairc' in o else np.array([.23,.17,.13],np.float32))).clip(0,1),np.ones((len(P_),1))],1).astype(np.float32),(.35+.3*n1).astype(np.float32)
-    print('     + tousle',len(P),'v',len(F),'t');return[K.Part('tousle',P,np.array(F),np.array(U),None,W,3,(260,120) if n>250 else (130,60),N=np.array(N),kind='lock',rough=.78,metal=0,paint=pt,col=np.ones(3),glow=0)]
+      U0=p.at(np.array(p.uv[:,0]));V0=p.at(np.array(p.uv[:,1])).clip(0,1);col=np.floor(U0*20);x=(U0*20)%1;n1=K.fbm(np.stack([U0*20*6.5,V0*1.4,col*3.7],1),1.,2,0,7);n3=K.fbm(np.stack([U0*20*15.,V0*1.1,col*9.1],1),1.,2,0,17);n2=K.fbm(P_,30,2,0,8);s_=.6*n1+.4*n3
+      e=np.abs(x-.5)*2;a=sm(-.05,.07,s_-(.10+.52*V0**1.7+.24*e**3+.25*sm(.93,1.,V0)));c=(.42+.95*n3)*(.52+.66*V0**.7)*(.80+.40*n2)*(1 if o.get('hairc')=='#ffffff' else .30*o.get('hairg',2.4))
+      return np.concatenate([((c*(.55+.45*ao))[:,None]*(K.hx(o['hairc']) if 'hairc' in o else np.array([.23,.17,.13],np.float32))).clip(0,1),a[:,None]],1).astype(np.float32),(.30+.45*s_).astype(np.float32)
+    print('     + tousle',len(P),'v',len(F),'t');return[K.Part('tousle',P,np.array(F),np.array(U),None,W,3,size or ((420,150) if n>600 else (330,110)),N=np.array(N),kind='lock',rough=.70,metal=0,paint=pt,col=np.ones(3),glow=0)]
   return g
 
 def locks(n=46,length=.16,seed=5,w=.0036):
