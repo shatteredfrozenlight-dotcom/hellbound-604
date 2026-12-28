@@ -33,12 +33,14 @@ const M={
  crack:`float x=(v.y*2.-1.)*2.,z=v.x*11.;float path=(n(vec2(z*1.1,uS))-.5)*1.1*smoothstep(0.,1.5,z),d=abs(x-path);vec2 m=spirit(vec2(x*1.1+uS,z*.55-uT*.8),uT*1.3);float w=.15*(1.-v.x*.7);
   float br=smoothstep(.07,0.,abs(n(vec2(x*1.7+uS,z*1.5))-.5))*smoothstep(1.7*(1.-.5*v.x),.1,d),core=smoothstep(w,w*.1,d),gl=exp(-d*2.6);
   float on=smoothstep(uF*1.15,uF*1.15-.10,v.x)*smoothstep(1.,.72,v.x+(.2*n(vec2(x*3.,z))));c=((uC*.9+.6)*core*(.6+.6*m.x)+uC*br*.8+mix(sec(uC),uC,m.x)*gl*(.25+.9*m.x)+(uC+.25)*m.y*gl*.8)*on;`};
-export class Force{constructor(scene){this.a=[];this.all=[];for(const[k,g,n]of[['crescent',crescent(),6],['ring',ring(),3],['sword',sword(),2],['crack',crack(),2]])for(let i=0;i<n;i++){const m=new T.Mesh(g,mat(M[k]));m.visible=false;m.frustumCulled=false;m.renderOrder=42;const h=new T.Group();h.rotation.order=m.rotation.order='YXZ';h.add(m);scene.add(h);this.all.push({k,h,m,u:m.material.uniforms,t:9,d:0})}}
+export class Force{constructor(scene){this.a=[];this.all=[];for(const[k,g,n]of[['crescent',crescent(),6],['ring',ring(),5],['sword',sword(),2],['crack',crack(),7]])for(let i=0;i<n;i++){const m=new T.Mesh(g,mat(M[k]));m.visible=false;m.frustumCulled=false;m.renderOrder=42;const h=new T.Group();h.rotation.order=m.rotation.order='YXZ';h.add(m);scene.add(h);this.all.push({k,h,m,u:m.material.uniforms,t:9,d:0})}}
  // take the one that has been idle longest
  get(k,c,d){const o=this.all.filter(q=>q.k==k).sort((a,b)=>b.t-b.d-(a.t-a.d))[0];o.t=0;o.d=d;o.u.uC.value.set(c);o.u.uS.value=Math.random()*50;o.u.uK.value=0;o.u.uF.value=0;o.m.visible=true;o.m.rotation.set(0,0,0);o.m.position.set(0,0,0);o.h.rotation.set(0,0,0);o.h.scale.setScalar(1);if(!this.a.includes(o))this.a.push(o);return o}
  wave(x,y,z,yaw,tilt,size,range,c,k=1){const o=this.get('crescent',c,.42);Object.assign(o,{x,y,z,yaw,size,range,pow:k});o.h.rotation.set(0,yaw,tilt)}
  ring(x,y,z,R,c,k=1){const o=this.get('ring',c,.5);Object.assign(o,{R,pow:k});o.h.position.set(x,y,z)}
  blade(who,dur,hit,c){const o=this.get('sword',c,dur);Object.assign(o,{who,hit,pow:who()[4]||1})}
+ // the same, narrower: a claw's furrow, or the line a dash leaves
+ gouge(x,y,z,yaw,w,c){const o=this.get('crack',c,1.5);o.h.position.set(x,y,z);o.h.rotation.set(0,yaw,0);o.h.scale.set(w,1,.82)}
  crack(x,y,z,yaw,slope,c){const o=this.get('crack',c,1.7);o.h.position.set(x,y,z);o.h.rotation.set(slope,yaw,0)}
  update(dt){this.a=this.a.filter(o=>{o.t+=dt;const u=o.t/o.d;o.u.uT.value+=dt;if(u>=1){o.m.visible=false;return false}const K=o.u.uK;
   if(o.k=='crescent'){const g=1-(1-u)**2,d=.5+o.range*g,f=o.size*(.75+.45*g);o.h.position.set(o.x-Math.sin(o.yaw)*d,o.y,o.z-Math.cos(o.yaw)*d);o.h.scale.setScalar(f);K.value=o.pow*Math.min(1,u*9)*(1-u)**.8}

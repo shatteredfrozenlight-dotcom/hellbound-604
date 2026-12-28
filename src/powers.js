@@ -5,13 +5,14 @@ import * as T from 'three';
 import {SPIRIT} from './force.js';
 import {ice,crystal} from './ice.js';
 import {bear} from './actors.js';
+import {FINE} from './gfx.js';
 const PI=Math.PI,hyp=Math.hypot,rand=(a,b)=>a+Math.random()*(b-a),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ex=(k,dt)=>1-Math.exp(-k*dt),r2=v=>Math.round(v*100)/100;
 const angD=(a,b)=>{let d=(b-a)%(2*PI);return d>PI?d-2*PI:d<-PI?d+2*PI:d};
 // curtains of light, drawn on a tube: the pillar that falls, and the storm that rolls down the street
 const light=body=>new T.ShaderMaterial({transparent:true,depthWrite:false,side:2,blending:T.AdditiveBlending,toneMapped:false,uniforms:{uC:{value:new T.Color()},uK:{value:0},uT:{value:0},uS:{value:0}},
  vertexShader:'varying vec2 v;varying float e;void main(){v=uv;vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);e=abs(dot(n,normalize(-p.xyz)));gl_Position=projectionMatrix*p;}',
  fragmentShader:`varying vec2 v;varying float e;uniform vec3 uC;uniform float uK,uT,uS;${SPIRIT}\nvoid main(){vec2 q=vec2(cos(v.x*6.2832),sin(v.x*6.2832));vec3 c;${body}gl_FragColor=vec4(c*uK,1.);}`});
-const PILLAR=`vec2 m=spirit(q*2.2+vec2(uS,v.y*1.6+uT*1.1),uT*1.5);float up=pow(1.-v.y,1.6),f=smoothstep(.0,.55,e);c=(mix(uC,sec(uC),v.y*1.4)*(.10+.9*m.x*m.x)+(uC+.3)*m.y*.8)*up*f+(uC*.7+.5)*exp(-v.y*16.)*f*.5;`;
+const PILLAR=`vec2 m=spirit(q*1.1+vec2(uS,v.y*4.6+uT*1.5),uT*1.5);float up=pow(1.-v.y,1.8),f=e*e*(.55+.45*e);c=(mix(uC,sec(uC),v.y*1.4)*(.10+.75*m.x*m.x)+(uC+.2)*m.y*.45)*up*f*smoothstep(0.,.035,v.y+.012)+(uC*.6+.12)*exp(-v.y*20.)*f*smoothstep(0.,.02,v.y)*.6;`;
 const GALE=`float a=v.x*3.+v.y*1.1-uT*.75;q=vec2(cos(a*6.2832/3.),sin(a*6.2832/3.));vec2 m=spirit(q*1.9+vec2(uS,v.y*2.6-uT*.6),uT*2.);float f=smoothstep(0.,.5,e)*smoothstep(0.,.10,v.y)*smoothstep(1.,.45,v.y);float st=smoothstep(.42,.85,m.x);c=(mix(uC,vec3(.8,.92,1.),.25)*(.03+.56*st*m.x)+(uC*.9+.15)*m.y*.26)*f;`;
 export class Powers{
  // c is the game: see main.js for what is in it
@@ -31,7 +32,7 @@ export class Powers{
  blast(x,z,r,d,ch,push=5){for(const q of this.all(x,z,r)){const l=hyp(q.x-x,q.z-z)||1;this.hit(q,d,ch,(q.x-x)/l*push,(q.z-z)/l*push)}}
  // show it here and on every phone nearby
  show(n,x,y,z){this.draw(n,x,y,z,this.col());this.c.send('fx',{k:'p',n,x:r2(x),y:r2(y),z:r2(z)})}
- draw(n,x,y,z,c){const{fx,force,motes,snd,gY}=this.c,g=gY(x,z),ring=(k,h=.6)=>{for(let i=0;i<k;i++){const a=i/k*6.283,r=rand(.7,1);fx.spike(x+Math.cos(a)*r*this.R,z+Math.sin(a)*r*this.R,rand(.4,1)*h,1.2,.55,.004*i)}};
+ draw(n,x,y,z,c){this.c.cold?.power(n,x,y,z,c);const{fx,force,motes,snd,gY}=this.c,g=gY(x,z),ring=(k,h=.6)=>{for(let i=0;i<k;i++){const a=i/k*6.283,r=rand(.7,1);fx.spike(x+Math.cos(a)*r*this.R,z+Math.sin(a)*r*this.R,rand(.4,1)*h,1.2,.55,.004*i)}};
   if(n=='dawn'){const o=this.pil.find(o=>!o.visible)||this.pil[0];o.visible=true;o.u=0;o.position.set(x,g,z);const u=o.material.uniforms;u.uC.value.set(c);u.uS.value=Math.random()*40;force.ring(x,g+.05,z,4,c,.7);this.R=1.6;ring(9,1.1);motes.add(x,g+1,z,c,26,2.4,0,1.5,0);snd('ice',x,z);snd('nova',x,z,.35)}
   else if(n=='sky'||n=='slam'){const R=this.R=n=='slam'?4.2:3.1;force.ring(x,g+.05,z,R*1.7,c,.9);force.ring(x,g+.4,z,R*1.2,c,.6);ring(n=='slam'?30:18,n=='slam'?1.5:.9);for(let i=0;i<34;i++){const a=rand(0,6.283),r=rand(.5,R);motes.add(x+Math.cos(a)*r,g+rand(.1,.8),z+Math.sin(a)*r,c,1,.2,Math.cos(a)*3,.9,Math.sin(a)*3)}if(n=='slam')for(let i=0;i<3;i++)fx.shatter(x+rand(-2,2),g+.1,z+rand(-2,2),12,1);snd('slam',x,z,n=='slam'?1.1:.7);snd('ice',x,z)}
   else if(n=='hop'){force.ring(x,y+.05,z,1.7,c,.7);motes.add(x,y,z,c,14,.7,0,-1.2,0);snd('swing',x,z,.7)}
@@ -65,8 +66,8 @@ export class Powers{
   for(const w of who)if(w.m&1&&!w.down)for(let i=0;i<3&&n<9;i++){const a=this.ang+i*2.0944,x=w.x+Math.cos(a)*2.05,z=w.z-Math.sin(a)*2.05,y=gY(x,z)+w.y+1.0+.12*Math.sin(this.t*2+i*2);M.position.set(x,y,z);M.rotation.set(PI/2-.25,a+PI*.98,0,'YXZ');M.scale.set(.62,1.25,.30);M.updateMatrix();I.setMatrixAt(n,M.matrix);I.setColorAt(n++,C.set(this.col(w.o)).lerp(W_,.55));if(Math.random()<dt*16)motes.add(x,y,z,this.col(w.o),1,.12);
    if(w.mine&&on)for(const q of this.foes(x,z,(1.0)))if(!this.hitT.has(q.id)){this.hitT.set(q.id,this.t+.65);const l=hyp(q.x-P.x,q.z-P.z)||1;this.hit(q,24,.28,(q.x-P.x)/l*4,(q.z-P.z)/l*4);fx.spark(q.x,1.1,q.z,8,this.col(),3,.4);c.snd('hit',q.x,q.z,.5)}}
   // spears: rise at his shoulder, then go
-  this.sp=this.sp.filter(s=>{s.t+=dt;const u=cl(s.t/s.d),q=s.id&&Zs.get(s.id);if(q)s.to=[q.x,(q.type==3?2.2:1.15)+gY(q.x,q.z),q.z];const e=u*u,px=s.f[0]+(s.to[0]-s.f[0])*e,py=s.f[1]+(s.to[1]-s.f[1])*e+Math.sin(u*PI)*.5,pz=s.f[2]+(s.to[2]-s.f[2])*e;if(s.t>=s.d){fx.shatter(s.to[0],s.to[1]-.6,s.to[2],10,.6);motes.add(...s.to,s.c,8,.5);c.snd('glass',s.to[0],s.to[2],.5);if(s.mine&&q&&!q.die){const l=hyp(q.x-P.x,q.z-P.z)||1;this.hit(q,82,.55,(q.x-P.x)/l*7,(q.z-P.z)/l*7)}return false}
-   if(n<24){M.position.set(px,py,pz);V.set(s.to[0]-s.f[0],s.to[1]-s.f[1]+Math.cos(u*PI)*2*(u>0?1:0),s.to[2]-s.f[2]).normalize();M.quaternion.setFromUnitVectors(UP,V);const g=cl(s.t+.5,0,.5)*2;M.scale.set(.27*g,1.35*g,.27*g);M.updateMatrix();I.setMatrixAt(n,M.matrix);I.setColorAt(n++,C.set(s.c).lerp(W_,.55));if(s.t>0)motes.add(px,py,pz,s.c,1,.1)}return true});
+  this.sp=this.sp.filter(s=>{s.t+=dt;const u=cl(s.t/s.d),q=s.id&&Zs.get(s.id);if(q)s.to=[q.x,(q.type==3?2.2:1.15)+gY(q.x,q.z),q.z];const e=u*u,px=s.f[0]+(s.to[0]-s.f[0])*e,py=s.f[1]+(s.to[1]-s.f[1])*e+Math.sin(u*PI)*.5,pz=s.f[2]+(s.to[2]-s.f[2])*e;if(s.t>=s.d){fx.shatter(s.to[0],s.to[1]-.6,s.to[2],10,.6);motes.add(...s.to,s.c,8,.5);c.snd('glass',s.to[0],s.to[2],.5);fx.mist.puff(s.to[0],s.to[1],s.to[2],s.c,4,.35,.95,1.1,.42);c.cold?.pulse(...s.to,s.c,48,.35);for(let i=0;i<5;i++)fx.spike(s.to[0]+rand(-.6,.6),s.to[2]+rand(-.6,.6),rand(.3,.9),1.8,.7,i*.01);if(s.mine&&q&&!q.die){const l=hyp(q.x-P.x,q.z-P.z)||1;this.hit(q,82,.55,(q.x-P.x)/l*7,(q.z-P.z)/l*7)}return false}
+   if(n<24){M.position.set(px,py,pz);V.set(s.to[0]-s.f[0],s.to[1]-s.f[1]+Math.cos(u*PI)*2*(u>0?1:0),s.to[2]-s.f[2]).normalize();M.quaternion.setFromUnitVectors(UP,V);const g=cl(s.t+.5,0,.5)*2;M.scale.set(.36*g,1.85*g,.36*g);M.updateMatrix();I.setMatrixAt(n,M.matrix);I.setColorAt(n++,C.set(s.c).lerp(W_,.55));if(s.t>0){motes.add(px,py,pz,s.c,1,.1);if(FINE.value>1)fx.mist.puff(px,py,pz,s.c,1,.05,.42,.55,.30,0,0,0)}}return true});
   I.count=n;I.visible=n>0;if(n){I.instanceMatrix.needsUpdate=true;I.instanceColor.needsUpdate=true}
   // the storm rolls on until something solid stops it, dragging them in
   this.gale.forEach(g=>g.visible=false);const D=6.5;this.st=this.st.filter((s,i)=>{s.t+=dt;if(s.t>D)return false;const nx=s.x+s.dx*2.7*dt,nz=s.z+s.dz*2.7*dt;if(!c.W3.solidAt(nx+s.dx*1.2,nz+s.dz*1.2)&&c.W3.inLand(nx,nz)){s.x=nx;s.z=nz}const k=cl(s.t/.5)*cl((D-s.t)/.8),y=gY(s.x,s.z);

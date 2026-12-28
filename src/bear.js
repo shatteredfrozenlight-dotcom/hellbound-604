@@ -23,14 +23,14 @@ let FUR;function furTex(){if(FUR)return FUR;const W=512,H=512,c=document.createE
  FUR=new T.CanvasTexture(c);FUR.wrapS=FUR.wrapT=T.RepeatWrapping;FUR.anisotropy=4;FUR.colorSpace=T.NoColorSpace;return FUR}
 const NOISE=`float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
  float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+1.),f.x),f.y),f.z);}`;
-export function bear(aura,q='med'){const mat=new T.ShaderMaterial({transparent:true,uniforms:{uO:{value:0},uRise:{value:1},uT:{value:0},uC:{value:new T.Color(aura)},uR:{value:0},uFur:{value:furTex()},uFine:FINE,uDawn:DAWN},
+export function bear(aura,q='med'){const mat=new T.ShaderMaterial({transparent:true,uniforms:{uO:{value:0},uRise:{value:1},uT:{value:0},uC:{value:new T.Color(aura)},uR:{value:0},uM:{value:0},uFur:{value:furTex()},uFine:FINE,uDawn:DAWN},
  vertexShader:`attribute vec2 kl,fu;attribute vec3 fd;attribute float sh;uniform float uT,uR;varying vec3 bp,wn,wv;varying vec2 vu;varying float hh,vk,vl,wy;
  void main(){vu=fu;hh=sh;vk=kl.x;vl=kl.y;bp=position;float L=kl.y*.46,h=min(sh,1.);vec3 d=normalize(normal*(1.10-h*.70)+fd*(.20+h*1.15));
   vec3 p=position+d*L*h+normal*L*max(0.,sh-1.)*.55;vec4 w=modelMatrix*vec4(p,1.);
   // a wind of its own, and a shiver when it roars
   float s=h*h*L;w.xyz+=s*vec3(sin(uT*2.1+w.y*1.7+w.x)*.34,sin(uT*1.7+w.x*2.)*.16,cos(uT*1.9+w.y*1.3)*.34)+s*uR*.22*sin(uT*47.+position.yzx*19.);
   wy=w.y;wn=normalize(mat3(modelMatrix)*normal);wv=cameraPosition-w.xyz;gl_Position=(kl.x>.1&&sh>0.)?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float uO,uRise,uT,uFine,uDawn;uniform vec3 uC;uniform sampler2D uFur;varying vec3 bp,wn,wv;varying vec2 vu;varying float hh,vk,vl,wy;${NOISE}
+ fragmentShader:`uniform float uO,uRise,uT,uFine,uDawn,uM;uniform vec3 uC;uniform sampler2D uFur;varying vec3 bp,wn,wv;varying vec2 vu;varying float hh,vk,vl,wy;${NOISE}
  void main(){bool fur=vk<=.1;
   // most of a layer is the gap between hairs: find that out first, before any of the expensive work
   vec4 F=texture2D(uFur,vu);float hs=F.r;if(fur&&uFine>1.5)hs*=.58+.80*texture2D(uFur,vu*vec2(3.,1.)+.37).r;
@@ -48,7 +48,7 @@ export function bear(aura,q='med'){const mat=new T.ShaderMaterial({transparent:t
   else{
    // each lock against the ones round it: the dark between them, the pale tips
    float bl=texture2D(uFur,vu,3.).r,rel=clamp((F.r-bl)*2.2,-1.,1.),sf=smoothstep(.02,.14,vl),d=mix(.62+rel*.30,clamp(hh*.85+hs*.35,0.,1.),sf);
-   vec3 nn=normalize(n+vec3(0.,.18,0.)+rel*.35*L);float key=dot(nn,L),lit=smoothstep(-.45,1.,key),sky=nn.y*.5+.5;
+   vec3 nn=normalize(n+vec3(0.,.18,0.)+rel*.35*L);float key=dot(nn,normalize(L+v*.75)),lit=smoothstep(-.45,1.,key),sky=nn.y*.5+.5;
    vec3 dark=vec3(.006,.018,.060)+uC*.022,pale=mix(vec3(.60,.72,.86),vec3(.92,.96,1.0),F.g)*mix(vec3(1.),uC*1.2+.15,.12);
    c=mix(dark,pale*(.035+1.05*lit*lit+.10*sky),d*d*(1.6-.6*d));
    c+=uC*(vein*max(.95-1.15*d,.04)+.05*(1.-d))*(.6+.4*sin(uT*1.7+bp.y*2.));      // and it shows between the locks
@@ -56,7 +56,7 @@ export function bear(aura,q='med'){const mat=new T.ShaderMaterial({transparent:t
    c*=1.+.35*uDawn;}
   if(uRise<1.)c+=(uC*1.1+.25)*smoothstep(.40,0.,edge);
   // the feet are still mist
-  a*=smoothstep(-.1,1.3,wy+.5*n3(bp*2.+uT*.4));gl_FragColor=vec4(c,a*uO);
+  a*=smoothstep(-.1+uM,1.3+uM*1.35,wy+.5*n3(bp*2.+uT*.4));gl_FragColor=vec4(c,a*uO);
   #include <colorspace_fragment>
  }`});
  const part=k=>{const m=new T.Mesh(limb(k,q),mat);m.frustumCulled=false;m.renderOrder=30;return m},grp=(x,y,z,...c)=>{const g=new T.Group();g.position.set(x,y,z);g.add(...c);return g};
