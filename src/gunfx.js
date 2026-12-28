@@ -2,6 +2,7 @@
 // Everything is made once and reused. All the loose stuff (fire, smoke, dust, sparks, water, tracers) is one buffer of flat pieces and
 // one draw call; chips, brass, bullet holes and wounds are one instanced mesh each, hidden when there are none.
 // main.js calls shot() when a trigger is pulled, impact() and flesh() when a bullet lands, hold() while the gun is up, update() once a frame.
+import {officeGlass} from './dress.js';
 import * as T from 'three';
 import {FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
 import {NOISE} from './world.js';
@@ -130,6 +131,7 @@ export class GunFX{
   if(!b.pl&&y<3.75){H.off=.12;if(y>3.48){H.off=.29;H.k='stone';return H}const s=b.sf?.[f];if(!s||y<.13){H.k='stone';return H}const X=u*s[2]*4+s[0]*4,id=Math.floor(X),mx=(X-id)*5.2,my=y-.13,o=((id&31)*256+(b.sd&255))*4,t=this.tab,h=t[o]/255,h2=t[o+1]/255,b0=t[o+2]/255,e=Math.min(mx,5.2-mx)-.2;
    if(e<0){H.k=b0<.55?'brick':'stone';return H}if(my>2.7){H.k='metal';return H}if(h<.4){H.k='metal';return H}const w=mx-.24;if(w>0&&my<.52&&(h2<.5?w:4.72-w)<3.62){H.k='stone';return H}H.k=h>=.88?'wood':'glass';return H}
   const nx=Math.max(1,Math.round(L/(m=='glass'?25:26)*8)),ny=Math.max(1,Math.round(b.h/(m=='glass'?25:26)*8)),cx=fr(u*nx)*3.2,cy=fr(y/b.h*ny)*3.25;if(m=='glass'){H.k='glass';return H}if(m=='brick'&&!b.pl&&b.h>8){H.off=.27;H.k='brick';return H}
+  if(m=='office'){H.k=officeGlass(b.sd,cx,cy)?'glass':'stone';return H}
   const wx=m=='office'?Math.abs(cx-(cx<1.6?.83:2.37))-.62:m=='apt'?Math.abs(cx-1.6)-1.18:Math.abs(cx-1.6)-.65,wy=m=='office'?Math.abs(cy-1.68)-.98:m=='apt'?Math.abs(cy-1.5)-1.05:Math.abs(cy-1.72)-.96;H.k=Math.max(wx,wy)<0?'glass':m=='brick'?'brick':'stone';return H}
  // things that are not buildings, told apart once
  stuff(b){const W=this.c.W3;if(W.dyn.includes(b))return b.t!=null?'ice':'goo';const t=W.itemsNear(b.x,b.z,3).find(i=>i.b===b)?.t||'';return/car|suv|bus|taxi|van/.test(t)?'car':/tree|fir|palm/.test(t)?'tree':t||b.hx<.5&&b.hz<.5?'pole':b.hx<1.3&&b.hz<1.3?'metal':'stone'}
