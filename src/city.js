@@ -91,6 +91,8 @@ const FACADE=`{${HEAD}
  diffuseColor.rgb=col*mix(.45,1.,smoothstep(0.,1.3,vFW.y));}}`;
 // a run of shopfronts, 5.2 m by 3.4 m each
 export const OPEN={value:0};// how many shops are still in business: only the opening film raises it
+// panes that have been smashed (src/smash.js): where, and how wide the hole is
+export const BRK={value:Array.from({length:8},()=>new T.Vector4())};
 const SHOP=`{${HEAD}
  if(abs(N0.y)>.5){diffuseColor.rgb=vec3(.12);}else{const vec2 CS=vec2(5.2,3.4);vec2 c=vFC;c.y=fract(c.y-1e-4);vec2 id=vec2(floor(c.x),0.),m=vec2(c.x-id.x,c.y)*CS;vec2 fw=fwidth(vFC)*CS;float px=max(max(fw.x,min(fw.y,.5)),1e-4);vec2 h=fh(id+vec2(sd*5.3,sd*2.7)+.5),h2=fh(id.yx+vec2(sd*1.9,4.)+.5),b0=fh(vec2(sd*1.3,sd*.7)+2.5);vec2 wm=vec2(vFC.x,c.y)*CS;
  float si=floor(h2.x*15.999);const float RM[16]=float[16](0.,1.,2.,3.,2.,4.,0.,5.,6.,4.,1.,7.,0.,2.,1.,3.);float rm_=RM[int(si)];
@@ -117,6 +119,9 @@ const SHOP=`{${HEAD}
      col=vec3(.10,.12,.125);gMt=.35;gR=.05;gN=normalize(N0+T0*(fn(wm*1.3)-.5)*.03);r*=.35+.9*r;if(on){gE+=r*.80;gMt=.12;}else{gE+=r*.035;
       // a star of cracks
       vec2 ck=u-vec2(1.+2.*h.y,1.45);float a=atan(ck.y,ck.x),rr=length(ck);float ln=abs(fract(a*1.9+.25*fn(vec2(rr*5.,a*3.)))-.5)*rr*.5;float ci=abs(fract(rr*3.2+.2*fn(vec2(a*4.,1.)))-.5)*.3;float cr=max(smoothstep(.012+px,.0,ln),smoothstep(.010+px,.0,ci)*step(.5,fn(vec2(a*6.,floor(rr*3.2)))))*smoothstep(1.3,.2,rr);col=mix(col,vec3(.55),cr*.6);gMt*=1.-cr;gR=mix(gR,.6,cr);if(rr<.16+.12*fn(vec2(a*4.,h.x*50.))){col=vec3(.004);gMt=0.;gE*=.3;}}
+     // smashed: a jagged hole you look straight in through, teeth of glass round it, cracks running to the frame
+     for(int i=0;i<8;i++){vec4 k=uBrk[i];if(k.w<=0.||door&&k.w<9.)continue;vec2 e=vec2(dot(vFW.xz-k.xz,T0.xz),vFW.y-k.y);if(abs(dot(vFW.xz-k.xz,N0.xz))>.7||abs(e.x)>2.6)continue;float a=atan(e.y,e.x),l=length(e*vec2(.86,1.)),sg=floor(a*3.5+float(i)),j=k.w*(.70+.62*fh(vec2(sg,float(i)*3.+floor(k.x))).x-.55*abs(fract(a*3.5+float(i))-.5));
+      if(l<j){col=vec3(.006);gMt=0.;gR=1.;gE=r*(on?1.05:.10);gN=N0;if(u.y<.72)gE*=.5;}else{float ck=min(abs(fract(a*3.5+float(i))-.5)*l*.5,abs(fract(l*2.1+.3*fn(vec2(a*4.,1.)))-.5)*.4);float w=smoothstep(.012+px,.0,ck)*smoothstep(2.6,.6,l);w=max(w,smoothstep(.035+px,.0,l-j));col=mix(col,vec3(.62,.72,.76),w*.8);gMt*=1.-w;gR=mix(gR,.35,w);gE*=1.-.5*w;}}
      // flyers taped to the glass
      for(int i=0;i<3;i++){vec2 k=fh(vec2(float(i)*3.1+sd,id.x*2.+h.x*9.));if(k.x>.6)continue;vec2 f=u-vec2(.5+k.y*2.7,1.0+k.x*1.3);float d=sq(f,vec2(.12,.165));if(d<px*.5){float ink=step(.45,fn(vec2(f.x*46.,f.y*30.+k.x*50.)))*step(d,-.02)+step(.09,f.y);vec3 pc=mix(vec3(.62,.60,.54),k.y<.4?vec3(.62,.52,.12):vec3(.55,.20,.16),step(.6,k.y)+step(k.y,.2));col=mix(pc,vec3(.05),min(ink,1.)*.8);gE=col*(on?.16:.0);gMt=0.;gR=.8;}}}
     if(fa>0.&&ty<.88){col=mix(col,paint*(.8+.5*stone.r),fa);gE*=1.-fa;gMt*=1.-fa;gR=mix(gR,.5,fa);gN=N0;}
@@ -129,9 +134,9 @@ const wrap=(m,key,body,extra,k,uni)=>{const f=m.onBeforeCompile;m.customProgramC
  s.vertexShader=s.vertexShader.replace('varying vec3 vFW;','varying vec3 vFW;varying vec3 vWN;varying vec2 vFC;').replace('vFW=(modelMatrix*fw_).xyz;',`vFW=(modelMatrix*fw_).xyz;vWN=normal;vFC=uv*vec2(${k});`);
  s.fragmentShader=s.fragmentShader.replace('float fAmt,fEdge,fCrk;','float fAmt,fEdge,fCrk;'+extra).replace(/float fv\(vec2 p\)/,COMMON+'\n float fv(vec2 p)').replace('#include <map_fragment>',body).replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb;')
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=gR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gMt;')
-  .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(gN,0.)).xyz);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gE;')};return m};
+  .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(gN,0.)).xyz);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gE*pwr(vFW.xz);')};return m};
 export const facade=(frosty,kind)=>{const i=['brick','office','apt','glass'].indexOf(kind),b=i==0;const m=frosty(new T.MeshStandardMaterial({vertexColors:true,envMapIntensity:i==3?1.25:1}));m.defines={...m.defines,KIND:i};return wrap(m,'facade'+i,FACADE,'uniform sampler2D uWA,uWN,uHome,uYard;','8.,8.',{uWA:{value:CT[b?'brickC':'concC']},uWN:{value:CT[b?'brickN':'concN']},uHome:{value:CT.homeIn},uYard:{value:CT.yard},uCA:{value:CT.concC}})};
-export const shops=frosty=>wrap(frosty(new T.MeshStandardMaterial({vertexColors:true})),'shops',SHOP.replace('gn_:;',''),'uniform float uOpen;uniform sampler2D uWA,uWN,uShopT,uSign,uGraf,uYard;','4.,2.',{uOpen:OPEN,uWA:{value:CT.brickC},uWN:{value:CT.brickN},uShopT:{value:CT.shopIn},uSign:{value:CT.sign},uGraf:{value:CT.graf},uYard:{value:CT.yard},uCA:{value:CT.concC}});
+export const shops=frosty=>wrap(frosty(new T.MeshStandardMaterial({vertexColors:true})),'shops',SHOP.replace('gn_:;',''),'uniform float uOpen;uniform vec4 uBrk[8];uniform sampler2D uWA,uWN,uShopT,uSign,uGraf,uYard;','4.,2.',{uOpen:OPEN,uBrk:BRK,uWA:{value:CT.brickC},uWN:{value:CT.brickN},uShopT:{value:CT.shopIn},uSign:{value:CT.sign},uGraf:{value:CT.graf},uYard:{value:CT.yard},uCA:{value:CT.concC}});
 // The same brick, stone, paint and rooms, on walls with real windows (src/kit.js). vK: 0 brick 1 stone 2 painted wood 3 glass 4 air conditioner, and
 // how deep in a corner. vG: place in the pane, size of the pane. vS: building, window, material forced on it
 const KITB=`{${HEAD.replace('vColor.a','1.')}
@@ -173,10 +178,23 @@ export function carGeo(k,lo){const S=CAR[k],nz=lo?11:34,P=[],N=[],A=[],I=[],ring
 const CARF=`{vec3 on=normalize(vON);vec2 u;float row=uRow;bool wh=vWc.a>.5;if(wh){diffuseColor.rgb=vWc.rgb*(.7+.3*smoothstep(0.,.5,vOP.y));gR=vWc.a>1.5?.35:.8;gMt=vWc.a>1.5?.85:0.;}else{
   vec2 a;if(on.y>.62){a=vec2((vOP.z+2.5)/5.,(384.+(1.-vOP.x)*204.8)/2048.);}else if(abs(on.z)>abs(on.x)*1.15){float hh=uRow>.5?1.9:1.5;a=vec2((on.z>0.?0.:.5)+(1.+vOP.x*(on.z>0.?1.:-1.))*.25,(794.+230.*(1.-vOP.y/hh))/2048.);}else a=vec2((vOP.z+2.5)/5.,(384.-vOP.y*204.8)/2048.);
   a.y+=uRow*.5;vec2 lx=vec2(length(dFdx(vOP)),length(dFdy(vOP)));vec4 t=textureGrad(uCar,a,vec2(lx.x*.2,0.),vec2(0.,lx.y*.1));vec3 pc=diffuseColor.rgb*vColor.rgb;float p=t.a;float lum=dot(t.rgb,vec3(.333));diffuseColor.rgb=mix(t.rgb,pc*t.rgb,p);gR=mix(.10,.24,p);gMt=mix(.25,.30,p);if(lum>.4&&p<.4){gMt=0.;if(on.z>.2&&vOP.y<1.1)gE=vec3(.5,.46,.38)*step(.8,uGl);}if(t.r>.18&&t.g<.12&&p<.5&&vOP.z<0.)gE=vec3(.35,.01,.005)*uGl;
-  float ao=smoothstep(.1,.55,vOP.y);diffuseColor.rgb*=.35+.65*ao;gR=mix(.6,gR,ao);float dr=fn(vFW.xz*3.+vFW.y*2.);gR+=dr*.10;diffuseColor.rgb*=.9+.15*dr;}}`;
-export const carMat=(frosty,k)=>{const m=frosty(new T.MeshStandardMaterial({envMapIntensity:1.5}));const f=m.onBeforeCompile;m.customProgramCacheKey=()=>'car';const uRow={value:k=='suv'?1:0},uGl={value:1};m.onBeforeCompile=s=>{f(s);Object.assign(s.uniforms,{uCar:{value:CT.car},uRow,uGl});
- s.vertexShader=s.vertexShader.replace('varying vec3 vFW;','varying vec3 vFW;attribute vec4 wc;varying vec4 vWc;varying vec3 vON,vOP;').replace('vFW=(modelMatrix*fw_).xyz;','vFW=(modelMatrix*fw_).xyz;vWc=wc;vON=normal;vOP=position;');
- s.fragmentShader=s.fragmentShader.replace('float fAmt,fEdge,fCrk;','float fAmt,fEdge,fCrk;varying vec4 vWc;varying vec3 vON,vOP;uniform sampler2D uCar;uniform float uRow,uGl;float gR,gMt;vec3 gE;').replace('#include <map_fragment>','').replace('#include <color_fragment>','gE=vec3(0.);\n'+CARF)
+  float ao=smoothstep(.1,.55,vOP.y);diffuseColor.rgb*=.35+.65*ao;gR=mix(.6,gR,ao);float dr=fn(vFW.xz*3.+vFW.y*2.);gR+=dr*.10;diffuseColor.rgb*=.9+.15*dr;}
+ if(vDm.x>.5){float s=fn(vOP.zy*vec2(5.,7.)+vFW.xz*.3)*.6+fn(vOP.xz*13.)*.4;if(vDm.x<1.5){diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.15,.14),smoothstep(.62,.70,s)*.4);gE*=step(.45,fn(vOP.xy*3.));}else{// burnt out: soot, rust and bare metal, embers in the seams while it is hot
+   float ru=smoothstep(.42,.75,s);diffuseColor.rgb=mix(vec3(.016,.015,.015),vec3(.115,.052,.028),ru*(wh?.2:1.));gR=mix(.55,.95,ru);gMt=.35*(1.-ru);if(!wh&&vOP.y>.98&&abs(on.y)<.86){diffuseColor.rgb=vec3(.003);gR=1.;gMt=0.;}gE=vec3(1.7,.30,.03)*pow(max(0.,1.-abs(fn(vOP.xz*6.+vOP.y*7.)-.5)*16.),2.)*smoothstep(.55,.8,fn(vOP.zx*1.7+4.))*vDm.y+vec3(.9,.16,.02)*smoothstep(.4,1.,vDm.y)*smoothstep(.62,.9,s)*(vOP.y>.98?1.6:.5);}}}`;
+export const carMat=(frosty,k)=>{const m=frosty(new T.MeshStandardMaterial({envMapIntensity:1.5}));const f=m.onBeforeCompile;m.customProgramCacheKey=()=>'car';const uRow={value:k=='suv'?1:0},uGl={value:1};// r carries 4 for a dent, 8 for a wreck; g carries how hot it still is, in 4ths of 8
+ m.onBeforeCompile=s=>{f(s);Object.assign(s.uniforms,{uCar:{value:CT.car},uRow,uGl});
+ s.vertexShader=s.vertexShader.replace('varying vec3 vFW;','varying vec3 vFW;attribute vec4 wc;varying vec4 vWc;varying vec3 vON,vOP;varying vec2 vDm;vec3 dentAt(vec3 p,float s){return sin(p.yzx*vec3(3.1,2.3,2.7)+s)*sin(p.zxy*vec3(1.9,3.7,2.1)+s*1.7);}').replace('#include <color_vertex>',`#include <color_vertex>
+ vDm=vec2(0.);
+#ifdef USE_INSTANCING_COLOR
+ vDm.x=floor(instanceColor.r*.25+.001);vDm.y=floor(instanceColor.g*.25+.001)*.125;vColor.rg-=vec2(vDm.x*4.,vDm.y*32.);
+#endif`).replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+#ifdef USE_INSTANCING_COLOR
+ if(instanceColor.r>3.9)objectNormal=normalize(objectNormal+dentAt(position*1.6,instanceMatrix[3].x)*(instanceColor.r>7.9?.5:.42)*step(.3,position.y));
+#endif`).replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING_COLOR
+ if(instanceColor.r>3.9){float bad=instanceColor.r>7.9?1.:0.;vec3 q=dentAt(transformed,instanceMatrix[3].x);float up=smoothstep(.35,.9,transformed.y);transformed-=vec3(normal.x,abs(normal.y),normal.z)*max(q.x+.35,0.)*up*mix(.085,.12,bad);transformed+=q*up*mix(.012,.045,bad);transformed.y-=bad*(.16*smoothstep(1.,1.45,transformed.y)+.10);transformed.y=max(transformed.y,.0);}
+#endif`).replace('vFW=(modelMatrix*fw_).xyz;','vFW=(modelMatrix*fw_).xyz;vWc=wc;vON=normal;vOP=position;');
+ s.fragmentShader=s.fragmentShader.replace('float fAmt,fEdge,fCrk;','float fAmt,fEdge,fCrk;varying vec4 vWc;varying vec3 vON,vOP;varying vec2 vDm;uniform sampler2D uCar;uniform float uRow,uGl;float gR,gMt;vec3 gE;').replace('#include <map_fragment>','').replace('#include <color_fragment>','gE=vec3(0.);\n'+CARF)
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=gR;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gMt;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gE;')};return m};
 
 // overhead wires, never thinner than a pixel: they fade with distance instead of breaking into dots
