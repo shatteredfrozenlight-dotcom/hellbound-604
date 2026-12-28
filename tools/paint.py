@@ -50,6 +50,21 @@ def hide(p,o,src,P,N,ao,L,K):
   q=o['hide'];n=K.fbm(P,70,4,0,3);cr=K.fbm(P,(90,150,90),4,1,4);st=K.fbm(P,(300,60,300),3,0,5);c=K.hx(q['c'])*(.62+.55*n+(.5*(st-.5) if q.get('fur') else 0))[:,None];c=K.mix(c,c*.55,K.sm(.78,.94,cr)*q.get('wr',.8));tp=np.linalg.norm(P[:,None]-L['tips'][None],axis=2).min(1)
   if 'nail' in q:c=K.mix(c,K.hx(q['nail']),K.sm(.014,.009,tp))
   return np.concatenate([shade(c.astype(np.float32),ao,.95),np.ones((len(P),1),np.float32)],1),(.5-(cr-.6)*.4).astype(np.float32)
+def hands(c,h,P,N,L,K,dead):
+  """nails, knuckle creases, and blood close under the skin where a hand works"""
+  ds=np.array([np.linalg.norm(P-(f[0][2]+f[0][3])/2,axis=1) for f in L['fing']]);w=ds.argmin(0)
+  for i,(j,ax,bk) in enumerate(L['fing']):
+    m=np.nonzero(np.array([np.linalg.norm(P-q,axis=1) for q in j]).min(0)<.030)[0]
+    if not len(m):continue
+    q=P[m];d=N[m]@bk;cr=np.zeros(len(m),np.float32);rd=cr.copy()
+    for k in(1,2):
+      a=nz_(j[k+1]-j[k]);a=nz_(a+nz_(j[k]-j[k-1]));t=(q-j[k])@a;r=np.linalg.norm(q-j[k]-t[:,None]*a,axis=1);z=K.sm(.0070,.0030,np.abs(t))*(r<.016)*K.sm(-.1,.4,d);cr=np.maximum(cr,z*K.sm(.25,.85,np.abs(np.sin(t*1350+2*K.fbm(q,90,2,0,3)))));rd=np.maximum(rd,K.sm(.014,.004,np.abs(t))*(r<.018)*K.sm(-.1,.4,d))
+    s_=np.cross(ax,bk);t=(q-j[3])@ax;u=(q-j[3])@s_;mine=(w[m]==i)&(d>.25);tip=K.sm(.016,.004,np.linalg.norm(q-j[3],axis=1))
+    x=np.hypot(np.maximum(np.abs(u)-.0022,0)/.0036,np.maximum(np.abs(t+.0045)-.0032,0)/.0034);nl=K.sm(1.15,.85,x)*mine;ed=K.sm(.75,1.0,x)*K.sm(1.5,1.15,x)*mine;y=c[m]
+    y=K.mix(y,y*np.array([1.05,.80,.76],np.float32),np.maximum(rd*.55,tip*.5)*(0 if dead else 1));y=K.mix(y,y*np.array([.62,.50,.46],np.float32),cr*.75)
+    nc=np.array([.17,.13,.10] if dead else [.80,.60,.54],np.float32)*(1+.16*K.sm(-.002,.001,t))[:,None];y=K.mix(y,nc.astype(np.float32),nl*.85);y=K.mix(y,y*np.array([.52,.40,.36],np.float32),ed*.8);c[m]=y;h[m]=h[m]-cr*.22+nl*.22-ed*.25
+  return c,h
+nz_=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
 def skin(p,o,src,P,N,ao,L,K):
   if 'hide' in o:return hide(p,o,src,P,N,ao,L,K)
   if o.get('dummy'):return dummy(p,o,src,P,N,ao,L,K)
@@ -69,6 +84,7 @@ def skin(p,o,src,P,N,ao,L,K):
     if o.get('stubble') and p.name=='head':
       j=K.sm(.004,.030,L['eyeL'][1]-.030-P[:,1]+np.clip(P[:,2]-L['eyeL'][2]-.055,0,1)*.9)*K.sm(.02,-.02,P[:,2]-L['eyeL'][2]-.095)*K.sm(-.155,-.12,P[:,1]-L['eyeL'][1]);j=np.maximum(j*K.sm(.012,.026,dm)*K.sm(.0,.02,L['eyeL'][1]-.03-P[:,1]+np.abs(P[:,0])*.35),0);d,_=K.cells(P,900,s+40);dt=K.sm(.52,.3,d);c=K.mix(c,np.array(o['stubble'],np.float32),j*(.14+.42*dt)*(.75+.5*mo))
       h=h+j*dt*.05
+    if p.name=='hand':c,h=hands(c,h,P,N,L,K,0)
     if p.name=='hand' and 'glove' in o:c,h=o['glove'](c,h,P,N,ao,L,K,o)
     if p.name=='head' and L.get('browtree') is not None and 'browc' in o:d=L['browtree'].query(P)[0];hs=K.fbm(P,(900,420,900),3,1,61);c=K.mix(c,K.hx(o['browc'])*.8,K.sm(.0055,.0015,d)*K.sm(.35,.75,hs)*.85)
     c=scalp(c,p,o,P,L,K);return np.concatenate([c,np.ones((len(P),1),np.float32)],1),h

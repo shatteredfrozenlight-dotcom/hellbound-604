@@ -619,4 +619,4 @@ if(window.__fb)Object.assign(__fb,{score,audio,snd});
 if(window.__fb)Object.assign(window.__fb,{scene,story,openMenu,resume,goal});
 if(Q.has('dev'))Object.assign(window.__fb,{smash,storm,wc,toW,bc});
 resize();draw();icons();document.body.classList.add('menu','ready');$('#boot')?.remove();frame(.016);requestAnimationFrame(loop);
-if(window.__fb)window.__fb.people=RIG;
+if(window.__fb)Object.assign(window.__fb,{people:RIG,wd:visuals.wd});

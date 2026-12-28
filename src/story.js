@@ -4,6 +4,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {zombie,ipose,ease,CAST} from './rig.js';
+import {soft,strap} from './wardrobe.js';
 const PI=Math.PI,hyp=Math.hypot,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),r1=v=>Math.round(v*10)/10,angD=(a,b)=>{let d=(b-a)%(2*PI);return d>PI?d-2*PI:d<-PI?d+2*PI:d};
 const num=(v,a=-1e5,b=1e5)=>{v=typeof v=='number'?v:0;return v>=a&&v<=b?v:v>b?b:a>0?a:v<a?a:0};
 // ---------- who is on the radio. June sent ambulances, Tess carries things, Walt drives the train, Danny used to work for the other side
@@ -144,7 +145,8 @@ const PROPS={
  stall:()=>{const g=[Bx(2.3,.08,.9,0,.95,0,'#d8c6a8'),Bx(2.2,.86,.05,0,.5,.42,'#c0357c'),Bx(2.24,.1,.06,0,.86,.43,'#e8c25a')],l=[];for(const x of[-1.05,1.05])for(const z of[-.4,.4])g.push(Cy(.03,.03,2.4,x,1.2,z,'#8d8f92'));for(let i=0;i<8;i++)g.push(Bx(.3,.05,1.35,-1.05+i*.3,2.44-.0*i,0,i%2?'#f0e6d2':'#c0357c',0,.16));for(let i=0;i<8;i++)l.push(Cy(.055,.042,.13,-.85+i*.24,1.06,(i%3-1)*.2,'#6fe02c',0,0,8));for(let i=0;i<5;i++)l.push(paint(new T.SphereGeometry(.1,8,6).translate(-1+i*.5,2.14,.62),['#ff5a4a','#ffc04a'][i%2]));g.push(Cy(.3,.3,.8,1.45,.4,-.1,'#23421a'));return[mergeGeometries(g),mergeGeometries(l)]},
  pump:()=>[mergeGeometries([Bx(1.3,.14,.9,0,.07,0,'#33383b'),Cy(.42,.42,1.1,-.2,.7,0,'#4c5558',0,PI/2),Cy(.47,.47,.1,.33,.7,0,'#2c3134',0,PI/2),Cy(.47,.47,.1,-.7,.7,0,'#2c3134',0,PI/2),Cy(.09,.09,1.5,.55,1.1,.1,'#7a3a1c'),Cy(.09,.09,1.1,.0,1.82,.1,'#7a3a1c',0,PI/2),Bx(.4,.5,.3,.5,.4,.3,'#8a2a1c'),paint(new T.TorusGeometry(.17,.03,6,14).translate(.55,1.45,.24),'#b3261a')]),mergeGeometries([Cy(.13,.13,.5,-.62,1.55,.1,'#7dff3a'),Cy(.03,.03,.02,.5,.55,.46,'#ff5a1c',PI/2)])]};
 const dkk='#101214';
-const CARRY={bag:()=>mergeGeometries([Bx(.34,.24,.12,0,0,0,'#2b2f36'),Bx(.35,.12,.13,0,.07,0,'#c8772a'),Bx(.05,.05,.02,0,-.0,-.07,'#d8d8d0')]),shop:()=>mergeGeometries([Bx(.26,.32,.12,0,-.32,0,'#7d1832'),Bx(.262,.07,.122,0,-.27,0,'#e8c25a'),Bx(.02,.18,.02,-.07,-.08,0,'#e8c25a'),Bx(.02,.18,.02,.07,-.08,0,'#e8c25a')])};
+const CARRY={bag:()=>mergeGeometries([soft(0,-.02,0,.18,.115,.075,'#a8431f'),soft(0,.075,0,.172,.018,.07,'#7c2f16'),soft(0,-.05,-.082,.115,.062,.016,'#8d3819'),...[[.05,.016],[.016,.05]].map(q=>soft(0,-.04,-.099,...q,.004,'#e8e4da')),strap([[-.15,.07,0],[-.10,.20,-.01],[.10,.20,-.01],[.15,.07,0]],.010,'#23252a')]),
+ shop:()=>mergeGeometries([soft(0,-.33,0,.135,.155,.055,'#b9a27c'),soft(0,-.185,0,.125,.022,.044,'#a08a66'),soft(.03,-.165,0,.035,.05,.03,'#5f7a3a'),soft(-.05,-.17,.005,.03,.04,.026,'#c8a04a'),...[-.045,.045].map(z=>strap([[-.07,-.18,z],[-.05,-.06,z*.3],[.05,-.06,z*.3],[.07,-.18,z]],.005,'#8a7650'))])};
 // ---------- how each kind of step goes. ini sets it up, run moves it along (1 done, -1 lost). Only the phone in charge runs these.
 // m: ph 0 on the way there, 1 under way; n what is left; f how far along, 0 to 1; a people; v the van; h what can be broken
 const K={
@@ -314,7 +316,7 @@ export class Story{
  // ---------- drawing
  hide(){for(const k in this.props)for(const g of this.props[k])g.visible=false;for(const k in this.rigs)this.rigs[k].root.visible=false;this.beam.visible=this.ring.visible=false}
  rig(k){let r=this.rigs[k];if(r)return r;const[b,i,s,c,has,hat]=CAST_[k];r=zombie(b,i);CAST.add(r);r.sc=s;r.id=i;if(r.stick)r.stick.visible=k=='live';
-  r.worn=hat?[{n:hat,c:new T.Color(hat=='cap'?'#3a4a5c':'#7a3a34')}]:[];if(c){const u=r.mat.userData.u;u.uCoat.value.set(c[0]).multiplyScalar(2.7);u.uLeg.value.set(c[1]).multiplyScalar(2.7);u.uHair.value.set(c[2]).multiplyScalar(1.1);u.uPat.value.w=0}
+  r.worn=hat?[{n:hat,c:new T.Color(hat=='cap'?'#3a4a5c':'#7a3a34')}]:[];if(c){const u=r.mat.userData.u;u.uCoat.value.set(c[0]).multiplyScalar(b=='cvB'?1.35:1.55);u.uLeg.value.set(c[1]).multiplyScalar(1.7);u.uHair.value.set(c[2]).multiplyScalar(1.1);u.uPat.value.w=0}
   if(has){const o=new T.Mesh((this.bags??={})[has]??=CARRY[has](),this.mat);if(has=='bag'){o.position.set(-.21,-.02,.05);o.rotation.set(0,PI/2,.08);r.B.hips.add(o)}else r.B.hL.add(o)}
   r.root.visible=false;this.c.scene.add(r.root);return this.rigs[k]=r}
  // people do not vanish when a step is over: they stay until you look away

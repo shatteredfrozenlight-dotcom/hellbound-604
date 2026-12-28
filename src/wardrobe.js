@@ -7,7 +7,7 @@ const PI=Math.PI,fr=x=>x-Math.floor(x),MAX=40;
 const TOP=['#3a3f46','#26344f','#4d5534','#5c2430','#8f6a26','#8a4a2a','#2d5a5c','#a39a86','#6d7178','#3f2f4c','#25282c','#7c8c9c','#6b3f34','#35513f'],LEG=['#2c3a55','#1d2026','#6d6047','#50555c','#3a2f28','#5d7391','#2c3a55','#23262b'];
 const HAIR=['#ffffff','#5a5550','#e8b878','#b4b6bc','#d08a58','#ffffff','#7a6a5c'];
 // how pale each figure's painted cloth is: [top, trousers] brings every one of them to the same starting point
-const BASE={zA:[7,5.2],zB:[6.4,6],zC:[4.4,5],zD:[5,5.6],wA:[8,8],wB:[4.6,7],cvA:[2.7,2.7],cvB:[2.7,2.7]};
+const BASE={zA:[10,8],zB:[10,9],zC:[7.5,8],zD:[7,8.5],wA:[12,12],wB:[5.2,10],cvA:[1.55,1.7],cvB:[1.35,1.7]};
 const dye=(h,k)=>new T.Color(h).multiplyScalar(k),pick=(L,x)=>L[Math.floor(fr(x)*L.length)];
 // i: the figure's number. Returns what manMat needs
 export function look(k,i){const b=BASE[k];if(!b)return null;const a=pick(TOP,i*.6180+.13*k.charCodeAt(1)),l=pick(LEG,i*.4142+.21*k.charCodeAt(1)),h=k=='wB'?fr(i*.37)<.5:0,suit=k=='wA',p=fr(i*.7321+.4),n=suit?(p<.4?4:0):k=='wB'?0:p<.18?1:p<.40?2:p<.55?3:0;
@@ -17,6 +17,9 @@ export function look(k,i){const b=BASE[k];if(!b)return null;const a=pick(TOP,i*.
 const tint=(g,c,f)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,a=new Float32Array(n*3),k=new T.Color(c);for(let i=0;i<n;i++){const s=f?f(g.attributes.position,i):1;a.set([k.r*s,k.g*s,k.b*s],i*3)}g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g};
 const bend=(g,f)=>{const p=g.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){f(v.fromBufferAttribute(p,i));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g};
 const W='#ffffff';
+// a soft box: packed cloth, not a crate
+export const soft=(x,y,z,sx,sy,sz,c)=>tint(bend(new T.BoxGeometry(2,2,2,6,7,4),v=>{const n=Math.pow(Math.abs(v.x)**5+Math.abs(v.y)**5+Math.abs(v.z)**5,-.2);v.multiplyScalar(n);const sag=1+.10*Math.max(0,-v.y);v.set(x+v.x*sx*sag,y+v.y*sy,z+v.z*sz*sag)}),c);
+export const strap=(P,r,c)=>tint(new T.TubeGeometry(new T.CatmullRomCurve3(P.map(p=>new T.Vector3(...p))),16,r,5),c);
 const MAKE={
  cap:()=>{const seam=(p,i)=>{const a=Math.atan2(p.getX(i),p.getZ(i));return .82+.18*Math.min(1,Math.abs(Math.sin(a*3))*6)};
   const d=bend(new T.SphereGeometry(1,24,8,0,PI*2,0,PI*.5),v=>{const y=Math.max(0,v.y);v.set(v.x*.098,Math.pow(y,.86)*.098,v.z*.119);if(v.z<0)v.y+=.008*y});
@@ -27,7 +30,7 @@ const MAKE={
   const c=bend(new T.TorusGeometry(1,.11,6,54).rotateX(PI/2),v=>{const a=Math.atan2(v.x,v.z),q=1+.016*Math.sin(a*18);v.set(v.x*.1*q,v.y*.25,v.z*.119*q)});
   const pm=bend(new T.IcosahedronGeometry(.034,2),v=>{const n=Math.sin(v.x*410)*Math.sin(v.y*390+1)*Math.sin(v.z*430+2);v.multiplyScalar(1+.22*n);v.y+=.135});return[tint(d,W,rib),tint(c,'#d9d9d9',rib),tint(pm,'#f4efe4')]},
  cans:()=>{const h=new T.TorusGeometry(.098,.0085,8,24,PI).scale(1,1.08,1.7),g=[tint(h,W)];for(const s of[-1,1])g.push(tint(new T.CylinderGeometry(.036,.040,.026,16).rotateZ(PI/2).translate(s*.103,-.012,0),W),tint(new T.TorusGeometry(.028,.012,6,16).rotateY(PI/2).translate(s*.088,-.012,0),'#3a3a3e'),tint(new T.CylinderGeometry(.020,.020,.004,12).rotateZ(PI/2).translate(s*.118,-.012,0),'#8a8a90'));return g},
- pack:()=>{const rb=(x,y,z,sx,sy,sz,c)=>tint(bend(new T.BoxGeometry(2,2,2,6,7,4),v=>{const n=Math.pow(Math.abs(v.x)**5+Math.abs(v.y)**5+Math.abs(v.z)**5,-.2);v.multiplyScalar(n);const sag=1+.10*Math.max(0,-v.y);v.set(x+v.x*sx*sag,y+v.y*sy,z+v.z*sz*sag)}),c);
+ pack:()=>{const rb=soft;
   const g=[rb(0,-.02,.085,.145,.205,.075,W),rb(0,-.10,.150,.112,.090,.030,'#cfcfcf'),rb(0,.10,.142,.10,.012,.018,'#7d7d7d')];
   for(const s of[-1,1])g.push(tint(new T.TubeGeometry(new T.CatmullRomCurve3([[s*.075,.17,.05],[s*.088,.235,-.055],[s*.095,.17,-.165],[s*.118,.02,-.168],[s*.150,-.09,-.06],[s*.125,-.15,.05]].map(p=>new T.Vector3(...p))),16,.0125,5),'#5a5a5e'));return g}};
 const AT={cap:['head',.142,.006,.02],toque:['head',.140,.012,.16],cans:['head',.098,.022,-.06],pack:['chest',.055,.105,0]};

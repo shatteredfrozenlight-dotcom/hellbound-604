@@ -45,8 +45,8 @@ const COL=`
   // thread, pores and grain at their real size, for whoever is close enough to see them
   if(nr_>0.){vec2 gx=dFdx(q),gy_=dFdy(q);float s2=isS?71.:isC?58.:83.;vec4 E=textureGrad(uCl,q*s2,gx*s2,gy_*s2);cl_=mix(cl_,cl_*.5+.5*(isS?E.g:isC?E.r:E.b),nr_*(isH||isE?0.:.75));
    // rain standing on skin and leather, and running down it
-   if(wF>.05&&!isC&&!isH&&!isE){bd_=textureGrad(uCl,q*9.+uSeed.zw,gx*9.,gy_*9.).a*step(.15,wF);
-    vec2 r=vec2(q.x*46.,vBP.y*7.+uWet.y*.55);float id=fract(sin(floor(r.x)*12.9898+uSeed.x*7.)*43758.5453);r.y+=id*9.+uWet.y*id*.8;r.x=fract(r.x)-.5+.22*sin(vBP.y*60.+id*40.);float f=fract(r.y),hd=smoothstep(.30,0.,length(vec2(r.x,(f-.12)*3.2))),tl=smoothstep(.16,.02,abs(r.x))*smoothstep(.95,.15,f)*step(.12,f)*.45;bd_=max(bd_,max(hd,tl)*step(.55,id)*step(w_side(vBN),.75)*uWet.z);bd_*=nr_*smoothstep(.05,.4,wF);}}
+   if(wF>.05&&!isC&&!isH&&!isE){bd_=textureGrad(uCl,q*17.+uSeed.zw,gx*17.,gy_*17.).a*smoothstep(.40,.62,B.b)*.8;
+    vec2 r=vec2(q.x*78.,vBP.y*9.+uWet.y*.6);float id=fract(sin(floor(r.x)*12.9898+uSeed.x*7.)*43758.5453);r.y+=id*9.+uWet.y*id*.8;r.x=fract(r.x)-.5+.22*sin(vBP.y*60.+id*40.);float f=fract(r.y),hd=smoothstep(.30,0.,length(vec2(r.x,(f-.12)*3.2))),tl=smoothstep(.16,.02,abs(r.x))*smoothstep(.95,.15,f)*step(.12,f)*.45;bd_=max(bd_,max(hd,tl)*step(.55,id)*step(w_side(vBN),.75)*uWet.z);bd_*=nr_*smoothstep(.05,.4,wF);}}
   col*=isS?mix(.80+.26*cl_,.93+.10*cl_,uLive):.62+.58*cl_;}
  float dd=1.-uLive,red=dd*smoothstep(.004,.035,col.r-3.*max(col.g,col.b))*smoothstep(.2,.11,col.r);wt=red*.9;
  if(isH)col*=uHair*(.80+.45*B.r);
@@ -61,7 +61,7 @@ const COL=`
 const NRM=`
  {vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition);vec2 d1=dFdx(vMU),d2=dFdy(vMU);if(isH)normal*=faceDirection;vec2 sl=texture2D(uHgt,vMU).ra*2.-1.;float e0=B.r*.16*(1.-uLive*.5)+cl_*(isC?.10-.03*uLive:.10-.07*uLive*(1.-.6*nr_)),dw=uFine>1.5?(1.-smoothstep(3.,9.,zv)):0.;
   // torn flesh sits below the skin around it, and blood stands on top
-  e0+=dw*(bl*.10-red*.42*(.6+.4*B.r))+bd_*.36;float h1=dFdx(e0),h2=dFdy(e0);vec3 r1=cross(dp2,normal),r2=cross(normal,dp1);float dt=dot(dp1,r1);
+  e0+=dw*(bl*.10-red*.42*(.6+.4*B.r))+bd_*.24;float h1=dFdx(e0),h2=dFdy(e0);vec3 r1=cross(dp2,normal),r2=cross(normal,dp1);float dt=dot(dp1,r1);
   // folds and pores, baked as slopes along the unwrap; grime and cloth weave added on top as height
   vec3 tu=r1*d1.x+r2*d2.x,tv=r1*d1.y+r2*d2.y;float sg=sign(dt);tu*=sg*inversesqrt(max(dot(tu,tu),1e-20));tv*=sg*inversesqrt(max(dot(tv,tv),1e-20));vec3 nb=normal+(tu*sl.x+tv*sl.y)*(isE?0.:uRel)*(1.+.5*uIce);hN=normal;
   vec3 g=sg*(h1*r1+h2*r2);float k=(isC?.0036:.0046)*uRel*clamp(1.3-zv*.05,.25,1.)*faceDirection*(isE?0.:1.);
@@ -73,7 +73,7 @@ const LIT=`
  void RE_Man(const in IncidentLight L_,const in vec3 P_,const in vec3 N_,const in vec3 V_,const in vec3 C_,const in PhysicalMaterial m_,inout ReflectedLight r_){
   RE_Direct_Physical(L_,P_,N_,V_,C_,m_,r_);float nl=dot(N_,L_.direction),s=saturate(nl);
   if(dSk>0.){float g=mix(nl,dot(hN,L_.direction),.5);vec3 w=saturate((vec3(g)+vec3(.42,.17,.11))/vec3(1.42,1.17,1.11));r_.directDiffuse+=max(w*w-s*s*.92,0.)*L_.color*m_.diffuseContribution*vec3(1.,.72,.62)*RECIPROCAL_PI*dSk*(.55+.45*uLive);}
-  else if(dHr>0.){float j=(cl_+vMU.x*0.)-.5;vec3 H=normalize(L_.direction+V_),t=normalize(hT+hN*(.10+.55*(m_.diffuseContribution.g-.08)));float a=dot(t,H),q=saturate(1.-a*a),w=saturate(nl*.6+.4);w*=w;vec3 k=vec3(.055)*pow(q,mix(70.,150.,uWet.x));if(uFine>1.5){float b=dot(normalize(hT-hN*.16),H);k+=m_.diffuseContribution*1.15*pow(saturate(1.-b*b),18.);}r_.directSpecular+=k*L_.color*w*dHr*(1.+1.6*wF);r_.directDiffuse+=(w-s)*.6*L_.color*m_.diffuseContribution*RECIPROCAL_PI*dHr;}
+  else if(dHr>0.){float j=(cl_+vMU.x*0.)-.5;vec3 H=normalize(L_.direction+V_),t=normalize(hT+hN*(.10+.55*(m_.diffuseContribution.g-.08)));float a=dot(t,H),q=saturate(1.-a*a),w=saturate(nl*.6+.4);w*=w;vec3 k=(vec3(.016)+m_.diffuseContribution*.30)*pow(q,mix(70.,150.,uWet.x));if(uFine>1.5){float b=dot(normalize(hT-hN*.16),H);k+=m_.diffuseContribution*1.15*pow(saturate(1.-b*b),18.);}r_.directSpecular+=k*L_.color*w*dHr*(1.+1.6*wF);r_.directDiffuse+=(w-s)*.6*L_.color*m_.diffuseContribution*RECIPROCAL_PI*dHr;}
   else if(dCl>0.){float f=1.-saturate(dot(N_,V_));f*=f;r_.directDiffuse+=L_.color*(m_.diffuseContribution*.9+.012)*f*f*saturate(nl*.7+.3)*RECIPROCAL_PI*1.6*dCl;}}
  #undef RE_Direct
  #define RE_Direct RE_Man`;
@@ -81,7 +81,7 @@ const EMI=`
  float nv_=min(1.,abs(dot(normal,normalize(vViewPosition)))),fr=pow(1.-nv_,3.),sky=clamp(dot(normal,up3)*.6+.4,0.,1.);
  totalEmissiveRadiance+=uGlow*(eyG*.8+vAux.z*vAux.z)*(1.-uIce*.7)+diffuseColor.rgb*sss*(.30+fr*1.4)*(1.-uIce)+diffuseColor.rgb*uFill*(.35+.65*clamp(dot(normal,normalize(vec3(-.35,.55,.75)))*.6+.4,0.,1.))+uRim*fr*(1.-uIce)*(.3+.7*clamp(normal.y+.5,0.,1.))*(isE?0.:.55)+vec3(.16,.52,.95)*uIce*(fr*1.15+ck*.30+.05)+uHit*vec3(1.,.35,.2)*.38;
  // a thin edge of sky along the top of everyone, so nobody melts into the street behind them; and just enough light to read a face by
- totalEmissiveRadiance+=vec3(.105,.15,.235)*fr*sky*(1.-uIce)*(isE?0.:1.+wF*.9);
+ totalEmissiveRadiance+=vec3(.105,.15,.235)*fr*sky*(1.-uIce)*(isE?0.:isH?.35:1.+wF*.9);
  if(isS||isE)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.115,.105,.10)*(1.-uIce)*nv_;
  // eyes are wet: a window and a street lamp in each
  if(isE&&vAux.x<.3){vec3 r=reflect(-normalize(vViewPosition),normalize(vNormal));float a=max(dot(r,normalize(vec3(-.42,.62,.66))),0.),b=max(dot(r,normalize(vec3(.55,.30,.78))),0.);totalEmissiveRadiance+=(vec3(.95,1.,1.08)*smoothstep(.955,.985,a)*1.1+vec3(1.,.72,.42)*smoothstep(.985,.995,b)*.7)*(.45+.55*uLive)*(1.-uIce)+vec3(.05,.06,.075)*fr;}`;
@@ -95,4 +95,15 @@ export function manMat(k,o={}){const C=(c,n=1)=>({value:new T.Color(c).multiplyS
  const put=(a,b)=>{if(s.fragmentShader.includes(a))s.fragmentShader=s.fragmentShader.replace(a,()=>b);else console.warn('skin: missing',a)};
  put('#include <common>','#include <common>\n'+HEAD+'\nfloat w_side(vec3 n){return abs(n.y);}');put('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+LIT);put('#include <color_fragment>','#include <color_fragment>\n'+COL);
  put('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(vAux.x+(B.r-.5)*.16-(isS?.10*cl_*uLive:0.),mix(.30,.20,step(1.5,uFine)),wt),.14+B.r*.2,uIce);roughnessFactor=clamp(mix(roughnessFactor,isC?.52:isH?.36:isS?.27:.20,wF*.75)-bd_*.2,.08,1.);if(isH)roughnessFactor=max(roughnessFactor,.55);');
+ put('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n if(isH){material.specularColorBlended*=.35;material.specularColor*=.35;material.specularF90=.30;}');
  put('#include <metalnessmap_fragment>','float metalnessFactor=vAux.y*(1.-uIce)*(1.-wt*.6);');put('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+NRM);put('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+EMI)};return m}
+
+// Steel and gunmetal in the hand: brushed along its length, nicked and stained, a bright line where an edge turns away. A lamp
+// caught flat on a blade used to turn the whole of it white, so what a lamp can add is held down
+export function metal(m,o={}){const f=m.onBeforeCompile;m.customProgramCacheKey=()=>'metal'+(o.blade?1:0);m.onBeforeCompile=(s,r)=>{f?.(s,r);s.uniforms.uN={value:grimeTex()};s.uniforms.uWet=WET;s.uniforms.uFine=FINE;
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position;');
+  let g=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;uniform sampler2D uN;uniform vec3 uWet;uniform float uFine;float gr_;').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n{float k=max(max(reflectedLight.directSpecular.r,reflectedLight.directSpecular.g),reflectedLight.directSpecular.b);reflectedLight.directSpecular*='+(o.blade?'min(1.,.62/max(k,.001)+.05)*(.62+.55*gr_)':'min(1.,1.3/max(k,.001)+.05)')+';}')
+  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float f=pow(1.-min(1.,abs(dot(normal,normalize(vViewPosition)))),4.);totalEmissiveRadiance+=vec3(.10,.135,.20)*f;}');
+  g=g.replace('#include <color_fragment>','#include <color_fragment>\n'+(o.blade?'vec4 n1=texture2D(uN,vec2(vQ.x*9.+vQ.z*5.,vQ.y*.55)),n2=texture2D(uN,vec2(vQ.x*4.,vQ.y*2.3)+.37);gr_=n1.r;if(uFine>1.5)gr_=mix(gr_,texture2D(uN,vec2(vQ.x*31.+vQ.z*17.,vQ.y*1.3)).r,.5);diffuseColor.rgb*=(.66+.48*gr_)*(1.-.42*smoothstep(.62,.95,n2.b)-.35*smoothstep(.86,.97,n2.g));':'gr_=.5;'));
+  if(o.blade)g=g.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+.26*(gr_-.4)+.22*smoothstep(.55,.95,n2.b)-.06*uWet.x,.14,.8);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(gr_-.5,0.,n1.b-.5,0.)).xyz*.16);');
+  s.fragmentShader=g};return m}

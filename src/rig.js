@@ -5,7 +5,7 @@ import {FIG,geo,skinTex} from './figs.js';
 import {weapon} from './actors.js';
 import {buildGun} from './guns.js';
 import {COATS,HAIRS,AURAS} from './data.js';
-import {manMat} from './skin.js';export {manMat,RIM,weather} from './skin.js';
+import {manMat} from './skin.js';export {manMat,RIM,WET,weather} from './skin.js';
 import {look,worn} from './wardrobe.js';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 export {FIG,geo};export {dress,dressBoss,ready} from './figs.js';
@@ -17,7 +17,7 @@ function reach(B,s,p,pole,k){const S=B['sh'+s],E=B['el'+s],l1=-E.position.y,l2=-
  IQ.setFromUnitVectors(I1.set(0,-l1-l2*Math.cos(th),-l2*Math.sin(th)).normalize(),t);const e=I2.set(0,-1,0).applyQuaternion(IQ);e.addScaledVector(t,-e.dot(t));const q=I3.copy(pole);q.addScaledVector(t,-q.dot(t));if(e.lengthSq()>1e-6&&q.lengthSq()>1e-6){e.normalize();q.normalize();IQ.premultiply(IR.setFromAxisAngle(t,Math.atan2(I1.crossVectors(e,q).dot(t),e.dot(q))))}
  S.quaternion.slerp(IQ,k);E.quaternion.slerp(IR.setFromAxisAngle(AX,th),k)}
 const PR=new T.Vector3(.55,-1,.25),PL=new T.Vector3(-.55,-1,.15),HT=new T.Vector3(),HQ=new T.Quaternion(),HW=new T.Quaternion(),HP=new T.Vector3(),BL=new T.Vector3(),YU=new T.Vector3(0,1,0);
-export function hero(load){const aura=AURAS[load.aura]||'#6cc8ff',mat=manMat('hero',{live:1,mess:0,gk:0,env:1.15,cloth:new T.Color(COATS[load.coat]||'#1b2026').multiplyScalar(1.9),hair:new T.Color(HAIRS[load.hair]||'#7d5a3c').multiplyScalar(1.7),tone:'#f6f0e4',fill:'#fff1e6',fk:.16,rim:aura,rk:.42}),R=rig('hero',mat),B=R.B;R.root.scale.setScalar(.918);
+export function hero(load){const aura=AURAS[load.aura]||'#6cc8ff',mat=manMat('hero',{live:1,mess:0,gk:0,env:1.15,cloth:new T.Color(COATS[load.coat]||'#1b2026').multiplyScalar(1.9),hair:new T.Color(HAIRS[load.hair]||'#7d5a3c').multiplyScalar(1.15),tone:'#f6f0e4',fill:'#fff1e6',fk:.16,rim:aura,rk:.42}),R=rig('hero',mat),B=R.B;R.root.scale.setScalar(.918);
  const mel=weapon(load.melee,aura),hold=new T.Group();let gun=buildGun(load.gun,aura,load.gmod);hold.position.set(...(FIG.hero.grip?.hR||[-.005,-.075,-.02]));B.hR.add(hold);hold.add(mel,gun);
  if(load.patch){const v=FIG.hero.sleeve,m=new T.MeshStandardMaterial({map:patch(),roughness:.8,side:2});if(v){const rz=(v[2]-v[1])/2,rx=-v[0],g=new T.CylinderGeometry(1,1,.052,14,1,true,-.62,1.24),p=new T.Mesh(g,m);p.scale.set(rz+.002,1,rx+.003);p.position.set(0,-.128,(v[1]+v[2])/2);p.rotation.y=-PI/2;B.shL.add(p)}else{const p=new T.Mesh(new T.PlaneGeometry(.085,.053),m);p.position.set(.082,-.115,0);p.rotation.y=PI/2;B.shR.add(p)}}
  const O={root:R.root,B,mat,aura,mel,gun,ph:0,muzzle:gun.userData.muzzle,swing:null,d:0,c:0,k:{z:0,r:0,s:0,vz:0,vr:0,vs:0,p:0,cyc:0,on:0},// k: the kick of the last shot (gunfx.js)
@@ -197,7 +197,7 @@ export function areaBoss(k){const m=manMat(k,{live:1,mess:0,glow:k=='pig'?'#ff7a
   if(sit){tL=1.45;tR=1.45;kL=kR=-1.35;hip[0]=-.08+(a=='die'?hip[0]:0);y=-.02+(a=='bounce'||a=='slam'?Math.max(0,y)*.8:0);if(throne){throne.position.y=y>0.03?y*.8:0;throne.rotation.z=a=='charge'?.03*Math.sin(t*30):a=='die'?.25*q:0;throne.rotation.x=a=='charge'?-.09:0;for(const o of throne.userData.wheels)o.rotation.z=ph*1.6}}
   if(s.stop){}S(B.hips,...hip);S(B.spine,...sp);S(B.chest,...ch);S(B.head,...hd);S(B.jaw,jw);S(B.shL,...rL);S(B.shR,...rR);S(B.elL,eL);S(B.elR,eR);S(B.hL,.1);S(B.hR,.1);S(B.thL,tL-hip[0]*.6,0,-.04);S(B.thR,tR-hip[0]*.6,0,.04);S(B.knL,kL);S(B.knR,kR);S(B.ftL,sit?.2:-(tL+kL)*.8);S(B.ftR,sit?.2:-(tR+kR)*.8);B.hips.position.y=(sit?.82:B.hips.userData.y)+y;B.hips.position.z=z}}}
 
-export const armMat=coat=>manMat('fist',{live:1,mess:0,gk:0,env:1.2,cloth:new T.Color(COATS[coat]||'#1b2026').multiplyScalar(1.9),rim:'#8fb4d8',rk:.16,tone:'#dcb8a4',fill:'#dfe8ff',fk:.12});
+export const armMat=coat=>manMat('fist',{live:1,mess:0,gk:0,env:1.2,cloth:new T.Color(COATS[coat]||'#1b2026').multiplyScalar(1.9),rim:'#8fb4d8',rk:.16,tone:'#c4a89c',fill:'#dfe8ff',fk:.06});
 export function fist(mat){const m=new T.Mesh(geo('fist'),mat);m.frustumCulled=false;return m}
 // rigs are made the first time a kind is needed, then reused
 export const CAST=new Set();

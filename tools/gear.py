@@ -275,7 +275,7 @@ def tousle(n=300,length=.040,seed=3,wd=.0092,lie=.20,size=None):
     P=np.array(P);W=np.zeros((len(P),17));W[:,K.BI['head']]=1
     def pt(p,o,src,P_,N_,ao,L_,K):
       U0=p.at(np.array(p.uv[:,0]));V0=p.at(np.array(p.uv[:,1])).clip(0,1);col=np.floor(U0*20);x=(U0*20)%1;n1=K.fbm(np.stack([U0*20*6.5,V0*1.4,col*3.7],1),1.,2,0,7);n3=K.fbm(np.stack([U0*20*15.,V0*1.1,col*9.1],1),1.,2,0,17);n2=K.fbm(P_,30,2,0,8);s_=.6*n1+.4*n3
-      e=np.abs(x-.5)*2;a=sm(-.05,.07,s_-(.10+.52*V0**1.7+.24*e**3+.25*sm(.93,1.,V0)));c=(.42+.95*n3)*(.52+.66*V0**.7)*(.80+.40*n2)*(1 if o.get('hairc')=='#ffffff' else .30*o.get('hairg',2.4))
+      e=np.abs(x-.5)*2;a=sm(-.05,.07,s_-(.22+.46*V0**1.25+.22*e**3+.25*sm(.93,1.,V0)));c=(.42+.95*n3)*(.52+.66*V0**.7)*(.80+.40*n2)*(1 if o.get('hairc')=='#ffffff' else .30*o.get('hairg',2.4))
       return np.concatenate([((c*(.55+.45*ao))[:,None]*(K.hx(o['hairc']) if 'hairc' in o else np.array([.23,.17,.13],np.float32))).clip(0,1),a[:,None]],1).astype(np.float32),(.30+.45*s_).astype(np.float32)
     print('     + tousle',len(P),'v',len(F),'t');return[K.Part('tousle',P,np.array(F),np.array(U),None,W,3,size or ((420,150) if n>600 else (330,110)),N=np.array(N),kind='lock',rough=.70,metal=0,paint=pt,col=np.ones(3),glow=0)]
   return g
