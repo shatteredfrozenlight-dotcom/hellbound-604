@@ -1,5 +1,20 @@
 # What's new
 
+## 0.30.0
+- **A story.** Ten chapters pick up where the opening film stops: a radio nobody is answering, twenty people behind a station's doors, a van worth
+  following, a reason to visit every boss, and the walk home. Follow the pale marker, or ignore it and roam. Friends share the step you are on.
+  Replay any chapter under Story in the menu. An old save is credited for the labs and bosses it has already beaten.
+- **An original score** that follows the action, with its own music for Kilo and every city boss. The city has a voice too: wind, rain, distant
+  sirens, crows, harbour horns and SkyTrain. Sound and Music have separate volumes.
+- **Guns.** Each has its own muzzle flash, smoke and kick. Cases bounce and roll, bullets mark brick, glass, steel and wet road in their own way,
+  and the dead take the hit where it lands. Recoil never moves your aim.
+- **The dead fight back.** They lurch, lunge, grab, circle behind you, climb over cars, go down, get up and crawl. From level 5, champions walk
+  among them: Cinder, Howler, Boilerplate and Shepherd. Horde nights come in waves.
+- **A city that breaks.** Cars burn and explode, and set off the next one. Windows shatter, hydrants spray, and electric boxes arc across wet ground.
+- **Weather.** Drizzle, downpour, thunder over the North Shore and fog off the harbour. Now and then a helicopter comes down or a district goes dark.
+  The aurora answers when the bear is loose.
+- Players in co-op need the same version of the game.
+
 ## 0.29.1
 - Christmas is over: the snow, coloured lights and Santa hats are gone. They come back by themselves from December 10 to 26, or any time with Holiday
   mode in Settings.

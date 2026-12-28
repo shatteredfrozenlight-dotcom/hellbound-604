@@ -33,12 +33,15 @@ One man, one alarm clock, the same twelve blocks to work. Then somebody is folde
 is everywhere. By the time the dead get up nobody is coming to help, so he trains, and something in the cold trains with him. The opening film
 plays the first time you enter the city.
 
+Then ten short chapters carry it on, over a hand-held radio, to Kilo's docks and the walk home. Follow the pale marker, or ignore it and roam.
+
 ## The city
 
 - **Downtown Vancouver from real block outlines**: Gastown and the steam clock, Hastings, Canada Place, the Lions Gate
   Bridge and the North Shore mountains. SkyTrain stations are your fast travel.
 - **Four more cities on their real streets**, each with its own zombies and boss: Richmond around Bridgeport, Burnaby around Metrotown, Surrey around
   Surrey Central, and North Vancouver from Lower Lonsdale to the Quay. Ride there by train, then find the boss's gate.
+- **Weather and wreckage**: thunder over the North Shore, fog off the harbour, and cars, windows, hydrants and electric boxes that break, usefully.
 - **Clips**: tap the camera button to save the last 10 seconds to your gallery, with sound.
 - **Levels that mean something**: nine times on the way up you choose a spirit power, from a bear cub that fights beside you to pillars of northern
   light, and three more abilities open as you climb. At level 50 the Great Bear strikes with you.
@@ -51,6 +54,7 @@ plays the first time you enter the city.
 
 - **A five-hit sword combo.** Every swing throws a wave of your aura, and the finisher splits the street open.
 - **The bear.** When your meter fills, he freezes everything in sight, then claws through it until it shatters.
+- **Champions**: Cinder, Howler, Boilerplate and Shepherd, each with a trick of its own.
 - **Five guns that behave like guns**: bullets drop, slow down and take time to arrive, and police vests stop 9 mm.
 
 ![The sword combo](docs/combo.jpg)

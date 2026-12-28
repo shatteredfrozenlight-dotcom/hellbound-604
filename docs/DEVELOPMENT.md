@@ -89,6 +89,9 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/bear.js`, `tools/bear.py` | The spirit bear: sculpted shape in `src/bear.json`, fur grown in layers when drawn |
 | `src/ice.js` | Ice, crystals, splinters and claw marks |
 | `src/powers.js` | Spirit powers, and the abilities that open later: Blizzard, Ice spears, Bear leap |
+| `src/music.js`, `src/synth.js` | The score and the city's sound, and the instruments, made at start-up |
+| `src/gunfx.js` | How guns feel: flash, smoke, cases, kick, impacts, wounds |
+| `src/storm.js`, `src/smash.js`, `src/boom.js`, `src/copter.js` | Weather and rare sights, things that break, explosions, the helicopter |
 | `src/force.js` | The force each sword swing throws: crescents, ring, the finisher's blade and the split street |
 | `tools/drape.py` | Hangs each garment on its body as cloth in Blender (`pip install bpy`). `tools/people.py` calls it and bakes the folds; results are kept in `/tmp/drape` |
 | `src/moves.js`, `tools/moves.py` | Animation clips retargeted to this game's skeletons into `src/moves.json`, and the player that blends them |
@@ -117,7 +120,7 @@ runs its zombies. If that phone leaves, another takes over. Everyone keeps their
 player and go for another. Influence does not apply in the boss areas.
 
 Messages from other phones are never trusted: numbers are clamped, unknown messages are dropped, and the number of links is
-capped. `test/fuzz.py` checks this. When a message changes shape, raise the `HB5` prefix in `src/net.js` so versions do not mix.
+capped. `test/fuzz.py` checks this. When a message changes shape, raise the `HB6` prefix in `src/net.js` so versions do not mix.
 
 ## Rebuilding the characters
 
@@ -148,6 +151,8 @@ Only assets on MakeHuman's own CC0 list are allowed; `people.py` refuses anythin
 The lines are in `src/data.js`. After changing one, run `tools/sound.py voice` to record it again; the top of that file says what it needs.
 
 ## Tests
+
+`npm run test:parts` runs the longer checks of the zombies, the breaking city, the story, the sound and the guns.
 
 The tests drive the real game in headless Chromium. They need Python and `pip install playwright pillow`, then
 `playwright install chromium`. Run `npm run build` first.
