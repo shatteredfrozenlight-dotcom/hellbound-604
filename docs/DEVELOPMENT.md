@@ -75,6 +75,7 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/voice.json` | The bosses' recorded lines, made by `tools/sound.py voice` |
 | `src/sfx.json` | Every other recorded sound, made by `tools/sound.py sfx` |
 | `src/doll.js` | Falling bodies |
+| `src/dead.js` | The dead as opponents: gaits, crowding, blows, lunges and grabs, wounds, falls, champions, horde nights. `TUNE` at the top holds the numbers |
 | `src/jobs.js` | Calls for help and the daily challenge |
 | `src/steam.js` | Manhole steam |
 | `src/festive.js` | Holiday hats and lights |
@@ -158,6 +159,7 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 | `test/boss.py` | A bot with a level 50 build fights Kilo |
 | `test/areas.py` | A bot clears each area and beats its boss |
 | `test/events.py` | Horde nights, party moments, and an area boss with three linked players |
+| `test/dead.py` | The dead as opponents: crowds, fair attacks, grabs, falls, crawling, climbing, champions, horde nights |
 | `test/fuzz.py` | Hostile co-op messages and Wi-Fi noise cannot freeze, corrupt or script the game |
 | `test/soak.py` | Long sessions: memory and scene size stay level |
 | `test/codes.py` | Pairing two phones by pasted codes |
