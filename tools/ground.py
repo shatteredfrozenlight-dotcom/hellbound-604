@@ -167,8 +167,8 @@ def fir():
   # bough: root at the middle left, reaching right and hanging
   px=lambda t:20+t*470;py=lambda t:250+t*t*150
   for lay in range(3):
-    for i in range(34):
-      t=(i+rs.rand())/34;s=1 if i%2 else -1;l=(1-t*.72)*R(120,205)*(1-.12*lay);a=s*R(.75,1.05)+.30;x,y=px(t),py(t);k=.55+.28*lay+.25*(s<0);x1,y1=min(504,x+np.cos(a)*l),y+np.sin(a)*l*.92+28;needles(x,y,x1,y1,k,17,.35)
+    for i in range(19):
+      t=(i+rs.rand())/19;s=1 if i%2 else -1;l=(1-t*.72)*R(90,215)*(1-.12*lay);a=s*R(.75,1.05)+.30;x,y=px(t),py(t);k=.55+.28*lay+.25*(s<0);x1,y1=min(504,x+np.cos(a)*l),y+np.sin(a)*l*.92+28;needles(x,y,x1,y1,k,17,.35)
       for j in range(3):q=(j+1)/4;b=a+(.7 if j%2 else -.6);m=l*.36*(1-q*.4);X,Y=x+(x1-x)*q,y+(y1-y)*q;needles(X,Y,min(506,X+np.cos(b)*m),Y+np.sin(b)*m+8,k*1.05,13,.35,2)
   for i in range(24):cv2.line(im,(int(px(i/24)),int(py(i/24))),(int(px((i+1)/24)),int(py((i+1)/24))),(.13,.095,.065,1.),max(2,int(8*(1-i/26))),cv2.LINE_AA)
   # the whole tree
@@ -186,7 +186,7 @@ def fir():
   a=cv2.resize(im,(512,512),interpolation=cv2.INTER_AREA);al=a[...,3];c=a[...,:3].copy();w=(al>.3).astype(np.float32);b=np.where((al>.05)[...,None],c/np.maximum(al,.05)[...,None],0)
   for s in(2,6,16,40):
     f=cv2.GaussianBlur(w,(0,0),s);g=cv2.GaussianBlur(b*w[...,None],(0,0),s)/np.maximum(f,1e-4)[...,None];k=(w<.5)&(f>.004)&(c.sum(2)<=.02);c[k]=g[k]
-  c=np.where((al>.05)[...,None],b,c);K.colour('fir',np.clip(c*1.0,0,1)**(1/1.5),np.clip(al*1.25,0,1))
+  c=np.where((al>.05)[...,None],b,c);K.colour('fir',np.clip(c*1.0,0,1)**(1/1.5),np.clip(al*1.05,0,1))
 ALL=dict(fir=fir,sand=sand,sandshape=sandshape,turf=turf,dirt=dirt,cracks=cracks,waves=waves,bits=bits)
 if __name__=='__main__':
   K.D=json.load(open(OUT)) if os.path.exists(OUT) else {}
