@@ -3,13 +3,14 @@
 // Nothing here is required: walk away and the city is still yours.
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import {zombie,ipose,ease,CAST,geo,manMat,FIG} from './rig.js';
+import {zombie,ipose,ease,CAST} from './rig.js';
 const PI=Math.PI,hyp=Math.hypot,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),r1=v=>Math.round(v*10)/10,angD=(a,b)=>{let d=(b-a)%(2*PI);return d>PI?d-2*PI:d<-PI?d+2*PI:d};
 const num=(v,a=-1e5,b=1e5)=>{v=typeof v=='number'?v:0;return v>=a&&v<=b?v:v>b?b:a>0?a:v<a?a:0};
 // ---------- who is on the radio. June sent ambulances, Tess carries things, Walt drives the train, Danny used to work for the other side
 const WHO={J:['June','#ffd79a'],T:['Tess','#a5ecb4'],W:['Walt','#b3cbff'],D:['Danny','#f0b7cf'],Y:['You','#bfe8ff'],L:['The streamer','#ff9ccd'],M:['The man','#e9e4d8'],C:['Somebody','#e9e4d8'],X:['Radio','#aab7c2']};
 // who stands in the street, and who plays them: body, number (it decides how they fidget), size, clothes, hair, jacket, what they carry
-const CAST_={tess:['iB',9,.9,'#8d95a3','#5d4433','#2c8f7c','bag'],june:['iB',12,1,'#3c4048','#c9ccd4','#3a5688'],danny:['iA',5,1,'#8b8f98','#6b5140','#8a5a36'],live:['iA',8,1],s1:['iB',21,1,'#f0d8a8','#a05a3a','#a8433a','shop'],s2:['iA',13,1.02,'#b8c8e8','#555',0,'shop'],man:['iA',16,1,'#a8a49c','#777','#6f7580'],w1:['iB',24,1,'#777','#40302a','#9a8f7c'],w2:['iA',17,1,'#6d7a90','#555','#30343c']};
+// who is who: body, number, size, [coat, trousers, hair], what they carry, what is on their head
+const CAST_={tess:['cvB',9,.9,['#2c8f7c','#2b3242','#5d4433'],'bag'],june:['cvB',12,1,['#3a5688','#3c4048','#c9ccd4']],danny:['cvA',5,1,['#8a5a36','#3a4252','#6b5140'],0,'cap'],live:['iA',8,1],s1:['cvB',21,1,['#a8433a','#d0b890','#a05a3a'],'shop'],s2:['cvA',13,1.02,['#5a78a8','#8a8474','#3a3430'],'shop'],man:['cvA',16,1,['#6f7580','#3a3d44','#8a8a88']],w1:['cvB',24,1,['#9a8f7c','#33363c','#40302a'],0,'toque'],w2:['cvA',17,1,['#3a4048','#4a5870','#55504a'],0,'toque']};
 const way=s=>{const p=s.trim().split(' ').map(q=>q.split(',').map(Number)),L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,L,n:L.at(-1)}};
 const VAN='4,100 -2,96 -16,94 -52,56 -60,48 -74,56 -100,86 -112,97 -128,112 -170,154 -190,174 ';// Hastings, Cambie, Dunsmuir: then, once he has seen you, the long way to the Granville strip
 const SEA='-232,-214 -276,-214 -304,-210 -316,-198 -330,-202 -366,-208 -396,-218 -440,-222 -476,-236 -518,-230 -532,-226 -576,-226 -598,-216 -626,-242 -672,-242 -688,-254 -744,-254 -772,-282 -788,-298';
@@ -143,14 +144,6 @@ const PROPS={
  stall:()=>{const g=[Bx(2.3,.08,.9,0,.95,0,'#d8c6a8'),Bx(2.2,.86,.05,0,.5,.42,'#c0357c'),Bx(2.24,.1,.06,0,.86,.43,'#e8c25a')],l=[];for(const x of[-1.05,1.05])for(const z of[-.4,.4])g.push(Cy(.03,.03,2.4,x,1.2,z,'#8d8f92'));for(let i=0;i<8;i++)g.push(Bx(.3,.05,1.35,-1.05+i*.3,2.44-.0*i,0,i%2?'#f0e6d2':'#c0357c',0,.16));for(let i=0;i<8;i++)l.push(Cy(.055,.042,.13,-.85+i*.24,1.06,(i%3-1)*.2,'#6fe02c',0,0,8));for(let i=0;i<5;i++)l.push(paint(new T.SphereGeometry(.1,8,6).translate(-1+i*.5,2.14,.62),['#ff5a4a','#ffc04a'][i%2]));g.push(Cy(.3,.3,.8,1.45,.4,-.1,'#23421a'));return[mergeGeometries(g),mergeGeometries(l)]},
  pump:()=>[mergeGeometries([Bx(1.3,.14,.9,0,.07,0,'#33383b'),Cy(.42,.42,1.1,-.2,.7,0,'#4c5558',0,PI/2),Cy(.47,.47,.1,.33,.7,0,'#2c3134',0,PI/2),Cy(.47,.47,.1,-.7,.7,0,'#2c3134',0,PI/2),Cy(.09,.09,1.5,.55,1.1,.1,'#7a3a1c'),Cy(.09,.09,1.1,.0,1.82,.1,'#7a3a1c',0,PI/2),Bx(.4,.5,.3,.5,.4,.3,'#8a2a1c'),paint(new T.TorusGeometry(.17,.03,6,14).translate(.55,1.45,.24),'#b3261a')]),mergeGeometries([Cy(.13,.13,.5,-.62,1.55,.1,'#7dff3a'),Cy(.03,.03,.02,.5,.55,.46,'#ff5a1c',PI/2)])]};
 const dkk='#101214';
-// a jacket cut from the wearer's own body: the torso and sleeves, lifted off the skin a little, in one plain cloth
-const JK={};function jacket(k){if(JK[k])return JK[k];const g=geo(k),n=g.attributes.position.count,p=g.attributes.position.array.slice(),nr=g.attributes.normal,ax=g.attributes.aux,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,uv=g.attributes.uv,on=new Uint8Array(n),A=new Float32Array(n*4),V=new Float32Array(n*2),W=[];let u=0;
- const names=FIGB(k);for(let i=0;i<n;i++){let b=0;for(let j=1;j<4;j++)if(sw.getComponent(i,j)>sw.getComponent(i,b))b=j;const o=names[si.getComponent(i,b)],s=Math.floor(ax.getW(i)*4+.5);on[i]=s<3&&s>0&&/^(hips|spine|chest|sh[LR]|el[LR])$/.test(o)?1:0;if(!u&&o=='chest'&&s==2)u=i;const e=/^(sh|el)/.test(o)?.012:o=='hips'?.03:.022;p[i*3]+=nr.getX(i)*e;p[i*3+1]+=nr.getY(i)*e*.6;p[i*3+2]+=nr.getZ(i)*e;A[i*4]=.82;A[i*4+3]=.5}
- for(let i=0;i<n;i++){V[i*2]=uv.getX(u);V[i*2+1]=uv.getY(u)}const I=g.index.array;for(let i=0;i<I.length;i+=3)if(on[I[i]]&&on[I[i+1]]&&on[I[i+2]])W.push(I[i],I[i+1],I[i+2]);
- const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(p,3));q.setAttribute('normal',nr);q.setAttribute('color',g.attributes.color);q.setAttribute('aux',new T.BufferAttribute(A,4));q.setAttribute('uv',new T.BufferAttribute(V,2));q.setAttribute('skinIndex',si);q.setAttribute('skinWeight',sw);q.setIndex(W);return JK[k]=q}
-// the hat is painted as gear, which nothing can dye: count it as cloth, and it takes the colour of the clothes. Glasses stay glasses
-const DY={};const dyed=(k,lo)=>DY[k+lo]??=(()=>{const g=geo(k,lo),a=g.attributes.aux,p=g.attributes.position,q=new T.BufferGeometry(),A=new Float32Array(a.count*4);for(let i=0;i<a.count;i++){A[i*4]=a.getX(i);A[i*4+1]=a.getY(i);A[i*4+2]=a.getZ(i);A[i*4+3]=a.getW(i)<.1&&a.getY(i)<.2&&p.getY(i)>1.4?.5:a.getW(i)}for(const n in g.attributes)q.setAttribute(n,g.attributes[n]);q.setAttribute('aux',new T.BufferAttribute(A,4));q.setIndex(g.index);return q})();
-const FIGB=k=>FIG[k].bones.map(b=>b[0]);
 const CARRY={bag:()=>mergeGeometries([Bx(.34,.24,.12,0,0,0,'#2b2f36'),Bx(.35,.12,.13,0,.07,0,'#c8772a'),Bx(.05,.05,.02,0,-.0,-.07,'#d8d8d0')]),shop:()=>mergeGeometries([Bx(.26,.32,.12,0,-.32,0,'#7d1832'),Bx(.262,.07,.122,0,-.27,0,'#e8c25a'),Bx(.02,.18,.02,-.07,-.08,0,'#e8c25a'),Bx(.02,.18,.02,.07,-.08,0,'#e8c25a')])};
 // ---------- how each kind of step goes. ini sets it up, run moves it along (1 done, -1 lost). Only the phone in charge runs these.
 // m: ph 0 on the way there, 1 under way; n what is left; f how far along, 0 to 1; a people; v the van; h what can be broken
@@ -320,9 +313,8 @@ export class Story{
  speak(dt){const e=this.el;if(!e)return;const c=this.c,q=this.now;if(!c.go()){if(q){this.now=null;e.classList.remove('on')}return}if(q){if((q.d-=dt)<.25)e.classList.remove('on');if(q.d<=0)this.now=null;return}if(!this.R.length||c.quietNow())return;const r=this.R.shift(),w=WHO[r.w];r.d=1.35+r.t.length*.052;this.now=r;e.style.setProperty('--w',w[1]);e.firstChild.textContent=w[0];e.lastChild.textContent=r.t;e.classList.add('on');if(r.w!='Y'&&this.lastW!=r.w)c.snd('radio');this.lastW=r.w}
  // ---------- drawing
  hide(){for(const k in this.props)for(const g of this.props[k])g.visible=false;for(const k in this.rigs)this.rigs[k].root.visible=false;this.beam.visible=this.ring.visible=false}
- rig(k){let r=this.rigs[k];if(r)return r;const[b,i,s,cloth,hair,jk,has]=CAST_[k];r=zombie(b,i);CAST.add(r);r.sc=s;r.id=i;if(r.stick)r.stick.visible=k=='live';
-  if(cloth){const u=r.mat.userData.u;u.uPlain.value=1;u.uCoat.value.set(cloth);u.uHair.value.set(hair).multiplyScalar(1.3);if(b=='iA'){r.near=r.mesh.geometry=dyed(b,0);r.far=dyed(b,1)}}
-  if(jk){const m=manMat(b,{live:1,mess:0,gk:0,env:1,cloth:new T.Color(jk).multiplyScalar(1.5),rel:0,seed:[i*.31%1,i*.17%1,.4,.2]});m.userData.u.uPlain.value=1;const o=new T.SkinnedMesh(jacket(b),m);o.bind(r.mesh.skeleton,r.mesh.bindMatrix);o.castShadow=false;o.frustumCulled=false;r.root.add(o)}
+ rig(k){let r=this.rigs[k];if(r)return r;const[b,i,s,c,has,hat]=CAST_[k];r=zombie(b,i);CAST.add(r);r.sc=s;r.id=i;if(r.stick)r.stick.visible=k=='live';
+  r.worn=hat?[{n:hat,c:new T.Color(hat=='cap'?'#3a4a5c':'#7a3a34')}]:[];if(c){const u=r.mat.userData.u;u.uCoat.value.set(c[0]).multiplyScalar(2.7);u.uLeg.value.set(c[1]).multiplyScalar(2.7);u.uHair.value.set(c[2]).multiplyScalar(1.1);u.uPat.value.w=0}
   if(has){const o=new T.Mesh((this.bags??={})[has]??=CARRY[has](),this.mat);if(has=='bag'){o.position.set(-.21,-.02,.05);o.rotation.set(0,PI/2,.08);r.B.hips.add(o)}else r.B.hL.add(o)}
   r.root.visible=false;this.c.scene.add(r.root);return this.rigs[k]=r}
  // people do not vanish when a step is over: they stay until you look away
