@@ -29,7 +29,7 @@ const LIGHT=`precision highp sampler2DShadow;varying vec2 v;${DEPTH}
     if(uNs>0&&z<26.)ao*=mix(1.,mix(1.,way(P+N*.012,uMo,.55,6,j,.30),.42*smoothstep(-.1,.3,dot(N,uMo))),smoothstep(26.,14.,z));
     ao=mix(ao,1.,smoothstep(40.,70.,z)*.7);ao=mix(1.,ao,fade);}
    // the lamps below do the lighting here, so the light from nowhere in particular steps back
-   ao*=1.-.20*fade;
+   ao*=1.-.30*fade;
    // ---- lamps and fires
    for(int i=0;i<${NL};i++){if(i>=uN)break;vec4 p=uP[i],k=uC[i];if(k.a<0.)continue;vec3 L=p.xyz-P;float q=dot(L,L),r2=p.w*p.w;if(q>r2)continue;float l=sqrt(q);L/=l;float g=1.-q/r2,e=g*g/(1.+q*.055)*max(dot(N,L)*.8+.2,0.);if(k.a>.5)e*=smoothstep(.22,.72,dot(L,uUp));if(e<.002)continue;
     if(i<uNs)e*=way(P+N*(.02+z*.002),L,min(l,3.6),12,j,.45);lit+=k.rgb*e;}
@@ -37,7 +37,7 @@ const LIGHT=`precision highp sampler2DShadow;varying vec2 v;${DEPTH}
   // ---- light caught in the air between here and there
   vec3 air=vec3(0.);float le=min(len,160.);
   for(int i=0;i<${NL};i++){if(i>=uN)break;vec4 p=uP[i],k=uC[i];float b=dot(p.xyz,D),h2=max(dot(p.xyz,p.xyz)-b*b,0.),r2=p.w*p.w;if(h2>r2)continue;float h=sqrt(h2+.06),g=1.-h2/r2;float s=(atan((le-b)/h)+atan(b/h))/h;if(k.a>.5){vec3 q=D*clamp(b,0.,le)-p.xyz;s*=.22+.78*smoothstep(.1,.8,-dot(q,uUp)/(length(q)+.05));}air+=k.rgb*max(s,0.)*g*g*g/(1.+h*.35);}
-  air*=uAir*.034;
+  air*=uAir*.0095;
   // moonlight and lightning, cut into shafts by whatever stands in it
   if(uSh>.0){float m=0.,S=min(len,30.);for(int i=0;i<7;i++){float t=(float(i)+j)/7.;vec4 q=uSm*vec4(D*S*t,1.);if(q.x<0.||q.x>1.||q.y<0.||q.y>1.){m+=1.;continue;}m+=texture(tS,vec3(q.xy,q.z-.002));}air+=uMc*uSh*m/7.*(1.-exp(-S*.05));}
   oL=vec4(sqrt(lit*.125),ao);oA=vec4(sqrt(air*.25),Zl(z));}`;
@@ -64,13 +64,13 @@ export function makeLux({cam,moon,flash,ice,green,scene,rain}){
    const n=L.q>1?NL-4:5,ax=p.x+fw.x*13,az=p.z+fw.z*13;for(let i=0;i<=n;i++){sc[i]=1e9;id[i]=-1}
    for(let i=0;i<near.length;i++){const q=near[i];if(q[6].dead||q[5]==C.fire&&q[6][3]<.02)continue;const d=Math.hypot(q[0]-ax,q[2]-az)-(q[3]?5:0);if(d>=sc[n])continue;let j=n;while(j>0&&sc[j-1]>d){sc[j]=sc[j-1];id[j]=id[j-1];j--}sc[j]=d;id[j]=i}
    let k=0;const V=cam.matrixWorldInverse,put=(x,y,z,r,c,I,ty)=>{if(k>=NL||I<.004)return;tmp.set(x,y,z).applyMatrix4(V);u.uP.value[k].set(tmp.x,tmp.y,tmp.z,r);u.uC.value[k++].set(c[0]*I,c[1]*I,c[2]*I,ty)};
-   const lim=Math.min(sc[n],70);for(let i=0;i<n;i++){if(id[i]<0)break;const q=near[id[i]],f=Math.min(1,Math.max(0,(lim-sc[i])/10));if(q[3])put(q[0],q[1],q[2],q[4],q[5],f*6.5*Math.min(q[3],2)*(.82+.13*Math.sin(t*11+q[0])+.09*Math.sin(t*23+q[2])),0);else put(q[0],q[1],q[2],q[4],q[5],f*6.2*power(q[0],q[2])*(1-W3.DAWN.value),1)}
+   const lim=Math.min(sc[n],70);for(let i=0;i<n;i++){if(id[i]<0)break;const q=near[id[i]],f=Math.min(1,Math.max(0,(lim-sc[i])/10));if(q[3])put(q[0],q[1],q[2],q[4],q[5],f*9*Math.min(q[3],2)*(.82+.13*Math.sin(t*11+q[0])+.09*Math.sin(t*23+q[2])),0);else put(q[0],q[1],q[2],q[4],q[5],f*10*power(q[0],q[2])*(1-W3.DAWN.value),1)}
    for(let i=glows.length;i--;){const g=glows[i];if((g.t+=dt)>g.s){glows.splice(i,1);continue}const f=1-g.t/g.s;put(g.x,g.y,g.z,g.r,g.c,g.k*f*f*3,0)}
    // these three already light what they touch; here they only show in the air
-   for(const l of[flash,ice,green])if(l.intensity>1.5){l.color.toArray(ca);put(l.position.x,l.position.y,l.position.z,l.distance*.7,ca,Math.min(l.intensity*.02,1.6),-1)}
+   for(const l of[flash,ice,green])if(l.intensity>1.5){l.color.toArray(ca);put(l.position.x,l.position.y,l.position.z,l.distance*.7,ca,Math.min(l.intensity*.06,5),-1)}
    u.uN.value=k;u.uNs.value=L.q>1?2:0;u.uAo.value=L.q>1?10:6;
    const pr=cam.projectionMatrix.elements;uJ.value.set(1/pr[0],1/pr[5],cam.near,cam.far);uJo.value.set(pr[8],pr[9]);u.uUp.value.set(0,1,0).transformDirection(V);u.uMo.value.subVectors(moon.position,moon.target.position).normalize().transformDirection(V);
-   const wet=rain.mesh.visible?rain.u.uAmt.value:0,bank=ROLL[0]*4,den=scene.fog.density;u.uFd.value=den*1.6;u.uAir.value=.5+wet*.6+Math.min(1,Math.max(0,den/.0027-1))*.5+bank*1.1;
+   const wet=rain.mesh.visible?rain.u.uAmt.value:0,bank=ROLL[0]*4,den=scene.fog.density;u.uFd.value=den*1.6;u.uAir.value=.55+wet*.5+Math.min(1,Math.max(0,den/.0027-1))*.5+bank*2.4;
    const m=moon.shadow,on=moon.castShadow&&m.map?.depthTexture&&L.q>1;u.tS.value=on?m.map.depthTexture:null;u.uSh.value=on?(.010+.012*wet+.055*Math.min(bank,1))*moon.intensity*(1-W3.DAWN.value*.6):0;u.uMc.value.copy(moon.color);if(on)u.uSm.value.multiplyMatrices(m.matrix,cam.matrixWorld)}};
  return L}
 // the grade as Best sees it: `base` is the colour work every level shares, so the levels never drift apart in tone
