@@ -92,7 +92,7 @@ export class Powers{
    if(d>.5)b.yaw+=angD(b.yaw,Math.atan2(-dx,-dz))*ex(foe?14:6,dt);
    if(foe&&d<near+.55&&b.cd<=0){b.cd=.85;b.at=0;b.left^=1;b.h=foe.id;c.snd('swing',b.x,b.z,.7)}
    if(b.h&&b.at>.2){const q=c.Zs.get(b.h);b.h=0;if(q&&!q.die){c.fx.spark(q.x,1,q.z,10,this.col(w.o),4,.45);c.motes.add(q.x,1,q.z,this.col(w.o),6,.5);if(w.mine&&on){const l=hyp(q.x-b.x,q.z-b.z)||1;this.hit(q,46,.42,(q.x-b.x)/l*6,(q.z-b.z)/l*6)}}}
-   b.ph=(b.ph||0)+dt*(2+b.v*1.5);const run=cl(b.v/6),r=b.b.root;r.position.set(b.x,c.gY(b.x,b.z)+Math.abs(Math.sin(b.ph))*.20*run,b.z);r.rotation.set(-.42*run+(b.at<.4?-.25*Math.sin(b.at/.4*PI):0),b.yaw,Math.sin(b.ph)*.07*run);b.b.set({op:.9*b.op*cl((hyp(c.cam.position.x-b.x,c.cam.position.z-b.z)-1.1)/1.2),rise:1,roar:b.at<.4?.7:0,t:this.t,...(b.at<.45?{claw:cl(b.at/.38),left:b.left}:{})})}
+   b.ph=(b.ph||0)+dt*(2+b.v*1.5);const run=cl(b.v/6),r=b.b.root;r.position.set(b.x,c.gY(b.x,b.z)+Math.abs(Math.sin(b.ph))*.20*run,b.z);r.rotation.set(-.42*run+(b.at<.4?-.25*Math.sin(b.at/.4*PI):0),b.yaw,Math.sin(b.ph)*.07*run);b.b.set({op:.9*b.op*cl((hyp(c.cam.position.x-b.x,c.cam.position.z-b.z)-1.1)/1.2),rise:1,roar:b.at<.4?.7:0,t:this.t,run,ph:b.ph,...(b.at<.45?{claw:cl(b.at/.38),left:b.left}:{})})}
   for(const[k,b]of this.cubs)if(!seen.has(k)){c.scene.remove(b.b.root);b.b.mat.dispose();this.cubs.delete(k)}}
  recolour(){for(const[k,b]of this.cubs)if(!k)b.b.mat.uniforms.uC.value.set(this.col())}
 }

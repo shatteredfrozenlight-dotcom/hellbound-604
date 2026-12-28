@@ -47,4 +47,4 @@ export class Jobs{
  draw(dt,t,ipose,ease){for(const s of[this.j?.sv,this.bye?.s]){if(!s)continue;if(!s.rig){if(!this.j)continue;if(h2(s.x,s.z,this.c.P.x,this.c.P.z)>70)continue;s.rig=this.c.pool.get({id:s.id,type:4,f:3});if(!s.rig)continue;if(s.rig.stick)s.rig.stick.visible=false}
    const r=s.rig,B=r.B,W=this.c.W3;s.ph+=dt*(1.5+s.v*(s.v>2?1.7:3.8));r.root.visible=true;r.root.position.set(s.x,W.gy(s.x,s.z)-.01,s.z);r.root.rotation.y=s.yaw;r.root.scale.setScalar(1);ipose(r,{id:s.id,ph:s.ph,v:s.v,die:0},t);const w=Math.min(1,s.v/1.2),a=Math.sin(s.ph)*.55*w,sc=s.near?1:0,sh=Math.sin(t*19)*.03*(1-w);
    B.shL.rotation.set(-a+(1-w)*(.75+1.1*sc),0,(1-w)*(.38+.1*sc)+sh);B.shR.rotation.set(a+(1-w)*(.75+1.1*sc),0,-(1-w)*(.38+.1*sc)+sh);B.elL.rotation.set(.5+(1-w)*1.35,0,0);B.elR.rotation.set(.5+(1-w)*1.35,0,0);if(this.bye?.s==s){B.shR.rotation.set(2.7,0,.2+.35*Math.sin(t*11));B.elR.rotation.set(.3,0,0)}else if(w<.5){B.spine.rotation.x-=.22;B.head.rotation.y=.7*Math.sin(t*1.7+s.id)}
-   ease(r,1-Math.exp(-18*dt))}}}
+   ease(r,1-Math.exp(-18*dt),{mo:0,v:s.v})}}}

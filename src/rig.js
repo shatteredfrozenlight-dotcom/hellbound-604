@@ -2,7 +2,7 @@ import * as T from 'three';
 import {reloadAt,gunParts,shellMesh} from './reload.js';
 import {play,CLIP,GRIP,ALL,LEGS,HIPS,ARMS,TORSO,UPPER,SINK} from './moves.js';
 import {FIG,geo,skinTex} from './figs.js';
-import {Walker,Limp,cap,clipFeet,pin} from './gait.js';
+import {Walker,Limp,cap,calm,clipFeet,pin} from './gait.js';
 import {weapon} from './actors.js';
 import {buildGun} from './guns.js';
 import {COATS,HAIRS,AURAS} from './data.js';
@@ -105,11 +105,11 @@ const CUT={0:['chop',.13,.30,.47],1:['cutB',.03,.42,.80],2:['heavy',.49,.60,.75]
 const STAND=[[.16,.17,.10],[.17,-.17,.62]],GUNST=[[.15,.19,.05],[.17,-.19,.75]],FEET={};
 // where a cut leaves the feet: read once from the clip, so that he steps into it instead of sliding
 function footing(B,k,dur){const c=CUT[k];let f=FEET[k];if(!f){const H=B.hips,p=H.position.clone(),r=H.quaternion.clone();play(B,c[0],mix(c[2],c[3],.5),1,HIPS|LEGS);f=FEET[k]=clipFeet(B);H.position.copy(p);H.quaternion.copy(r)}const s=dur*(k==5?.2:.26);f[0][3]=f[1][3]=clamp(s,.09,.24);return f}
-function moves(B,O,s,dt,w,hold){const R=O.root,x=R.position.x,z=R.position.z,g=O.w??=new Walker(O,{lift:-.02}),D=Math.max(dt,1e-3);if(!R.visible){g.first=1;O.pb=null;return}g.o.gy=s.gy;
+function moves(B,O,s,dt,w,hold){const R=O.root,x=R.position.x,z=R.position.z,g=O.w??=new Walker(O,{lift:-.02}),D=Math.max(dt,1e-3);if(!R.visible){g.first=1;O.pb=O.lb=null;return}g.o.gy=s.gy;
  // how he really moves, taken from where he was a frame ago
  let vx=(x-(O.px??x))/D,vz=(z-(O.pz??z))/D;O.px=x;O.pz=z;if(Math.hypot(vx,vz)>60)vx=vz=0;O.vx=mix(O.vx||0,vx,ex_(26,dt));O.vz=mix(O.vz||0,vz,ex_(26,dt));vx=O.vx;vz=O.vz;const yaw=R.rotation.y,sn=Math.sin(yaw),cs=Math.cos(yaw),v=Math.hypot(vx,vz),fw=v>.2?(-sn*vx-cs*vz)/v:1,sd=v>.2?(cs*vx-sn*vz)/v:0;
  const vy=s.vy??(R.position.y-(O.py??R.position.y))/D;O.py=R.position.y;const air=s.air??(R.position.y>.2&&Math.abs(vy)>.9?R.position.y:0);
- const dash=O.ds=mix(O.ds||0,v>13&&!O.d?1:0,ex_(v>13?26:12,dt)),dn=O.d,cast=O.c,up=1-Math.max(cast,dn),gun=s.wep==1,go=clamp((v-.1)/.9),jg=clamp((v-1.4)/2.8),sp=clamp((v-6.2)/2.4),q=O.swing,c=q&&CUT[q.kind];
+ const dash=O.ds=mix(O.ds||0,v>13&&O.d<.1?1:0,ex_(v>13?26:12,dt)),dn=O.d,cast=O.c,up=1-Math.max(cast,dn),gun=s.wep==1,go=clamp((v-.1)/.9),jg=clamp((v-1.4)/2.8),sp=clamp((v-6.2)/2.4),q=O.swing,c=q&&CUT[q.kind];
  // running with the sword: arms and trunk run too, but only forwards. Sideways and backwards he keeps his guard up
  const arm=O.arm=mix(O.arm||0,gun||q?0:clamp((v-2)/1.6)*clamp((fw-.35)/.4),ex_(9,dt)),k=arm*up;const P=(n,u,x)=>{if(x*k>.01){play(B,n,u,x*k,HIPS|ARMS,0);play(B,n,u,x*k*.72,TORSO)}};
  if(k>.01){P('walk',g.ph+CLIP.walk.contact,1);if(jg>0)P('jog',g.ph+CLIP.jog.contact,jg);if(sp>0)P('sprint',g.ph+CLIP.sprint.contact,sp);hold.quaternion.slerp(GRIP,k)}
@@ -136,11 +136,13 @@ function moves(B,O,s,dt,w,hold){const R=O.root,x=R.position.x,z=R.position.z,g=O
   else{O.kt=0;O.gu=Math.max(0,O.gu-dt/.8);const a=clamp(O.gu*5);play(B,'roll',mix(1,.53,O.gu),a,ALL);cy=(H.userData.y-H.position.y);held=Math.max(held,a)}hold.quaternion.slerp(GRIP,held)}
  else O.kt=0;
  cap(O,dt,q||dash>.1?42:s.wep==1&&O.k.on?60:22);
- cy-=.033*held;g.step(dt,vx,vz,yaw,air,vy,held);g.solve(dt,held,cy,vy);
+ cy-=.033*held;g.step(dt,vx,vz,yaw,air,vy,held);g.solve(dt,held,cy,vy);calm(O,dt,38);
  // lean with the push, trunk and head less than the hips
  turn(B.spine,g.lean*.22*(1-held));turn(B.head,g.lean*.40*(1-held));
  // breathing, deeper after a run
  O.tired=mix(O.tired||0,clamp(v/9),ex_(v>5?.5:.22,dt));O.bt=(O.bt||0)+dt*(1.5+3.2*O.tired);{const b=Math.sin(O.bt)*(.012+.034*O.tired)*(1-go*.7);turn(B.chest,b);turn(B.spine,-b*.4);turn(B.head,-b*.5);B.shL.quaternion.premultiply(QX.setFromAxisAngle(ZU,-b*.5));if(gun||k<.5)B.shR.quaternion.premultiply(QX.setFromAxisAngle(ZU,b*.3))}
+ // hurt: it goes through him
+ if(s.hurt>.02&&!dn){const a=s.hurt*s.hurt*(1-go*.4),e=O.hs=s.hurt>(O.hl||0)+.2?-(O.hs||1):O.hs||1;turn(B.spine,-.20*a,.16*a*e);turn(B.chest,-.16*a,.22*a*e,.08*a*e);turn(B.head,-.22*a,-.2*a*e,.12*a*e)}O.hl=s.hurt||0;
  // his eyes go to whatever is closest
  if(s.look!=null||O.lk){O.lk=mix(O.lk||0,s.look!=null&&!q&&!dn?clamp(wr(s.look-yaw),-1.15,1.15):0,ex_(7,dt));if(Math.abs(O.lk)<.004)O.lk=0;turn(B.head,0,O.lk*.62);turn(B.chest,0,O.lk*.12)}
  if(B.hair&&s.fine!==0)(O.lh??=new Limp(B.hair,O.root,.55)).update(dt)}
@@ -228,9 +230,18 @@ export function zpose(R,z,t,run){const B=R.B;B.hips.position.x=0;const id=z.id,S
 const EQ=new T.Quaternion();
 export function ease(r,k){const B=r.B;let p=r.pb,i=0;if(!p)p=r.pb=[];for(const n in B){const q=B[n].quaternion;if(k<1&&p.length>i)q.copy(EQ.set(p[i],p[i+1],p[i+2],p[i+3]).slerp(q,k));p[i++]=q.x;p[i++]=q.y;p[i++]=q.z;p[i++]=q.w}const h=B.hips.position;if(k<1&&p.length>i){h.x=p[i]+(h.x-p[i])*k;h.y=p[i+1]+(h.y-p[i+1])*k;h.z=p[i+2]+(h.z-p[i+2])*k}p[i++]=h.x;p[i++]=h.y;p[i]=h.z}
 // the last touch, on bodies close enough to see: feet that hold the ground, and hair that hangs. f: 2 Best, 1 Balanced, 0 Fast
+// where the player's eyes are. The dead look into them
+const EYE={x:0,y:0,z:0,on:false};export const eyeOf=(x,y,z,on)=>{EYE.x=x;EYE.y=y;EYE.z=z;EYE.on=on};
+const KA=new T.Vector3(),KB=new T.Quaternion(),KC=new T.Quaternion();
+// weight, over whatever pose it is in: into the turn, back when it stops, forward when it goes. And a head that has found you
+function alive(r,z,dt,f,far){const y=r.root.rotation.y,v=z.gv??z.v??0,D=Math.max(dt,1e-3);if(r.ly==null){r.ly=y;r.lv=v;r.tl=r.rl=r.hx=r.hy=0}const w=clamp(wr(y-r.ly)/D,-6,6),a=clamp((v-r.lv)/D,-14,14);r.ly=y;r.lv=v;const k=1-Math.exp(-dt*7),B=r.B;r.tl+=(clamp(a*.022,-.2,.16)-r.tl)*k;r.rl+=(clamp(w*Math.min(v,6)*.022,-.26,.26)-r.rl)*k;
+ if(Math.abs(r.tl)+Math.abs(r.rl)>.004){B.hips.quaternion.premultiply(KB.setFromEuler(IE.set(-r.tl*.6,0,r.rl*.75,'YXZ')));turn(B.spine,-r.tl*.6,0,r.rl*.3);turn(B.head,r.tl*.8,0,-r.rl*.7)}
+ // looking: the neck does what it can, and it is not quick about it
+ let tx=0,ty=0;const m=z.mo||0;if(EYE.on&&z.aw&&z.type<3&&!z.pal&&!(z.fz>0)&&far<18&&(m==0||m==5||m==12||m==8)){KC.copy(r.root.quaternion).multiply(B.hips.quaternion).multiply(B.spine.quaternion).multiply(B.chest.quaternion).multiply(B.head.quaternion);KA.set(EYE.x-r.root.position.x,EYE.y-r.root.position.y-1.45*r.root.scale.y,EYE.z-r.root.position.z);const d=Math.hypot(KA.x,KA.z);if(d>.5&&d<11){KA.applyQuaternion(KC.invert());if(KA.z<0||f>1){const s=clamp((11-d)/3)*(z.atk>0?.5:1);tx=clamp(Math.atan2(KA.y,Math.max(.2,Math.hypot(KA.x,KA.z))),-.4,.95)*s*.85;ty=f>1?clamp(Math.atan2(-KA.x,-KA.z),-.9,.9)*s*.7:0}}}
+ const q=1-Math.exp(-dt*(f>1?6:5));r.hx+=(tx-r.hx)*q;r.hy+=(ty-r.hy)*q;if(Math.abs(r.hx)+Math.abs(r.hy)>.01)turn(B.head,r.hx,r.hy,.25*r.hy)}
 const ONFEET=[1,0,0,0,0,1,2,1,1,3,1,1,1];
-export function plant(r,z,dt,gy,f,far){const m=z.mo||0;r.pt=(r.pt||0);if(z.die||z.doll||z.lost&3||m&&!ONFEET[m]||z.rise>0){r.fp&&(r.fp.t=9)}else{const still=m>0||z.atk>0,full=f>1&&far<17;if(full||still&&far<26){const k=ONFEET[m],a=k<2&&(m||z.atk>0&&(z.v||0)<1);pin(r,dt,full?gy:null,k==2?false:a?null:LG.L.s,k==2?false:a?null:LG.R.s,!!a,full)}else if(r.fp)r.fp.t=9}
- if(r.B.hair&&f>0&&far<14&&!r.root.userData.nohair)(r.lh??=new Limp(r.B.hair,r.root,1)).update(dt)}
+export function plant(r,z,dt,gy,f,far){const m=z.mo||0;r.pt=(r.pt||0);if(z.die||z.doll||z.lost&3||m&&!ONFEET[m]||z.rise>0){r.fp&&(r.fp.t=9);r.ly=null}else{if(f>0&&far<(f>1?26:13))alive(r,z,dt,f,far);const still=m>0||z.atk>0,full=f>1&&far<17;if(full||still&&far<26){const k=ONFEET[m],a=k<2&&(m||z.atk>0&&(z.v||0)<1);pin(r,dt,full?gy:null,k==2?false:a?null:LG.L.s,k==2?false:a?null:LG.R.s,!!a,full)}else if(r.fp)r.fp.t=9}
+ if(r.B.hair&&f>0&&far<(f>1?16:9)&&!r.root.userData.nohair)(r.lh??=new Limp(r.B.hair,r.root,1)).update(dt)}
 // when the disco hits, even the dead can't help it
 export function dpose(R,z,t){const B=R.B,S=(o,x,y=0,q=0)=>o.rotation.set(x,y,q),b=t*7.4+(z.id%3)*.4,c=Math.sin(b),d=Math.abs(c),v=(z.id+Math.floor(t*.6))%4;S(B.hips,0,.4*c,.14*c);S(B.spine,.02,-.2*c,-.12*c);S(B.chest,.06,-.25*c,-.08*c);S(B.head,.14*d,.3*c,.14*c);S(B.hair,0);B.hips.position.y=B.hips.userData.y-.05+.06*d;B.hips.position.z=0;const l=Math.max(0,c),r=Math.max(0,-c);S(B.thL,.5*l,0,-.1);S(B.thR,.5*r,0,.1);S(B.knL,-.9*l-.1);S(B.knR,-.9*r-.1);S(B.ftL,.2);S(B.ftR,.2);
  if(v==0){S(B.shR,2.7,0,.35+.4*c);S(B.elR,.1);S(B.shL,.4,0,-.5);S(B.elL,1.5)}else if(v==1){S(B.shL,2.5+.3*c,0,-.5);S(B.shR,2.5-.3*c,0,.5);S(B.elL,.4);S(B.elR,.4)}else if(v==2){S(B.shL,1.4+.8*c,0,-.35);S(B.shR,1.4-.8*c,0,.35);S(B.elL,1);S(B.elR,1)}else{S(B.shL,1.4,0,-1.2+.3*c);S(B.shR,1.4,0,1.2+.3*c);S(B.elL,.5*l);S(B.elR,.5*r)}if(R.phone)R.phone.visible=false}
@@ -254,7 +265,7 @@ export function kilo(){const m=manMat('kilo',{live:1,mess:0,glow:'#a6ff3f',gk:2.
 const KP=new T.Vector3();
 // the bosses move where the game puts them: read how fast from that, and let the feet follow
 function still(R,dt){const p=R.root.position,D=Math.max(dt,1e-3);let x=(p.x-(R.px??p.x))/D,z=(p.z-(R.pz??p.z))/D;R.px=p.x;R.pz=p.z;if(Math.hypot(x,z)>40)x=z=0;const k=1-Math.exp(-dt*14);R.vx=mix(R.vx||0,x,k);R.vz=mix(R.vz||0,z,k)}
-function stride(g,R,dt,air,vy,held,cy){still(R,dt);const y=R.root.rotation.y;g.step(dt||1e-3,R.vx,R.vz,y,air,vy,held);g.solve(dt||1e-3,held,cy,vy)}
+function stride(g,R,dt,air,vy,held,cy){still(R,dt);const y=R.root.rotation.y;g.step(dt||1e-3,R.vx,R.vz,y,air,vy,held);g.solve(dt||1e-3,held,cy,vy);calm(R,dt||1,30)}
 function stepOnly(g,R,dt){g.step(dt||1e-3,R.vx,R.vz,R.root.rotation.y,0,0,0)}
 
 // ---------------- area bosses: one upright pose set, dressed four ways

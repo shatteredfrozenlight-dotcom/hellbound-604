@@ -45,7 +45,7 @@ export class Walker{
   const sn=Math.sin(yaw),cs=Math.cos(yaw),kx=(vx-this.vx)/Math.max(dt,1e-3),kz=(vz-this.vz)/Math.max(dt,1e-3);this.vx=vx;this.vz=vz;const fwd=-sn*kx-cs*kz,sid=cs*kx-sn*kz;this.ax+=(cl(fwd,-45,45)-this.ax)*ex(11,dt);this.az+=(cl(sid,-45,45)-this.az)*ex(11,dt);
   const vf=(-sn*vx-cs*vz),vs=(cs*vx-sn*vz);
   // in the air?
-  const fly=air>.045;if(fly){this.big=Math.max(this.big,air);this.air=Math.min(1,this.air+dt*9);this.lv=Math.min(this.lv,vy)}else{if(this.air>.3&&this.lv<-1){this.land=Math.max(this.land,cl(-this.lv/13)*(.55+.45*cl(this.big)));this.touch(x,z,yaw,l,vx,vz)}this.big=0;this.lv=0;this.air=Math.max(0,this.air-dt*14);
+  const fly=air>.045;if(fly){this.big=Math.max(this.big,air);this.air=Math.min(1,this.air+dt*9);this.lv=Math.min(this.lv,vy)}else{if(this.air>.3&&this.lv<-1){this.hy=y;this.land=Math.max(this.land,cl(-this.lv/11)*(.55+.45*cl(this.big)));this.touch(x,z,yaw,l,vx,vz)}this.big=0;this.lv=0;this.air=Math.max(0,this.air-dt*14);
    // the floor may step up under him: the body rides over it, it does not jump
    const g=y;if(Math.abs(g-this.fy)>.6)this.hy=g;this.fy=g}
   const G=o.gy?o.gy(x,z)+(o.lift||0):y;this.flat=Math.abs(G-this.fy)<.06;
@@ -98,6 +98,9 @@ export class Walker{
   for(let i=0;i<2;i++){const f=i?this.F:this.L,e=E[i],c=i?1:-1,w=f.yaw-yaw,hw=this.tw;const m=w*.55+hw*.45;F.set(-Math.sin(m)+c*.10*Math.cos(m),0,-Math.cos(m)-c*.10*Math.sin(m));leg(B,i?'R':'L',e.p,F,e.q,-.30,(f.hang||0)*(1-fr)+(fr*.35));
    if(hold>0){const s=i?'R':'L';B['th'+s].quaternion.slerp(e.t,hold);B['kn'+s].quaternion.slerp(e.k,hold);B['ft'+s].quaternion.slerp(e.f,hold)}}}
 }
+// legs go where the feet are, but no faster than a leg can: only felt when one move cuts into the next
+export function calm(o,dt,rate){const B=o.B,m=rate*dt;let p=o.lb,i=0;const fresh=!p;if(!p)p=o.lb=[];for(const n of LEGN){const q=B[n].quaternion;if(!fresh){Qa.set(p[i],p[i+1],p[i+2],p[i+3]);const a=2*Math.acos(cl(Math.abs(q.dot(Qa)),0,1));if(a>m)q.copy(Qa.slerp(q,m/a))}p[i++]=q.x;p[i++]=q.y;p[i++]=q.z;p[i++]=q.w}}
+const LEGN=['thL','knL','ftL','thR','knR','ftR'];
 // where a clip has the feet right now, as places to stand: [out, forward, turned out] in leg lengths
 export function clipFeet(B){const l=-B.knL.position.y-B.ftL.position.y,o=[];for(const s of['L','R']){const c=s=='L'?-1:1,t=B['th'+s],k=B['kn'+s],f=B['ft'+s];Qt.copy(B.hips.quaternion).multiply(t.quaternion);A.copy(t.position).applyQuaternion(B.hips.quaternion).add(B.hips.position);A.add(W.copy(k.position).applyQuaternion(Qt));Qt.multiply(k.quaternion);A.add(W.copy(f.position).applyQuaternion(Qt));Qt.multiply(f.quaternion);W.set(0,0,-1).applyQuaternion(Qt);const w=Math.atan2(-W.x,-W.z);o.push([A.x*c/l,-A.z/l,cl(-c*w,-.4,1.1),.15])}return o}
 // no joint turns faster than a body can: whatever the poses ask for, it gets there over a few frames instead of in one
@@ -108,8 +111,8 @@ export class Limp{constructor(b,root,k=1){this.b=b;this.k=k;this.r=root;this.x=t
   A.copy(b.position);Qt.identity();for(let j=h;j&&j!==this.r;j=j.parent){A.applyQuaternion(j.quaternion).add(j.position);Qt.premultiply(j.quaternion)}A.multiply(this.r.scale).applyQuaternion(this.r.quaternion).add(this.r.position);Qt.premultiply(this.r.quaternion);
   if(this.f||A.distanceToSquared(this.p)>4){this.f=0;this.p.copy(A);this.v.set(0,0,0)}W.subVectors(A,this.p).multiplyScalar(1/dt);this.p.copy(A);D.subVectors(W,this.v).multiplyScalar(1/dt).clampLength(0,40);this.v.lerp(W,.5);
   // what pulls on it, seen from the head: gravity, the head's own push, the wind of moving
-  D.multiplyScalar(-.35).addScaledVector(W,-.55);D.y-=9.8;D.applyQuaternion(Qt.invert());const gx=cl(Math.atan2(-D.z,Math.max(2.5,-D.y+3)),-1.1,1.1),gz=cl(Math.atan2(D.x,Math.max(2.5,-D.y+3)),-.7,.7);
-  for(let n=0;n<2;n++){const e=dt/2;this.vx+=((gx*this.k-this.x)*90-this.vx*9)*e;this.vz+=((gz*this.k-this.z)*90-this.vz*9)*e;this.x=cl(this.x+this.vx*e,-1.2,1.2);this.z=cl(this.z+this.vz*e,-.8,.8)}b.rotation.set(this.x,0,this.z)}}
+  D.multiplyScalar(-.35).addScaledVector(W,-.55);D.y-=9.8;D.applyQuaternion(Qt.invert());const gx=cl(Math.atan2(-D.z,Math.max(2.5,-D.y+3)),-.8,.8),gz=cl(Math.atan2(D.x,Math.max(2.5,-D.y+3))*.5,-.24,.24);
+  for(let n=0;n<2;n++){const e=dt/2;this.vx+=((gx*this.k-this.x)*90-this.vx*9)*e;this.vz+=((gz*this.k-this.z)*90-this.vz*9)*e;this.x=cl(this.x+this.vx*e,-.9,.9);this.z=cl(this.z+this.vz*e,-.3,.3)}b.rotation.set(this.x,0,this.z)}}
 // ---- feet that already know their gait. Runs last, once the pose is settled: r is a body from rig.js, z what it is doing.
 // sl, sr: whether each foot should be bearing weight now (null: judge by height). settle: bring the hips down or up until the lower foot stands
 const ft=()=>({on:0,x:0,z:0,w:0,ox:0,oz:0,oy:0,ow:0,p:v3(),q:q4(),k:v3(),h:0});
