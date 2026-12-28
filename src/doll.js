@@ -2,12 +2,13 @@
 // drape over cars, thrown by whatever killed them. A body goes to sleep once it settles, and then costs nothing.
 import * as T from 'three';
 import {nearB,obb,gy} from './world.js';
+import {Limp} from './gait.js';
 const N=0,H=1,SL=2,SR=3,EL=4,ER=5,WL=6,WR=7,TL=8,TR=9,KL=10,KR=11,AL=12,AR=13,NP=14,DT=1/60;
 const BN=['head',null,'shL','shR','elL','elR','hL','hR','thL','thR','knL','knR','ftL','ftR'],RAD=[.11,.10,.11,.11,.06,.06,.05,.05,.12,.12,.07,.07,.075,.075];
 // a, b, shortest, longest (as a share of the real distance)
 const TIE=[[N,H,1,1],[SL,SR,1,1],[N,SL,1,1],[N,SR,1,1],[TL,TR,1,1],[SL,EL,1,1],[SR,ER,1,1],[EL,WL,1,1],[ER,WR,1,1],[TL,KL,1,1],[TR,KR,1,1],[KL,AL,1,1],[KR,AR,1,1],
  [SL,TL,.80,1.02],[SR,TR,.80,1.02],[SL,TR,.80,1.03],[SR,TL,.80,1.03],[H,SL,.78,1.12],[H,SR,.78,1.12],[TL,AL,.42,1],[TR,AR,.42,1],[SL,WL,.34,1],[SR,WR,.34,1],[KL,KR,.7,9],[AL,AR,.6,9],[H,TL,.62,9],[H,TR,.62,9]];
-const v=()=>new T.Vector3(),a=v(),b=v(),c=v(),d=v(),X=v(),Y=v(),Z=v(),M=new T.Matrix4(),UP=new T.Vector3(0,1,0),DN=new T.Vector3(0,-1,0),q=()=>new T.Quaternion(),qr=q(),qp=q(),qc=q(),qs=q(),qi=q(),qt=q(),R=Math.random;
+const BEND=[['thL'],['thR'],['shL'],['shR']],v=()=>new T.Vector3(),a=v(),b=v(),c=v(),d=v(),X=v(),Y=v(),Z=v(),M=new T.Matrix4(),UP=new T.Vector3(0,1,0),DN=new T.Vector3(0,-1,0),q=()=>new T.Quaternion(),qr=q(),qp=q(),qc=q(),qs=q(),qi=q(),qt=q(),R=Math.random;
 export class Doll{
  // how: 0 body, 1 head, 2-3 arm, 4-5 leg, 6 blown apart. p: how hard, m: with a blade. (dx,dz) is the way the blow was going
  constructor(rig,z,how,p,m,dx,dz,s){this.r=rig;const B=rig.B,o=rig.root;o.updateMatrixWorld(true);this.o=o.position.clone();this.o.y=gy(z.x,z.z);this.q0=o.quaternion.clone().invert();this.s=o.scale.clone();this.P=[];this.L=[];this.t=0;this.acc=0;this.still=0;this.near=null;
@@ -38,10 +39,16 @@ export class Doll{
    if(py<px&&py<pz){p.y+=py;if(last){o.x+=(p.x-o.x)*.22;o.z+=(p.z-o.z)*.22;o.y=p.y-Math.max(-.004,(p.y-o.y)*.1)}}else{let nx=lx,nz=lz;if(px<pz)nx+=lx<0?-px:px;else nz+=lz<0?-pz:pz;p.x=e.x+nx*e.c+nz*e.s;p.z=e.z-nx*e.s+nz*e.c}}
   const g=gy(p.x,p.z)+r;if(p.y<g){if(g-p.y>.09&&o.y-r<g-r-.03&&p.y>g-.16){/* a curb: ride up it over a few steps */p.y+=(g-p.y)*.5}else p.y=g;if(last){o.x+=(p.x-o.x)*.42;o.z+=(p.z-o.z)*.42;if(o.y>p.y)o.y=p.y+(o.y-p.y)*.18}}}
  update(dt,moon){if(this.still>.45)return false;this.acc=Math.min(this.acc+dt,DT*4);while(this.acc>=DT){this.acc-=DT;this.t+=DT;this.step(moon?2.2:11.5);let e=0;for(let i=0;i<NP;i++)e=Math.max(e,this.P[i].distanceToSquared(this.O[i]));if(!this.hitd){const c=(this.P[SL].y+this.P[SR].y)/2,v=(this.O[SL].y+this.O[SR].y)/2-c;if(c-this.o.y<.34*this.s.y){this.hitd=1;this.thud=1.5+this.fast*60}else this.fast=Math.max(v,(this.fast||0)*.9)}this.still=e<(this.t>2?4e-5:9e-6)&&this.t>.5?this.still+DT:this.t>6?1:0}return true}
- // put the skeleton where the points are
+ // put the skeleton where the points are. A limb is turned by the plane it bends in, and while it is almost straight by the plane it bent in last:
+ // working it out from its direction alone lets a tumbling arm flip right round between two frames
  pose(){const P=this.P,B=this.r.B,loc=(n,w,par)=>B[n].quaternion.copy(qi.copy(par).invert().multiply(w));
   this.frame(TL,TR,X,Y,Z);qp.setFromRotationMatrix(M.makeBasis(X,Y,Z));a.addVectors(P[TL],P[TR]).multiplyScalar(.5).addScaledVector(Y,.05*this.s.y).sub(this.o).applyQuaternion(this.q0).divide(this.s);B.hips.position.copy(a);
+  if(!this.s0){const h=this.r.pb;this.s0=h?h.slice():[];this.b0=this.t}const J=this.J??=BEND.map(([s])=>v().set(1,0,0).applyQuaternion(B[s].getWorldQuaternion(qt)).normalize());
   this.frame(SL,SR,b,c,d);qc.setFromRotationMatrix(M.makeBasis(b,c,d));qs.copy(qp).slerp(qc,.5);B.hips.quaternion.copy(qt.copy(this.q0).multiply(qp));loc('spine',qs,qp);loc('chest',qc,qs);
   const aim=(n,par,i,j,rest,out)=>{a.subVectors(P[j],P[i]).applyQuaternion(qi.copy(par).invert()).normalize();B[n].quaternion.setFromUnitVectors(rest,a);out.copy(par).multiply(B[n].quaternion)};
-  aim('head',qc,N,H,UP,qt);if(B.hair)B.hair.rotation.set(0,0,0);
-  for(const[s,t,k,f,p,w,e,h]of[['L',TL,KL,AL,qp,SL,EL,WL],['R',TR,KR,AR,qp,SR,ER,WR]]){aim('th'+s,qp,t,k,DN,qr);aim('kn'+s,qr,k,f,DN,qt);B['ft'+s].rotation.set(-.45,0,0);aim('sh'+s,qc,w,e,DN,qr);aim('el'+s,qr,e,h,DN,qt);B['h'+s].rotation.set(-.2,0,0)}}}
+  aim('head',qc,N,H,UP,qt);if(B.hair&&!this.r.root.userData.nohair)(this.r.lh??=new Limp(B.hair,this.r.root,1)).update(1/60);
+  const w1=(i,par,sh,el,p0,p1,p2,sg)=>{b.subVectors(P[p1],P[p0]).normalize();c.subVectors(P[p2],P[p1]).normalize();const x=J[i];x.addScaledVector(b,-x.dot(b));if(x.lengthSq()<1e-3)x.set(1,0,0).applyQuaternion(par).addScaledVector(b,-b.dot(x));x.normalize();d.crossVectors(b,c);const l=d.length();if(l>.08){d.multiplyScalar(sg/l);const w=Math.atan2(a.crossVectors(x,d).dot(b),x.dot(d)),m=.16*Math.min(1,l*1.6);x.applyAxisAngle(b,Math.max(-m,Math.min(m,w)))}x.normalize();
+   c.copy(b).negate();d.crossVectors(x,c);qr.setFromRotationMatrix(M.makeBasis(x,c,d));B[sh].quaternion.copy(qi.copy(par).invert()).multiply(qr);b.subVectors(P[p2],P[p1]).applyQuaternion(qi.copy(qr).invert()).normalize();B[el].quaternion.setFromUnitVectors(DN,b)};
+  for(const[s,t,k,f,p,w,e,h]of[['L',TL,KL,AL,qp,SL,EL,WL],['R',TR,KR,AR,qp,SR,ER,WR]]){const i=s=='L'?0:1;w1(i,p,'th'+s,'kn'+s,t,k,f,-1);B['ft'+s].rotation.set(-.45,0,0);w1(i+2,qc,'sh'+s,'el'+s,w,e,h,1);B['h'+s].rotation.set(-.2,0,0)}
+  // out of whatever it was doing and into the fall, over a moment
+  const u=(this.t-this.b0)/.14,h=this.s0;if(u<1&&h.length){let i=0;for(const n in B){const q=B[n].quaternion;if(n!='hips')q.slerp(qt.set(h[i],h[i+1],h[i+2],h[i+3]),(1-u)*(1-u));i+=4}}}}
