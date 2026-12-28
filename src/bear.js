@@ -2,38 +2,58 @@
 // same skin pushed a little further out, and only the parts where a hair passes through are drawn. One draw for each limb.
 import * as T from 'three';
 import B from './bear.json';
+import {FINE} from './gfx.js';
+import {DAWN} from './world.js';
 const bin=(s,A)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer)},LAY={low:5,med:8,high:12},G={};
-function limb(k,q){const key=k+q;if(G[key])return G[key];const f=B[k],n=f.n,g=new T.InstancedBufferGeometry(),p=bin(f.p,Int16Array),P=new Float32Array(n*3),N=bin(f.nr,Int8Array),a=bin(f.a,Uint8Array),K=new Float32Array(n*2),D=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=p[i]/32767*f.ext;for(let i=0;i<n;i++){K[i*2]=a[i*5]/255;K[i*2+1]=a[i*5+1]/255;for(let c=0;c<3;c++)D[i*3+c]=(a[i*5+2+c]-128)/127}
- g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3,true));g.setAttribute('kl',new T.BufferAttribute(K,2));g.setAttribute('fd',new T.BufferAttribute(D,3));g.setIndex(new T.BufferAttribute(bin(f.i,Uint16Array),1));
+// Which way round each limb the coat is combed: how often the picture of it goes round, how long one length of it is, and the line it is wrapped about
+const COMB={body:[2,3.6,p=>[p[0],p[2]-.25,-p[1]]],head:[1,1.9,p=>[p[0],p[1]-.08,p[2]]],jaw:[1,1.7,p=>[p[0],p[1]+.1,p[2]]]},LIMB=(s,k)=>[1,2.3,p=>{const t=Math.max(0,Math.min(1,-p[1]/1.1));return[p[0]-(k?0:s*(.05+.25*t)),p[2]-(k?-.30*t:-.38*t),-p[1]]}];
+for(const[n,s]of[['L',-1],['R',1]]){COMB['arm'+n]=LIMB(s,0);COMB['fore'+n]=LIMB(s,1)}
+function limb(k,q){const key=k+q;if(G[key])return G[key];const f=B[k],n=f.n,g=new T.InstancedBufferGeometry(),p=bin(f.p,Int16Array),P=[],N=[...bin(f.nr,Int8Array)],a=bin(f.a,Uint8Array),K=[],D=[],U=[],I=[...bin(f.i,Uint16Array)];for(let i=0;i<n*3;i++)P.push(p[i]/32767*f.ext);
+ const[rep,len,ax]=COMB[k];for(let i=0;i<n;i++){K.push(a[i*5]/255,a[i*5+1]/255);for(let c=0;c<3;c++)D.push((a[i*5+2+c]-128)/127);const o=ax([P[i*3],P[i*3+1],P[i*3+2]]);U.push((Math.atan2(o[0],o[1])/6.28318+.5)*rep,o[2]/len)}
+ // where the comb meets itself, those corners are doubled, so the coat has no seam
+ const twin=new Map();for(let t=0;t<I.length;t+=3){const u=[0,1,2].map(c=>U[I[t+c]*2]);if(Math.max(...u)-Math.min(...u)>rep/2)for(let c=0;c<3;c++)if(u[c]<rep/2){const v=I[t+c];let w=twin.get(v);if(w==null){w=P.length/3;twin.set(v,w);for(let i=0;i<3;i++){P.push(P[v*3+i]);N.push(N[v*3+i]);D.push(D[v*3+i])}K.push(K[v*2],K[v*2+1]);U.push(U[v*2]+rep,U[v*2+1])}I[t+c]=w}}
+ const at=(n,A,s,nm)=>g.setAttribute(n,new T.BufferAttribute(A,s,nm));at('position',new Float32Array(P),3);at('normal',new Int8Array(N),3,true);at('kl',new Float32Array(K),2);at('fd',new Float32Array(D),3);at('fu',new Float32Array(U),2);g.setIndex(new T.BufferAttribute(new Uint16Array(I),1));
  const L=LAY[q]||LAY.med,H=q=='high'?2:1,s=new Float32Array(L+H);for(let i=0;i<L;i++)s[i]=i/(L-1);s[L]=1.35;if(H>1)s[L+1]=1.8;g.setAttribute('sh',new T.InstancedBufferAttribute(s,1));g.instanceCount=L+H;return G[key]=g}
-const NOISE=`float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
+// The coat, drawn once: locks of long hair that overlap like shingles, each one spread at the root and gathered to a point. Red is how far a hair
+// stands out, green how pale its lock is. Being a picture, it blurs away with distance instead of turning to static
+let FUR;function furTex(){if(FUR)return FUR;const W=512,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let s=77;const r=()=>(s=s*16807%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*r();g.fillStyle='rgb(26,110,0)';g.fillRect(0,0,W,H);
+ const Q=[],nx=26,ny=13;for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)Q.push([(i+(j%2)*.5+rr(-.35,.35))*W/nx,(j+rr(-.45,.45))*H/ny]);Q.sort((a,b)=>b[1]-a[1]);
+ for(const[x0,y0]of Q){const w=W/nx*rr(.75,1.25),l=H/ny*rr(1.8,3.6),bend=rr(-15,15),tone=rr(50,215)|0,S=[];for(let k=0;k<15;k++){const t=k/14*2-1;S.push([t+rr(-.1,.1),rr(.50,1.05)*(1-.22*t*t),rr(-.34,.20),rr(.55,1.5),rr(.12,.62),rr(-5,5)])}S.sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]));
+  for(const ox of[-W,0,W])for(const oy of[-H,0,H]){const X=x0+ox,Y=y0+oy;if(X<-w*2||X>W+w*2||Y>H+4||Y+l<-4)continue;for(const[t,ll,n,lw,sp,wv]of S){const e=Y+l*ll,gr=g.createLinearGradient(0,Y,0,e),h=Math.max(0,1-.42*Math.abs(t)+n),q=v=>Math.min(255,v*h)|0;gr.addColorStop(0,`rgba(${q(70)},${tone},0,0)`);gr.addColorStop(.25,`rgba(${q(105)},${tone},0,.9)`);gr.addColorStop(.8,`rgba(${q(215)},${tone},0,1)`);gr.addColorStop(1,`rgba(${q(250)},${tone},0,.75)`);g.strokeStyle=gr;g.lineWidth=lw;g.beginPath();g.moveTo(X+t*w*.62,Y);g.quadraticCurveTo(X+t*w*.75+bend*.2+wv,Y+l*.55,X+bend+t*w*sp,e);g.stroke()}}}
+ FUR=new T.CanvasTexture(c);FUR.wrapS=FUR.wrapT=T.RepeatWrapping;FUR.anisotropy=4;FUR.colorSpace=T.NoColorSpace;return FUR}
+const NOISE=`float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
  float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+1.),f.x),f.y),f.z);}`;
-export function bear(aura,q='med'){const mat=new T.ShaderMaterial({transparent:true,uniforms:{uO:{value:0},uRise:{value:1},uT:{value:0},uC:{value:new T.Color(aura)},uR:{value:0}},
- vertexShader:`attribute vec2 kl;attribute vec3 fd;attribute float sh;uniform float uT,uR;varying vec3 bp,bn,wn,wv,fd_;varying float hh,vk,vl,wy;
- void main(){fd_=fd;hh=sh;vk=kl.x;vl=kl.y;bp=position;bn=normal;float L=kl.y*.40,h=min(sh,1.);vec3 d=normalize(normal*(1.15-h*.75)+fd*(.25+h*1.0));
+export function bear(aura,q='med'){const mat=new T.ShaderMaterial({transparent:true,uniforms:{uO:{value:0},uRise:{value:1},uT:{value:0},uC:{value:new T.Color(aura)},uR:{value:0},uFur:{value:furTex()},uFine:FINE,uDawn:DAWN},
+ vertexShader:`attribute vec2 kl,fu;attribute vec3 fd;attribute float sh;uniform float uT,uR;varying vec3 bp,wn,wv;varying vec2 vu;varying float hh,vk,vl,wy;
+ void main(){vu=fu;hh=sh;vk=kl.x;vl=kl.y;bp=position;float L=kl.y*.46,h=min(sh,1.);vec3 d=normalize(normal*(1.10-h*.70)+fd*(.20+h*1.15));
   vec3 p=position+d*L*h+normal*L*max(0.,sh-1.)*.55;vec4 w=modelMatrix*vec4(p,1.);
   // a wind of its own, and a shiver when it roars
   float s=h*h*L;w.xyz+=s*vec3(sin(uT*2.1+w.y*1.7+w.x)*.34,sin(uT*1.7+w.x*2.)*.16,cos(uT*1.9+w.y*1.3)*.34)+s*uR*.22*sin(uT*47.+position.yzx*19.);
   wy=w.y;wn=normalize(mat3(modelMatrix)*normal);wv=cameraPosition-w.xyz;gl_Position=(kl.x>.1&&sh>0.)?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float uO,uRise,uT;uniform vec3 uC;varying vec3 bp,bn,wn,wv,fd_;varying float hh,vk,vl,wy;${NOISE}float lock_(float c){return smoothstep(.15,.8,c);}
-// most of a layer is the gap between hairs: find that out first, before any of the expensive work
- void main(){vec3 g=bp*mix(58.,38.,vl),r=h3(floor(g)),f=fract(g)-.5-(r-.5)*.5;f-=bn*dot(f,bn);float fl=length(f);bool fur=vk<=.1&&hh<=1.05;if(fur&&hh>0.&&(vl<.01||fl>.70*(1.-.80*hh/(1.3*(.40+.60*r.y)))))discard;
-  vec3 n=normalize(wn),v=normalize(wv);if(!gl_FrontFacing&&vk>.1)n=-n;float fr=pow(1.-clamp(dot(n,v),0.,1.),2.2),up=n.y*.5+.5;
+ fragmentShader:`uniform float uO,uRise,uT,uFine,uDawn;uniform vec3 uC;uniform sampler2D uFur;varying vec3 bp,wn,wv;varying vec2 vu;varying float hh,vk,vl,wy;${NOISE}
+ void main(){bool fur=vk<=.1;
+  // most of a layer is the gap between hairs: find that out first, before any of the expensive work
+  vec4 F=texture2D(uFur,vu);float hs=F.r;if(fur&&uFine>1.5)hs*=.58+.80*texture2D(uFur,vu*vec2(3.,1.)+.37).r;
+  if(fur&&hh>0.&&hh<=1.05&&(vl<.02||hs<hh*.93))discard;
+  vec3 n=normalize(wn),v=normalize(wv);if(!gl_FrontFacing&&vk>.1)n=-n;float nv=clamp(dot(n,v),0.,1.),fr=pow(1.-nv,2.2);
   float edge=uRise*7.4-wy+n3(bp*3.)*1.1-.5;if(uRise<1.&&edge<0.)discard;
-  float cl=n3(bp*4.3+7.),vein=0.;if(hh>.45||vl<.14){float e1=abs(n3(bp*1.7+vec3(0.,-uT*.9,uT*.3))-.5),e2=abs(n3(bp*3.9+vec3(uT*.5,-uT*1.6,0.))-.5);vein=smoothstep(.035,.0,e1)+.55*smoothstep(.03,.0,e2);}
-  vec3 c;float a=1.;
-  if(vk>.9){c=uC*1.6+vec3(1.1,1.5,1.7);}
-  else if(vk>.4){float l=max(0.,dot(n,normalize(vec3(.35,.85,.4))));c=mix(vec3(.30,.50,.72),vec3(1.05,1.12,1.18),l*.75+up*.25)+fr*uC*.8;}
-  else if(vk>.1){float l=max(0.,dot(reflect(-v,n),normalize(vec3(.3,.8,.5))));c=vec3(.004,.010,.028)+uC*(.012+.10*fr)+pow(l,24.)*.45;}
+  // light runs through him in veins, deep in the coat
+  float e1=abs(n3(bp*1.5+vec3(0.,-uT*.8,uT*.3))-.5),vein=smoothstep(.075,.0,e1);vein*=vein;
+  vec3 c,L=vec3(-.42,.77,.47);float a=1.;
+  if(vk>.9){c=uC*1.8+vec3(1.2,1.6,1.8);}
+  else if(vk>.4){float l=max(0.,dot(n,L)),s=pow(max(0.,dot(reflect(-v,n),L)),20.);c=mix(vec3(.20,.34,.52),vec3(.92,.98,1.02),l*.7+n.y*.15+.15)+fr*uC*.6+s*.7;}
+  else if(vk>.1){float l=max(0.,dot(reflect(-v,n),L));c=vec3(.004,.010,.028)+uC*(.012+.10*fr)+pow(l,24.)*.45;}
+  else if(hh>1.05){// the halo: only threads of light, thinning as they leave the body
+   float k=vein*smoothstep(1.9,1.,hh)*F.r;a=k*.42*(.4+fr);if(a<.02)discard;c=uC*1.5+vec3(.35,.45,.5);}
   else{
-   if(hh>1.05){// the halo: only threads of light, thinning as they leave the body
-    float k=vein*smoothstep(1.9,1.,hh)*(.35+.65*cl);a=k*.34*(.4+fr);if(a<.02)discard;c=uC*1.5+vec3(.35,.45,.5);}
-   else{float lock=n3(bp*13.);float tall=(.40+.60*r.y)*(.55+.45*cl)*(.55+.75*lock),t=hh/max(tall,.05);
-    if(hh>0.){float w=.74*(1.-t*.80);if(t>1.||vl<.01)discard;a=smoothstep(w,w*.45,fl);if(a<.12)discard;a*=mix(1.,.72,t);}
-    // dark at the root, white-hot at the tip, backlit round the rim
-    float d=clamp(hh*1.15,0.,1.);if(vl<.14){vec3 s=bp-fd_*dot(bp,fd_);d=.50+.42*n3(s*64.+fd_*dot(bp,fd_)*9.)-.10*n3(bp*9.);}float l=.58+.62*up;vec3 root=vec3(.010,.045,.13)+uC*.05,mid=uC*.30+vec3(.10,.16,.22),tip=vec3(.98,1.08,1.16);
-    c=d<.5?mix(root,mid,d*2.):mix(mid,tip,d*2.-1.);c*=l*(.78+.4*r.z)*mix(.80,1.30,lock_(cl));c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(1.02,1.10,1.20),.42);c+=uC*fr*(.15+1.05*d);c+=(uC*1.5+.25)*vein*(.15+.55*d);}
-   }
+   // each lock against the ones round it: the dark between them, the pale tips
+   float bl=texture2D(uFur,vu,3.).r,rel=clamp((F.r-bl)*2.2,-1.,1.),sf=smoothstep(.02,.14,vl),d=mix(.62+rel*.30,clamp(hh*.85+hs*.35,0.,1.),sf);
+   vec3 nn=normalize(n+vec3(0.,.18,0.)+rel*.35*L);float key=dot(nn,L),lit=smoothstep(-.45,1.,key),sky=nn.y*.5+.5;
+   vec3 dark=vec3(.006,.018,.060)+uC*.022,pale=mix(vec3(.60,.72,.86),vec3(.92,.96,1.0),F.g)*mix(vec3(1.),uC*1.2+.15,.12);
+   c=mix(dark,pale*(.035+1.05*lit*lit+.10*sky),d*d*(1.6-.6*d));
+   c+=uC*(vein*max(.95-1.15*d,.04)+.05*(1.-d))*(.6+.4*sin(uT*1.7+bp.y*2.));      // and it shows between the locks
+   c+=(uC*.75+.10)*pow(1.-nv,4.)*(.15+1.*d);                                  // a cold edge all round, so he stands off any background
+   c*=1.+.35*uDawn;}
   if(uRise<1.)c+=(uC*1.1+.25)*smoothstep(.40,0.,edge);
   // the feet are still mist
   a*=smoothstep(-.1,1.3,wy+.5*n3(bp*2.+uT*.4));gl_FragColor=vec4(c,a*uO);
