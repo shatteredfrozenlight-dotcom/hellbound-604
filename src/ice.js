@@ -14,18 +14,18 @@ export function ice(size=1,base=0){const m=new T.MeshStandardMaterial({color:'#f
   // look a little way in, twice, for cracks at different depths
   vec3 a=vI*uK-d*.10,b=vI*uK-d*.34;vec2 qa,qb,q0;if(aw.x>aw.y&&aw.x>aw.z){q0=vI.zy;qa=a.zy;qb=b.zy;}else if(aw.y>aw.z){q0=vI.xz;qa=a.xz;qb=b.xz;}else{q0=vI.xy;qa=a.xy;qb=b.xy;}
   vec4 A=texture2D(uFT,qa*.42),B=texture2D(uFT,qb*.27+.37),F=texture2D(uFT,q0*uK*.55+.61);
-  iC=clamp(A.g*.95+B.g*.55,0.,1.);float up=clamp(w.y,0.,1.),ft=uBs*smoothstep(.34,.0,vL.y);
-  iW=clamp(smoothstep(.55,1.05,F.r*.55+up*.62+ft*1.1+iF*.42+F.b*.28),0.,1.);
+  iC=clamp(A.g*.95+B.g*.55,0.,1.);float up=clamp(w.y,0.,1.),ft=uBs*smoothstep(.22,.0,vL.y);
+  iW=clamp(smoothstep(.55,1.05,F.r*.55+up*.62+ft*.85+iF*.42+F.b*.28),0.,1.);
   vec3 deep=mix(vec3(.004,.028,.070),vec3(.018,.115,.205),B.b),k=mix(deep,vec3(.40,.60,.74),iC*.62);k=mix(k,vec3(.62,.75,.85),iW*.85);
   vec3 tint=diffuseColor.rgb;diffuseColor.rgb=k*mix(vec3(1.),tint,.45);iT=mix(uAu,tint,.35);
   float al=clamp(.50+.32*iF+.45*iC+.5*iW,0.,1.);
-  if(uSeeK>.5){vec2 o=(fn_.xy*(.030+.075/(1.+vViewPosition.z*.22))+(A.b-.5)*.018)*vec2(1.,1.4),p=gl_FragCoord.xy*uSeeR;vec3 bg=vec3(texture2D(uSee,p-o*.92).r,texture2D(uSee,p-o).g,texture2D(uSee,p-o*1.10).b);iT=mix(iT,vec3(1.),0.);
+  if(uSeeK>.5){vec2 o=(fn_.xy*(.030+.075/(1.+vViewPosition.z*.22))+(A.b-.5)*.018)*vec2(1.,1.4),p=gl_FragCoord.xy*uSeeR;vec3 bg=vec3(texture2D(uSee,p-o*.96).r,texture2D(uSee,p-o).g,texture2D(uSee,p-o*1.05).b);iT=mix(iT,vec3(1.),0.);
    // what comes through has lost its red on the way
-   sB=min(bg,vec3(4.))*mix(vec3(.30,.66,.84),vec3(.62,.86,.95),iF)*(1.-iW*.92)*(1.-iC*.62)*.92;al=1.;}
+   sB=min(bg,vec3(4.))*mix(vec3(.46,.70,.80),vec3(.72,.88,.94),iF)*(1.-iW*.92)*(1.-iC*.62)*.92;al=1.;}
   diffuseColor.a*=al;}`)
  .replace('float iF,iC,iW;vec3 iT;','float iF,iC,iW;vec3 iT,sB=vec3(0.);')
  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.07,.62,iW);')
- .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=sB+iT*(.012+.30*iF*(1.-iW*.6)+.20*iC*(1.-iW));')};return m}
+ .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=sB+iT*(.008+.20*iF*(1.-iW*.6)+.13*iC*(1.-iW));')};return m}
 // a crystal: six uneven sides and a chiselled, off-centre point. more: smaller ones leaning out round its foot, as they grow in the wild
 export function crystal(seed=3,more=0){let s=seed;const r=()=>(s=s*16807%2147483647)/2147483647,V=[];
  const one=(ox,oz,k,h,lx,lz)=>{const P=[],n=6,R=[],a0=r()*6;for(let i=0;i<n;i++)R.push((.15+.12*r())*k);for(const[y,q]of[[0,1.02],[.38,1.05],[.70,.80]])for(let i=0;i<n;i++){const a=a0+i/n*6.283+.35*r()*(y?0:1),yy=(y+(y?.13*(r()-.5):0))*h;P.push([ox+Math.cos(a)*R[i]*q+lx*yy,yy,oz+Math.sin(a)*R[i]*q+lz*yy])}

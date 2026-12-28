@@ -29,9 +29,9 @@ export function frosty(m){m.customProgramCacheKey=()=>'frost';m.onBeforeCompile=
   d+=(fn(vFW.xz*.9+vFW.y*.6)-.5)*min(q.z*.5,5.)+vFW.y*.12;fAmt=max(fAmt,q.w*smoothstep(q.z,q.z*.72,d));fEdge=max(fEdge,q.w*smoothstep(1.2,0.,abs(d-q.z)));}
  if(fAmt>.01){vec3 fw_=abs(cross(dFdx(vFW),dFdy(vFW)));vec2 fp=fw_.y>max(fw_.x,fw_.z)*.8?vFW.xz:fw_.x>fw_.z?vFW.zy:vFW.xy;vec4 F1=texture2D(uFrT,fp*.23),F2=texture2D(uFrT,fp.yx*.61+.3);
   // it grows: the feathers come first, then the white between them, and it thaws the same way back
-  float up_=fw_.y>max(fw_.x,fw_.z)*.8?1.:0.,g_=fAmt*(1.10-.10*up_),h_=max(F1.r,F2.r*.8)*.62+F1.b*.55+F2.b*.12-.10*up_;fRim=smoothstep(1.02-g_,1.42-g_,h_+.16);fCrk=max(F1.g*.75,texture2D(uFrT,fp*.11+.5).g)*(1.-fRim*.7);
+  float up_=fw_.y>max(fw_.x,fw_.z)*.8?1.:0.,g_=fAmt*(1.10-.10*up_),h_=max(F1.r,F2.r*.8)*.62+F1.b*.55+F2.b*.12-.10*up_;fRim=smoothstep(1.10-g_,1.62-g_,h_+.16);fCrk=max(F1.g*.75,texture2D(uFrT,fp*.11+.5).g)*(1.-fRim*.7);
   // clear black ice with the street still under it, white where the hoar has settled
-  vec3 ic=mix(diffuseColor.rgb*vec3(.30,.44,.56)+vec3(.004,.020,.040),vec3(.20,.32,.42),fCrk*.8);ic=mix(ic,vec3(.44,.56,.66)*(.62+.55*F2.b+.35*F1.r),fRim*.92);fGl=uFzF>1.5?step(.985,F2.a*.5+.5*fract(F1.a*7.+dot(normalize(vViewPosition),vec3(9.,13.,5.))))*fRim:0.;
+  vec3 ic=mix(diffuseColor.rgb*vec3(.30,.44,.56)+vec3(.004,.020,.040),vec3(.20,.32,.42),fCrk*.8);ic=mix(ic,vec3(.30,.41,.50)*(.30+.75*F2.b*F2.b*1.6+.75*F1.r+.35*F2.r),fRim*.92);fGl=uFzF>1.5?step(.985,F2.a*.5+.5*fract(F1.a*7.+dot(normalize(vViewPosition),vec3(9.,13.,5.))))*fRim:0.;
   diffuseColor.rgb=mix(diffuseColor.rgb,ic,min(1.,max(fAmt*.95,fRim*min(1.,fAmt*2.6))));}`)
  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.24,fAmt);\nroughnessFactor=mix(roughnessFactor,.12+.66*fRim,fAmt);')
  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
