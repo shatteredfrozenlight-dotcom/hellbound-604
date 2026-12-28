@@ -67,6 +67,8 @@ export function gfx(canvas,q){const R=new T.WebGLRenderer({canvas,antialias:fals
      k+=(fract(sin(dot(v*987.+uT,vec2(12.9,78.2)))*43758.5)-.5)*.016;gl_FragColor=vec4(k,1.);}`});o.up=up;
     // outlines are smoothed at the size the game is drawn, before the picture is enlarged: doing both at once left a dotted line round everyone
     fx=pass({uniforms:T.UniformsUtils.clone(FXAAShader.uniforms),vertexShader:FXAAShader.vertexShader,fragmentShader:FXAAShader.fragmentShader})}
+  // Best: lamps and signs bloom wider and brighter
+  bloom.compositeMaterial.uniforms.bloomStrength.value=q=='high'?.60:.42;bloom.compositeMaterial.uniforms.bloomRadius.value=q=='high'?.78:.6;
   const W=o.w=Math.floor(w*o.pr),H=o.h=Math.floor(h*o.pr),n=q=='high'&&o.lv<2?4:0;if(n!=ms||mq!=(q=='high')){sc?.dispose();sc=hdr(4,4,{samples:n,...(q=='high'?{depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)}:{})});ms=n;mq=q=='high'}ldr??=new T.WebGLRenderTarget(4,4,{depthBuffer:false});ld2??=new T.WebGLRenderTarget(4,4,{depthBuffer:false});ld2.setSize(W,H);sc.setSize(W,H);ldr.setSize(W,H);bloom.setSize(W*.5,H*.5);lux.want=L.lx;if(L.lx){lux.q=L.lx;lux.size(W,H)}up.uniforms.uS.value.set(W,H);up.uniforms.uK.value=.64;rain.set(q,H,cam.fov);fx.uniforms.resolution.value.set(1/W,1/H);fx.uniforms.tDiffuse.value=ldr.texture;
   if(L.m){const z=q=='high'?.75:.5,a=Math.round(w*z),b=Math.round(h*z);if(!rt)rt=hdr(a,b);else rt.setSize(a,b);W3.REF.uR.value=rt.texture;W3.REF.uRefl.value=1}else W3.REF.uRefl.value=0;
   const sh=!!L.sh;if(moon.castShadow!=sh){moon.castShadow=R.shadowMap.enabled=sh;scene.traverse(m=>{if(m.material)[].concat(m.material).forEach(x=>x.needsUpdate=true)})}const z=q=='high'?2048:1024;if(moon.shadow.mapSize.x!=z){moon.shadow.mapSize.set(z,z);moon.shadow.map?.dispose();moon.shadow.map=null}},
@@ -87,7 +89,7 @@ export function gfx(canvas,q){const R=new T.WebGLRenderer({canvas,antialias:fals
   {const p=cam.position,hi=p.y>20;W3.farCull(p.x,p.z,hi?1e9:1240);W3.nearCull(p.x,p.z,hi?1e9:L.far)}
   rain.u.uC.value.copy(cam.position);const u=bloom,h=u.renderTargetsHorizontal,v=u.renderTargetsVertical;
   // lux.js fades in and out over a few frames, so a change of step never shows as a jump
-  lux.k+=((lux.want?1:0)-lux.k)*.12;if(!lux.want&&lux.k<.03||o.q!='high'||!sc.depthTexture)lux.k=0;const lx=lux.k>0;if(lx)for(let i=0;i<4;i++){li[i]=o.pool[i].intensity;o.pool[i].intensity*=1-.5*lux.k}sc.resolveDepthBuffer=lx;
+  lux.k+=((lux.want?1:0)-lux.k)*.12;if(!lux.want&&lux.k<.03||o.q!='high'||!sc.depthTexture)lux.k=0;const lx=lux.k>0;if(lx)for(let i=0;i<4;i++){li[i]=o.pool[i].intensity;o.pool[i].intensity*=1-.2*lux.k}sc.resolveDepthBuffer=lx;
   R.setRenderTarget(sc);R.clear();R.render(scene,cam);
   // depth is finished with: telling the chip saves it writing the whole thing out to memory
   if(!sc.samples&&!lx)gl.invalidateFramebuffer(gl.FRAMEBUFFER,[gl.DEPTH_ATTACHMENT]);
