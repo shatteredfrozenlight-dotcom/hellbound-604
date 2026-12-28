@@ -63,6 +63,7 @@ with sync_playwright() as p:
   for bad_ in('"st":5','"st":[1]','"st":{"d":"x","c":99,"s":-4}','"st":{"d":[0,0,77,"a",null,3],"c":2,"s":1e9}','"st":null'):
    g=seed('{"v":2,"lvl":3,'+bad_+'}');g.evaluate(START);g.evaluate(RUN,100);r=g.evaluate("[__fb.S.st,__fb.S.lvl,!!__fb.story.m]");check('a damaged story save is mended '+bad_,all(isinstance(q,int) and 0<=q<10 for q in r[0]['d']) and 0<=r[0]['c']<10 and r[0]['s']==0 and r[1]>=3 and r[2],r);g.context.close()
  if on('coop'):
+  b.close();b=p.chromium.launch(args=A)# a fresh browser: three cities at once need the room
   IP=subprocess.check_output("hostname -I",shell=True,text=True).split()[0];P=[];q=[]
   for i in range(3):
    c=b.new_context(viewport={'width':960,'height':440},has_touch=True);g=c.new_page();g.on('pageerror',lambda e:check('no errors in co-op',False,(e.stack or e.message)[:400]));c.expose_function('__tx',lambda to,m,i=i:q.append((i,to,m)))
@@ -108,6 +109,7 @@ with sync_playwright() as p:
   for g in P:g.evaluate("__fb.story.m.n=.3")
   rnd(8);r=[g.evaluate("[__fb.S.st.d,__fb.story.m]") for g in P];check('the whole chapter is credited to both',all(1 in x[0] for x in r),r);[g.context.close() for g in P]
  if on('fuzz'):
+  b.close();b=p.chromium.launch(args=A)# a fresh browser: three cities at once need the room
   g=mk(b,'low');errs=[];g.on('pageerror',lambda e:errs.append(e.message[:160]));g.evaluate(START);g.evaluate(RUN,20)
   r=g.evaluate("""()=>{const f=__fb,net=f.net,Y=f.story;let s=77;const r=()=>(s=s*16807%2147483647)/2147483647,pk=a=>a[r()*a.length|0],W=()=>pk([NaN,Infinity,-1e9,0,-1,.5,1,2,3,7,2**40,'x','__proto__',null,undefined,true,[],{},[1,2,3],'5']);net.recv({i:'h',f:'a00000',t:'h',h:0,d:{n:'<b>r',load:{},links:[],rank:9e9,act:true}},'a00000');const at=()=>net.recv({i:'p'+r(),f:'a00000',t:'p',d:[f.P.x+2,0,f.P.z,0,0,0,0,100,0,5,100,0,0,0,0],h:0},'a00000');at();f.frame(.03);
    const errs=new Map(),d0=JSON.stringify(f.S.st.d),x0=f.S.xp,l0=f.S.lvl;for(let i=0;i<9000;i++){if(i%50==0)at();const d={};for(const k of['c','s','p','n','f','x','z','k','i','d'])if(r()<.7)d[k]=r()<.6?W():r()*10|0;if(r()<.6)d.a=pk([W(),Array.from({length:7},()=>pk([W(),[W(),W(),W(),W(),W(),W()],[5,5,1,1,1,1]]))]);if(r()<.6)d.v=pk([W(),[W(),W(),W(),W(),W(),W()]]);if(r()<.6)d.h=pk([W(),[W(),W(),W(),W()]]);if(r()<.2)d.k=pk(['ok','no','hit']);else if(r()<.8)delete d.k;try{net.recv({i:'z'+i,f:'a00000',t:'st',d:r()<.05?W():d,h:0},'a00000');if(i%6==0){f.P.inv=1e9;f.frame(.03)}}catch(e){errs.set(e.message,(errs.get(e.message)||0)+1)}}
