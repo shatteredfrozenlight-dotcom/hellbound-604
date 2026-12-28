@@ -31,7 +31,7 @@ def sand():
   c=mix(c,hx('#4a4642'),(g<.075+.11*sm(.5,.75,dark)).astype(np.float32)*.72);c=mix(c,hx('#9a6a48'),((g>.40)&(g<.44)).astype(np.float32)*.6);c=mix(c,hx('#f3ead8'),(g>.955).astype(np.float32)*.7)
   h=.42+.05*np.clip(cl,-2,2)+.10*(big-.5)
   a,b,i=cell(30,seed=21,jit=.95);y,x=np.mgrid[0:N,0:N].astype(np.float32)
-  r=np.where(np.mod(i*37.7,1)<.20,.13+.26*np.mod(i*91.3,1),0);d=a+(fbm(90,oct=2,seed=30)-.5)*.10;m=sm(r,r-.05,d)*(r>0);dome=np.sqrt(np.clip(1-(d/np.maximum(r,.01))**2,0,1))*(r>0)
+  r=np.where(np.mod(i*37.7,1)<.055,.07+.30*np.mod(i*91.3,1)**2,0);d=a+(fbm(90,oct=2,seed=30)-.5)*.10;m=sm(r,r-.05,d)*(r>0);dome=np.sqrt(np.clip(1-(d/np.maximum(r,.01))**2,0,1))*(r>0)
   t=np.mod(i*13.13,1);pc=np.stack([mix(hx('#6f7274'),hx('#a99c8a'),t),mix(hx('#4b4f55'),hx('#8f6f5a'),t)],0);pc=np.where((np.mod(i*7.7,1)>.5)[...,None],pc[0],pc[1])*(.62+.5*dome[...,None]);sh=np.roll(np.roll(m,4,0),4,1)*(1-m);c=c*(1-.38*sh[...,None]);c=mix(c,pc,m);h=np.maximum(h,m*(.45+.5*dome))
   im=np.zeros((N,N,4),np.float32)
   for _ in range(150):
@@ -152,7 +152,42 @@ def bits():
   for s in(2,5,12,30):
     f=cv2.GaussianBlur(w,(0,0),s);g=cv2.GaussianBlur(c*w[...,None],(0,0),s)/np.maximum(f,1e-4)[...,None];k=(w<.5)&(f>.004)&(b.sum(2)==0);b[k]=g[k]
   K.colour('bits',np.clip(b,0,1),al)
-ALL=dict(sand=sand,sandshape=sandshape,turf=turf,dirt=dirt,cracks=cracks,waves=waves,bits=bits)
+# ---------------------------------------------------------------- evergreens: a drooping hemlock bough (left), and a whole tree seen from far off (right). Palm fronds share the sheet's spare corner
+def fir():
+  S=1024;rs=np.random.RandomState(21);im=np.zeros((S,S,4),np.float32);R=rs.uniform
+  def needles(x0,y0,x1,y1,k,ln,dr,w=3):
+    # a twig with needles both sides, darker underneath
+    L=np.hypot(x1-x0,y1-y0);n=int(L/3.2);a=np.arctan2(y1-y0,x1-x0);cv2.line(im,(int(x0*16),int(y0*16)),(int(x1*16),int(y1*16)),(.16*k,.11*k,.07*k,1.),max(2,w),cv2.LINE_AA,4)
+    for i in range(n):
+      t=i/n;x=x0+(x1-x0)*t;y=y0+(y1-y0)*t
+      for s in(-1,1):
+        b=a+s*R(.75,1.15);l=ln*(1-.55*t)*R(.7,1.15);c=np.array([.115,.205,.085])*k*R(.62,1.35)*(1.15 if s<0 else .85)
+        if rs.rand()<.12:c=c*np.array([1.5,1.35,1.0])
+        cv2.line(im,(int(x*16),int(y*16)),(int((x+np.cos(b)*l)*16),int((y+np.sin(b)*l+dr*l)*16)),(*map(float,c),1.),2,cv2.LINE_AA,4)
+  # bough: root at the middle left, reaching right and hanging
+  px=lambda t:20+t*470;py=lambda t:250+t*t*150
+  for lay in range(3):
+    for i in range(34):
+      t=(i+rs.rand())/34;s=1 if i%2 else -1;l=(1-t*.72)*R(120,205)*(1-.12*lay);a=s*R(.75,1.05)+.30;x,y=px(t),py(t);k=.55+.28*lay+.25*(s<0);x1,y1=min(504,x+np.cos(a)*l),y+np.sin(a)*l*.92+28;needles(x,y,x1,y1,k,17,.35)
+      for j in range(3):q=(j+1)/4;b=a+(.7 if j%2 else -.6);m=l*.36*(1-q*.4);X,Y=x+(x1-x)*q,y+(y1-y)*q;needles(X,Y,min(506,X+np.cos(b)*m),Y+np.sin(b)*m+8,k*1.05,13,.35,2)
+  for i in range(24):cv2.line(im,(int(px(i/24)),int(py(i/24))),(int(px((i+1)/24)),int(py((i+1)/24))),(.13,.095,.065,1.),max(2,int(8*(1-i/26))),cv2.LINE_AA)
+  # the whole tree
+  cx=768;cv2.line(im,(cx,30),(cx,1010),(.13,.10,.075,1.),9,cv2.LINE_AA)
+  for i in range(330):
+    t=(i/330)**.86;y=30+t*915;w=(18+t*205)*R(.55,1.08)*(1+.16*np.sin(t*41));s=1 if i%2 else -1;dp=R(.18,.42);k=(.50+.75*R(0,1))*(1.12 if s<0 else .82);n=int(w/3.6)+3
+    for j in range(n):
+      u=j/n;x=cx+s*u*w;yy=y+u*u*w*dp+u*w*.10
+      for q in range(3):c=np.array([.105,.185,.080])*k*R(.6,1.4);l=R(6,17)*(1-.4*u);b=R(.2,2.9);cv2.line(im,(int(x*16),int(yy*16)),(int((x+np.cos(b)*l)*16),int((yy+np.sin(b)*l)*16)),(*map(float,c),1.),2,cv2.LINE_AA,4)
+  # a palm frond along the bottom left
+  for i in range(150):
+    t=i/150;x=16+t*478;y=880+np.sin(t*2.6)*-46;l=(150*np.sin(min(1,t*1.5+.18)*1.57)*(1-t*.62))
+    for s in(-1,1):b=s*(1.12-.55*t);c=np.array([.17,.25,.09])*R(.6,1.3)*(1.15 if s<0 else .8);cv2.line(im,(int(x*16),int(y*16)),(int(min(506,x+np.cos(b)*l)*16),int((y+np.sin(b)*l*.72+l*.10)*16)),(*map(float,c),1.),4,cv2.LINE_AA,4)
+  cv2.polylines(im,[np.array([[16+t*478,880-np.sin(t*2.6)*46] for t in np.linspace(0,1,30)],np.int32)],False,(.24,.21,.10,1.),7,cv2.LINE_AA)
+  a=cv2.resize(im,(512,512),interpolation=cv2.INTER_AREA);al=a[...,3];c=a[...,:3].copy();w=(al>.3).astype(np.float32);b=np.where((al>.05)[...,None],c/np.maximum(al,.05)[...,None],0)
+  for s in(2,6,16,40):
+    f=cv2.GaussianBlur(w,(0,0),s);g=cv2.GaussianBlur(b*w[...,None],(0,0),s)/np.maximum(f,1e-4)[...,None];k=(w<.5)&(f>.004)&(c.sum(2)<=.02);c[k]=g[k]
+  c=np.where((al>.05)[...,None],b,c);K.colour('fir',np.clip(c*1.0,0,1)**(1/1.5),np.clip(al*1.25,0,1))
+ALL=dict(fir=fir,sand=sand,sandshape=sandshape,turf=turf,dirt=dirt,cracks=cracks,waves=waves,bits=bits)
 if __name__=='__main__':
   K.D=json.load(open(OUT)) if os.path.exists(OUT) else {}
   for k in sys.argv[1:] or list(ALL):ALL[k]();print(k,flush=True)
