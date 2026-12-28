@@ -158,7 +158,7 @@ export class Foes{
    if(z.los&&him&&bd>5.5&&!toy){// in the open they fan out: each has a side it likes to come from
     const f=(fr(id,.618)-.5)*2,q=Math.min(bd*.5,7)*f*(.45+.55*th);const X=b.x-dz*q-z.x,Z=b.z+dx*q-z.z,l=hyp(X,Z)||1;gx=X/l;gz=Z/l}
    else if(z.low&&!crawl&&!toy&&z.type<2&&z.cc<=0&&g<.75){if(this.climb(z,dx,dz))return}
-   else if(!z.los){const s=W.steer(z.x,z.z);if(s){gx=s[0];gz=s[1]}}
+   else if(!z.los&&!b.st){const s=W.steer(z.x,z.z);if(s){gx=s[0];gz=s[1]}}
    if(z.v<sp*.25&&sp>.5&&z.fold<.6&&Math.abs(angD(z.yaw,Math.atan2(-gx,-gz)))<.7){z.stk=(z.stk||0)+dt;if(z.stk>.8){z.stk=0;z.side=.9;z.sd2=Math.random()<.5?1:-1}}else if(!(z.side>0))z.stk=0;if(z.side>0){z.side-=dt;const x=gx;gx=gx*.25-gz*z.sd2;gz=gz*.25+x*z.sd2}
    z.dx=mix(z.dx??gx,gx,1-Math.exp(-6*dt));z.dz=mix(z.dz??gz,gz,1-Math.exp(-6*dt));want=Math.atan2(-z.dx,-z.dz)}
   // the crowd: steer round whoever is in front, slow down behind them, and never stand in the same place
