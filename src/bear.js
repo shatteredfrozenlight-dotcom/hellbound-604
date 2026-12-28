@@ -38,7 +38,7 @@ export function bear(aura,q='med'){const mat=new T.ShaderMaterial({transparent:t
   vec3 n=normalize(wn),v=normalize(wv);if(!gl_FrontFacing&&vk>.1)n=-n;float nv=clamp(dot(n,v),0.,1.),fr=pow(1.-nv,2.2);
   float edge=uRise*7.4-wy+n3(bp*3.)*1.1-.5;if(uRise<1.&&edge<0.)discard;
   // light runs through him in veins, deep in the coat
-  float e1=abs(n3(bp*1.5+vec3(0.,-uT*.8,uT*.3))-.5),vein=smoothstep(.075,.0,e1);vein*=vein;
+  float e1=abs(n3(bp*1.5+vec3(0.,-uT*.8,uT*.3))-.5),vein=smoothstep(.060,.0,e1);vein*=vein;
   vec3 c,L=vec3(-.42,.77,.47);float a=1.;
   if(vk>.9){c=uC*1.8+vec3(1.2,1.6,1.8);}
   else if(vk>.4){float l=max(0.,dot(n,L)),s=pow(max(0.,dot(reflect(-v,n),L)),20.);c=mix(vec3(.20,.34,.52),vec3(.92,.98,1.02),l*.7+n.y*.15+.15)+fr*uC*.6+s*.7;}
