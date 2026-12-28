@@ -1,5 +1,11 @@
 # What's new
 
+## 0.30.1
+- The line that tells you what to do next is bigger and brighter.
+- A new game no longer points at a lab for a few seconds before the story begins, and no longer opens with two titles at once.
+- Radio lines, hints and titles keep out of each other's way.
+- People in the story step back instead of standing inside you.
+
 ## 0.30.0
 - **A story.** Ten chapters pick up where the opening film stops: a radio nobody is answering, twenty people behind a station's doors, a van worth
   following, a reason to visit every boss, and the walk home. Follow the pale marker, or ignore it and roam. Friends share the step you are on.
