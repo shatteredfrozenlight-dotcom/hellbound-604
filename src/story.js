@@ -248,7 +248,9 @@ export class Story{
  // the way there: a station if it is another city, a gate if it is a boss
  trip(s){const{c}=this,h=c.here(),W=c.W3,arena=s.k=='boss'&&s.i>0,want=arena?4+s.i:s.p;if(h>0&&h<5)return null;if(h==want){if(!arena)return null;const g=W.CITY[s.i-1].gate;return{x:g[0],z:g[1],o:'Find '+c.BOSS[s.i].n}}const rg=h>4?h-4:0;let b=null,d=1e9;for(const t of W.STN)if(t.rg==rg){const q=hyp(t.px-c.P.x,t.pz-c.P.z);if(q<d){d=q;b=t}}return b&&{x:b.px,z:b.pz,o:want?'Take the SkyTrain to '+NAME[want]:'Take the SkyTrain downtown'}}
  // the quiet before a chapter begins: no marker at all, or the old one would show first and then jump away
- lull(){return this.on()&&!this.m&&this.t<400&&(this.play!=null||this.next()>=0)&&!this.c.job()}
+ lull(){return this.on()&&!this.m&&!this.c.here()&&this.t<400&&(this.play!=null||this.next()>=0)&&!this.c.job()}
+ // where the next chapter starts
+ ahead(){const s=this.on()&&CH[this.next()]?.s[0];return s&&s.x!=null?{x:s.x,z:s.z}:null}
  goal(){const m=this.m,s=this.step;if(!m||!this.on()||s.k=='level'||this.c.job()&&!m.ph)return null;const g=this.trip(s),h=this.c.here();
   // he came to this city on his own account: its boss comes first, the story can wait
   if(g&&h>4&&!m.ph&&h!=(s.k=='boss'&&s.i>0?4+s.i:s.p)&&!this.c.S.bs.includes(h-4))return null;if(g)return this.G(g.x,g.z,g.o);if(this.c.here()&&this.c.here()<5)return null;

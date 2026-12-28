@@ -162,15 +162,17 @@ export class Foes{
    if(z.v<sp*.25&&sp>.5&&z.fold<.6&&Math.abs(angD(z.yaw,Math.atan2(-gx,-gz)))<.7){z.stk=(z.stk||0)+dt;if(z.stk>.8){z.stk=0;z.side=.9;z.sd2=Math.random()<.5?1:-1}}else if(!(z.side>0))z.stk=0;if(z.side>0){z.side-=dt;const x=gx;gx=gx*.25-gz*z.sd2;gz=gz*.25+x*z.sd2}
    z.dx=mix(z.dx??gx,gx,1-Math.exp(-6*dt));z.dz=mix(z.dz??gz,gz,1-Math.exp(-6*dt));want=Math.atan2(-z.dx,-z.dz)}
   // the crowd: steer round whoever is in front, slow down behind them, and never stand in the same place
-  let px=0,pz=0,av=0,slow=1;const fx=-Math.sin(z.yaw),fz=-Math.cos(z.yaw),me=z.type==2?5:z.ch?1.6:1;
+  let px=0,pz=0,av=0,slow=1,hx=0,hz=0;const fx=-Math.sin(z.yaw),fz=-Math.cos(z.yaw),me=z.type==2?5:z.ch?1.6:1;
   for(const o of A){if(o==z||o.mo==DOWN&&!(o.type==2))continue;const ax=z.x-o.x,az=z.z-o.z,d2=ax*ax+az*az;if(d2>5.3||d2<1e-6)continue;const r=K.r+c.D.ZT[o.type].r+(o.type==3?.6:.04),d=Math.sqrt(d2);
+   // two in one gap, between you and a wall: one of them has to give way, and quickly
+   if(d<.5&&id>o.id&&!(z.fz>0)){hx+=ax/d*4.5*dt;hz+=az/d*4.5*dt}
    if(d<r){const m=o.fz>0||o.mo==HOLD||o.mo==CLIMB?1:(o.type==2?5:1)/(me+(o.type==2?5:1));const q=(r-d)*Math.min(1,dt*14)*m*1.3;px+=ax/d*q;pz+=az/d*q;if(me>4&&o.type<2&&z.sv>1.2&&!(o.fz>0)&&!(o.shv>this.t)){o.shv=this.t+1.2;o.fk=6;o.fn=(o.fn||0)+1&3;o.kn=Math.max(o.kn||0,.5)}}
    if(ws>0){const f=-(ax*fx+az*fz);if(f>0&&f<1.7+z.sv*.2){const s=-ax*fz+az*fx,w=r+.18-Math.abs(s);if(w>0){const k=1-f/(1.7+z.sv*.2);av+=(s>0?-1:1)*w*k*1.7;if(f<r+.35&&w>.3&&(o.sv||0)<z.sv&&me<4)slow=Math.min(slow,.35)}}}}
   if(ws>0)want+=cl(av,-1,1);
   // turn first, then walk; weight takes a moment to get going and longer to stop
   const er=angD(z.yaw,want),tr=(toy?14:crawl?1.7:z.type==1?6:z.type==2?2.3:3.1)*(z.atk>0?.45:1)*(1+.25*th);z.yaw+=cl(er*Math.min(1,dt*9),-tr*dt,tr*dt);if(ws>0&&!toy)ws*=cl(1.25*Math.cos(er)+.05)*slow;
   z.sv=z.sv||0;const ac=toy?40:z.type==1?9:z.type==2?3:5;z.sv+=cl(ws-z.sv,-(z.atk>0||z.kn>.25?14:7)*dt,ac*dt);const nx=-Math.sin(z.yaw),nz=-Math.cos(z.yaw),pp=hyp(px,pz),cap=2.4*dt;if(pp>cap){px*=cap/pp;pz*=cap/pp}
-  const ox=z.x,oz=z.z,kx=z.kx,kz=z.kz;z.x+=nx*z.sv*dt+px+kx*dt;z.z+=nz*z.sv*dt+pz+kz*dt;const ek=Math.exp(-5*dt);z.kx*=ek;z.kz*=ek;if(!b.fol)this.room(z,K.r+.5);W.collide(z,K.r*.8,0,0);
+  const ox=z.x,oz=z.z,kx=z.kx,kz=z.kz;z.x+=nx*z.sv*dt+px+hx+kx*dt;z.z+=nz*z.sv*dt+pz+hz+kz*dt;const ek=Math.exp(-5*dt);z.kx*=ek;z.kz*=ek;if(!b.fol)this.room(z,K.r+.5);W.collide(z,K.r*.8,0,0);
   const go=hyp(z.x-ox-kx*dt,z.z-oz-kz*dt)/Math.max(dt,.001);z.v=Math.min(z.sv+pp/dt*.5,go);if(ws<=0&&Math.abs(er)>.35&&!toy)z.v=Math.max(z.v,.45);
   // now and then one at full tilt goes over: a sharp corner, or somebody lying in the road
   if(z.type<2&&!toy&&!crawl&&!z.ch&&z.sv>3.6&&!(z.ki>0)&&Math.abs(er)>.9&&Math.random()<dt*1.6)this.fall(z,nx,nz,6,rand(.8,1.3))}
