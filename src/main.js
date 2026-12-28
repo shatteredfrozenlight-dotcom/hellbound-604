@@ -26,6 +26,7 @@ import {Jobs,DAILY,daily,dayId} from './jobs.js';
 import {Story,mendStory} from './story.js';
 import {makeSteam} from './steam.js';
 import {Festive,season} from './festive.js';
+import {rake} from './ice.js';
 import {Score,railAt} from './music.js';
 import {Foes} from './dead.js';
 import {Storm} from './storm.js';
@@ -138,6 +139,8 @@ const jobs=new Jobs({P,W3,Zs,fx,pool,scene,toast:(a,b)=>toast(a,b),snd:(...a)=>s
 const story=new Story({cam,P,W3,Zs,pl,net,fx,scene,opt,BOSS:D.BOSS,GATE:D.GATE,get S(){return S},lv10:()=>D.pl(S.lvl),save:()=>saveS(),gain:n=>gain(n),toast:(a,b)=>toast(a,b),card:(...a)=>card(...a),snd:(...a)=>snd(...a),float:(x,z,s)=>floats.push({x,z,s,t:time+3}),drop:(x,z)=>drops.push(mkDrop(x,z)),
  go:()=>inGame&&!film.on,dead:()=>dead,menu:()=>menu,home:()=>home,here:()=>here(),place:(x,z)=>W3.placeAt(x,z),together:id=>together(id),sees:(x,z)=>inView(x,z),job:()=>!!jobs.j,ev:()=>!!ev.k,call:t=>{jobs.next=t},open:v=>{W3.OPEN.value=v},lodAt:()=>X.L.near,quietNow:()=>camCine>0||P.cast>0,ride:i=>ride(i),fresh:()=>{first=true;ft=0},
  quiet:()=>{jobs.next=Math.max(jobs.next,20);dirT=Math.max(dirT,25);huntT=Math.max(huntT,9)},wave:(x,z,n,a,b)=>toW('wave',{x:r2(x),z:r2(z),n,a,b}),wake:(x,z,r)=>wakeNear(x,z,r),lose:z=>{if(isW())drop(z)},blow:i=>{for(const v of labs[i].v)if(v.hp>0)toW('dmg',{id:v.id,d:4000})},fade:()=>{const e=$('#fade');e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}});
+// one claw mark that is never thrown away: without it every slash would throw away its shader, and the next would build it again
+const CLAWS=new T.Mesh(new T.PlaneGeometry(.01,.01),rake('#fff'));
 const festive=new Festive(scene);
 // the dead as opponents (dead.js): gaits, blows, falls, champions and the shape of a horde night
 const foe=new Foes({cam,scene,P,W3,D,Zs,pl,fx,gore,gY,net,low:opt.q=='low',get S(){return S},get H(){return H},get ev(){return ev},snd:(...a)=>snd(...a),toast:(a,b)=>toast(a,b),tip:(k,t)=>tip(k,t),call:(...a)=>call(...a),buzz:n=>buzz(n),bump:n=>{shake=Math.max(shake,n)},hurtMe:n=>hurtMe(n),bc:(t,d)=>bc(t,d),toW:(t,d)=>toW(t,d),isW:()=>isW(),warden:()=>wardenId(),
@@ -606,7 +609,7 @@ let spd=null,sT=0,sN=0,sG=0,sR=0;function speedo(raw,g,r){let e=$('#spd');if(!op
 await ready(X.R,opt.q=='low');await dressCity(X.R);X.relight();await dress(X.R,opt.q=='low');await armsReady(X.R);await dressBoss(X.R,'kilo');
 paceFrom();resize();
 {const m=W3.L.rad,sp=new T.Sprite(new T.SpriteMaterial({map:m,color:'#a9c03a',transparent:true,opacity:.01,depthWrite:false,fog:false})),tr=new T.Mesh(new T.BoxGeometry(.01,.01,.01),fx.trM),b=$('#boot');if(b)b.textContent='Waking the dead…';
- await X.warm([sp,tr,...foe.warm(),...Object.keys(D.GUNS).map(k=>{const g=buildGun(k,'#6cc8ff',load.gmod);return g.g||g.root||g})])}
+ await X.warm([sp,tr,...foe.warm(),CLAWS,...Object.keys(D.GUNS).map(k=>{const g=buildGun(k,'#6cc8ff',load.gmod);return g.g||g.root||g})])}
 if(Q.has('dev'))window.__fb={guns,hitM,powers,foe,owed,film,playFilm,speedo,play,GRIP,CLIP,force,vmOf:()=>vm,bearOf:()=>meBear,vents:()=>vtN,jobs,festive,did,zpose,clips,takeClip,keepClip,paintClip,pace,toStep,paceFrom,P,Zs,net,pl,keys,frame,render:X.render,opt,W3,X,H,mkZ,swing,shoot,reload,ultimate,ability,choose,isW,mb,load,buildMe,labs,get me(){return me},fx,get shots(){return shots},ride,get ev(){return ev},get drops(){return drops},setEv:k=>bc('ev',{k,d:D.EV[k]?.d}),get ar(){return ar},get arDone(){return arDone},dirNow:()=>{dirT=0},star4,drop,nextGun,setGun,ramps:()=>ramps,novas:()=>novas,spawnMe,gain,resize,get hz(){return hz},D,rouse,stick,get S(){return S},setS:o=>{Object.assign(S,o);syncLabs()},get offer(){return offer},get dead(){return dead},get boss(){return boss},gore,favour,talk,VOICE,get ac(){return ac},corpses:()=>corpses,mend,get credQ(){return credQ},set credQ(v){credQ=v},huntNow:()=>{huntT=0},H2:()=>infS};
 if(window.__fb)Object.assign(__fb,{score,audio,snd});
 if(window.__fb)Object.assign(window.__fb,{scene,story,openMenu,resume,goal});
