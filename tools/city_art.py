@@ -175,7 +175,7 @@ def atlas(rs,W,H,px,py,cols,ez,spp,gain):
     B=np.array(o,np.float32);im=np.zeros((py,px,3),np.float32);C.room(_p(B),len(B),px,py,ctypes.c_float(W),ctypes.c_float(H),ctypes.c_float(ez),spp,i+3,_p(im));im=np.minimum(im,3);im=cv2.bilateralFilter(im,5,.18,1.6);im*=gain/max(.05,np.percentile(im,82));q=u8(np.clip(im/(1+im*.35),0,1)**(1/2.2));I.append(cv2.fastNlMeansDenoisingColored(q,None,7,9,5,15).astype(np.float32)/255)
   return np.vstack([np.hstack(I[j:j+cols]) for j in range(0,len(I),cols)])
 def rooms():
-  colour('shopIn',atlas(*rooms_shop(),1024,512,2,3.2,150,.55));colour('homeIn',atlas(*rooms_home(),512,512,4,2.6,130,.5))
+  small=lambda a,w,h:cv2.resize(a,(w,h),interpolation=cv2.INTER_AREA);colour('shopIn',small(atlas(*rooms_shop(),1024,512,2,3.2,150,.55),1536,3072));colour('homeIn',small(atlas(*rooms_home(),512,512,4,2.6,130,.5),1536,768))
 # ---------------------------------------------------------------- the sky: a real one over the Atlantic, with the far shore painted out and pulled down to dusk
 def sky():
   a=cv2.cvtColor(cv2.imread(SKY,-1),cv2.COLOR_BGR2RGB);h,w=a.shape[:2];lum=a@np.array([.3,.59,.11],np.float32)
