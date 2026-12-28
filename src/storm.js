@@ -88,14 +88,14 @@ export class Storm{
   for(let i=this.th.length;i--;)if(this.t>this.th[i][0]){const v=this.th.splice(i,1)[0][1];if(o.play){c.snd('thunder',null,null,v);if(v>1.1){c.snd('slam',null,null,.8);c.bump(.5)}}}
   // ---- the light of the day so far
   const cd=w.cloud*dawn,mv=lerp(1,.42,cd),D=this.dir||[0,-1],fl=e*(calm?.35:1);X.grade&&(X.grade.uniforms.uFl.value=fl*.16);
-  X.rim.color.copy(this.rimC).lerp(this.blue,cl(fl*4));X.rim.intensity=this.rimI*lerp(1,.30,cd)*(1-cl(fl*4))+fl*4.6;if(fl>.02)X.rim.position.set(D[0]*70,34,D[1]*70);else X.rim.position.copy(this.rim0);
+  X.rim.color.copy(this.rimC).lerp(this.blue,cl(fl*4));X.rim.intensity=this.rimI*lerp(1,.30,cd)*(1-cl(fl*4))+fl*3.3;if(fl>.02)X.rim.position.set(D[0]*70,34,D[1]*70);else X.rim.position.copy(this.rim0);
   X.moon.intensity=this.moonI*mv+fl*4.2;X.moon.color.copy(this.moonC).lerp(this.blue,cl(fl*2));if(fl>.14&&X.moon.castShadow)X.moon.position.set(X.moon.target.position.x+D[0]*58,46,X.moon.target.position.z+D[1]*58);
   X.hemi.intensity*=lerp(1,.80,cd)*(1+fl*1.1);X.scene.environmentIntensity=this.envI*lerp(1,.78,cd)*(1+fl*1.5);const F=X.scene.fog;F.density=this.fog0*(1+w.haze*1.7*dawn);F.color.lerp(this.v3??=new T.Color('#141a24'),.6*cd);if(fl>.01)F.color.multiplyScalar(1+fl*2.6);
   this.k0.value=lerp(.40,.24,cd);this.u.uCl.value=cd;this.u.uBo.value.set(D[0]*.93,.36,D[1]*.93,fl*1.15);
   // ---- the bank comes in from the north and leaves the same way it came
   {const C=X.cam.position.z;if(p[7]){this.bk=(this.bk??-240)+dt*7.5}else this.bk=min(this.bk??-240,400)-dt*(w.bank<.03?1e3:6);if(this.bk<-240)this.bk=-240;if(this.bk>-240&&this.bz==null)this.bz=C;if(this.bk<=-240)this.bz=null;ROLL[0]=.21*w.bank*dawn;ROLL[1]=(this.bz??C)+this.bk;ROLL[2]=this.t;ROLL[3]=fl}
   // ---- aurora: seven seconds to open, then it lingers
-  if(this.auT<26){const t=this.auT+=dt,k=cl(t/1.2)*cl((26-t)/9);this.u.uAu.value.x=k*(calm?.75:1);this.u.uAu.value.y=t*.62;const a=k*.55;X.hemi.color.lerp(this.u.uAC.value,a*.25);X.hemi.intensity*=1+a*.45}else this.u.uAu.value.x=0;
+  if(this.auT<26){const t=this.auT+=dt,k=cl(t/.7)*cl((26-t)/9);this.u.uAu.value.x=k*(calm?.75:1);this.u.uAu.value.y=t*1.7;const a=k*.55;X.hemi.color.lerp(this.u.uAC.value,a*.25);X.hemi.intensity*=1+a*.45}else this.u.uAu.value.x=0;
   // ---- the power failure: out block by block, and back the same way
   {const d=this.d;if(d.r>0){d.t+=dt;if(d.on)d.r=min(d.far,d.r+dt*42);if(d.t>44)d.on=0;if(!d.on)d.r-=dt*36;const r0=DARK[2];DARK[2]=max(0,d.r);DARK[3]=calm?0:1;const n=floor(d.r/38);if(n!=d.n){d.n=n;if(d.r<d.far&&o.play)c.snd('thud',DARK[0]+rand(-20,20),DARK[1]+rand(-20,20),.9,.55)}}else DARK[2]=0}
   if(DARK[2]>0)for(const l of X.pool)if(l.color.g>.4)l.intensity*=power(l.position.x,l.position.z)}
