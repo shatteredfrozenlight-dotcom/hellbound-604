@@ -81,7 +81,7 @@ export const gradeBest=(base,share)=>new T.ShaderMaterial({depthTest:false,depth
  float coc(vec2 p){float z=Zm(p);return clamp(abs(1./z-1./uFo.x)*uFo.x*1.25-.10,0.,1.)*(z<uFo.x?.75:1.);}`)
  .replace('/*LIGHT*/',`
  // out of focus: only while uFo.y is up, in the moments that belong to the camera
- if(uFo.y>.01){float c0=coc(v)*uFo.y,w=1.;vec3 s=t;float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;for(int i=0;i<22;i++){a+=2.39996;float r=sqrt((float(i)+.5)/22.)*.017;vec2 p=v+vec2(cos(a),sin(a)*uAs)*r;float k=smoothstep(r-.003,r+.001,max(min(coc(p)*uFo.y,c0*1.6),0.)*.017);vec3 q=texture2D(tDiffuse,p).rgb;q=min(q,vec3(6.));s+=q*k;w+=k;}t=s/w;}
+ if(uFo.y>.01){float c0=coc(v)*uFo.y,w=1.;vec3 s=t;float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;for(int i=0;i<22;i++){a+=2.39996;float r=sqrt((float(i)+.5)/22.)*.015;vec2 p=v+vec2(cos(a),sin(a)*uAs)*r;float cp=min(coc(p)*uFo.y,c0*1.6),k=smoothstep(r-.003,r+.001,cp*.015)*smoothstep(.0,.15,cp);vec3 q=texture2D(tDiffuse,p).rgb;q=min(q,vec3(6.));s+=q*k;w+=k;}t=s/w;}
  {float z=Zm(v),d=Zl(z);vec4 l=texture2D(tL,v),a=texture2D(tA,v);
   // half-size light laid over a full-size edge: take only the neighbours at the same distance
   if(abs(a.a-d)>.010){vec4 sl=vec4(0.);vec3 sa=vec3(0.);float w=0.;for(int i=0;i<4;i++){vec2 p=v+vec2(i%2*2-1,i/2*2-1)*uH*.75;vec4 q=texture2D(tA,p);float k=max(1.-abs(q.a-d)*30.,.002);k*=k;sl+=texture2D(tL,p)*k;sa+=q.rgb*k;w+=k;}l=sl/w;a.rgb=mix(sa/w,a.rgb,.5);}
