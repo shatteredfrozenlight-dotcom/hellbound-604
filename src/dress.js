@@ -40,7 +40,7 @@ function shapes(){const S={};
  for(let i=0;i<3;i++){bx(.26,.40,.14,-.42+i*.34,1.25,.09);bits.push(tag(new T.CylinderGeometry(.095,.095,.06,12).rotateX(PI/2).translate(-.42+i*.34,1.33,.18),'#aeb8bc',1));rod([-.42+i*.34,1.45,.07],[-.42+i*.34,1.85,.07],.018,'#8b8f90',1)}rod([-.55,1.85,.07],[.75,1.85,.07],.024,'#8b8f90',1);rod([.75,1.85,.07],[.75,4.6,.07],.024,'#8b8f90',1);bx(.34,.5,.16,.95,1.2,.10,'#6f7678',1);rod([.95,.0,.1],[.95,.95,.1],.022,'#8b8f90',1);S.met=made();
  // a kitchen's exhaust going up the outside
  bx(.55,3.27,.50,0,1.635,.34,'#a9b0b2',1);for(const y of[.02,1.62])bx(.61,.05,.56,0,y,.34,'#8a9092',1);for(const s of[-.24,.24])bx(.05,.05,.12,s,2.4,.05,'#555',1);S.duct=made();
- bits.push(tag(new T.CylinderGeometry(.36,.36,.10,20).rotateX(PI/2).translate(0,0,.75),'#15161a',1),tag(new T.TorusGeometry(.33,.035,6,22).translate(0,0,.81),'#fff',4),tag(new T.TorusGeometry(.33,.035,6,22).translate(0,0,.69),'#fff',4));bx(.16,.42,.13,0,0,.75,'#fff',4);rod([0,.30,0],[0,.30,.75],.02,'#333',1);S.ring=made();
+ bits.push(tag(new T.CylinderGeometry(.36,.36,.10,20).rotateX(PI/2).translate(0,0,.75),'#15161a',1),tag(new T.TorusGeometry(.33,.035,6,22).translate(0,0,.81),'#fff',4),tag(new T.TorusGeometry(.33,.035,6,22).translate(0,0,.69),'#fff',4));bx(.26,.17,.13,-.02,-.04,.75,'#fff',4);bx(.34,.03,.13,0,-.17,.75,'#fff',4);bx(.07,.03,.13,.14,.01,.75,'#fff',4);bx(.03,.09,.13,.17,-.03,.75,'#fff',4);for(const s of[-.09,.03])bx(.025,.13,.13,s,.14,.75,'#fff',4);rod([0,.30,0],[0,.30,.75],.02,'#333',1);S.ring=made();
  bits.push(tag(new T.BoxGeometry(1,1,1).translate(0,.5,.5),'#fff',2));S.bar=made();bits.push(tag(new T.BoxGeometry(1,1,1).translate(0,.5,.5),'#fff',0));S.fin=made();return S}
 // how many at most on Best, Balanced, Fast, and how far off each is still drawn
 const CAP={esc:[70,36,14],escT:[34,18,8],lad:[30,16,8],pipe:[150,70,0],shoe:[40,20,0],head:[40,0,0],awn:[50,28,14],awnR:[50,28,14],lamp:[90,40,0],can:[16,8,4],met:[24,10,0],duct:[44,20,0],ring:[24,12,6],bar:[1500,260,0],fin:[700,140,0]},FAR={esc:1.5,escT:1.5,awn:1.3,awnR:1.3,ring:1.4,can:1.3,duct:1.2};
@@ -65,8 +65,8 @@ const spillM=()=>{const m=new T.ShaderMaterial({transparent:true,depthWrite:fals
  #include <fog_vertex>
  }`,fragmentShader:`varying vec2 u;varying vec4 a;varying vec3 w;
  #include <fog_pars_fragment>
- void main(){float d=length(cameraPosition-w),k=1.-smoothstep(a.w*.7,a.w,d);if(a.r<0.){float s=smoothstep(0.,.10,u.x)*smoothstep(1.,.90,u.x);gl_FragColor=vec4(0.,0.,0.,.62*pow(1.-u.y,2.2)*s*k);return;}
- float x=abs(u.x-.5)*2.,wd=.62+.38*u.y,m=smoothstep(wd,wd-.42,x)*pow(1.-u.y,1.5);m*=.75+.25*smoothstep(.06,.10,abs(fract(u.x*4.+.5)-.5));gl_FragColor=vec4(a.rgb*m*k*pwr(w.xz)*exp(-d*.012),0.);}`});m.uniforms.uRoll={value:ROLL};m.uniforms.uDark={value:DARK};return m};
+ void main(){float d=length(cameraPosition-w),k=1.-smoothstep(a.w*.7,a.w,d);if(a.r<0.){float s=smoothstep(0.,.10,u.x)*smoothstep(1.,.90,u.x);gl_FragColor=vec4(0.,0.,0.,.62*pow(max(1.-u.y,0.),2.2)*s*k);return;}
+ float x=abs(u.x-.5)*2.,wd=.62+.38*u.y,m=smoothstep(wd,wd-.42,x)*pow(max(1.-u.y,0.),1.5);m*=.75+.25*smoothstep(.06,.10,abs(fract(u.x*4.+.5)-.5));gl_FragColor=vec4(a.rgb*m*k*pwr(w.xz)*exp(-d*.012),0.);}`});m.uniforms.uRoll={value:ROLL};m.uniforms.uDark={value:DARK};return m};
 export class Dress{
  // bl: every building (bld in world.js). hi(x,z): how tall whatever stands there is. shop: the shopfronts smash.js knows
  constructor(scene,frosty,bl,hi,shop,part){this.c=new Map();this.m={};this.at=[1e9,0,-1];this.n=0;let s=9;const r=()=>(s=s*16807%2147483647)/2147483647,pk=a=>a[floor(r()*a.length)],Q=new T.Quaternion(),Y=new T.Vector3(0,1,0),V=new T.Vector3(),S=new T.Vector3(),C=new T.Color(),lin=c=>C.set(c).toArray();
