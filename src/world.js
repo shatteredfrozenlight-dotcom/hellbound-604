@@ -18,7 +18,7 @@ export function frosty(m){m.customProgramCacheKey=()=>'frost';m.onBeforeCompile=
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
  varying vec3 vFW;uniform vec4 uFrost[8];uniform vec3 uFCol;float fAmt,fEdge,fCrk;${NOISE}
  float fv(vec2 p){vec2 n=floor(p),f=fract(p);float a=8.,b=8.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(i,j);vec2 r=g+fh(n+g)-f;float d=dot(r,r);if(d<a){b=a;a=d;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
- uniform sampler2D uFrT;uniform float uFzF;float fRim=0.,fGl=0.;`)
+ uniform sampler2D uFrT;uniform float uFzF;float fRim=0.,fGl=0.,fFe=.25;`)
  .replace('#include <map_fragment>',`#include <map_fragment>
  #ifdef DETAIL
  {float vd=length(vViewPosition),k1=smoothstep(34.,3.,vd),k2=smoothstep(9.,1.,vd);vec2 du=vMapUv;float d1=texture2D(map,du*5.3+.17).g/DETAIL,d2=texture2D(map,du.yx*19.7+.41).g/DETAIL;diffuseColor.rgb*=mix(1.,clamp(d1,.35,1.7),k1*.75)*mix(1.,clamp(d2,.4,1.6),k2*.6);}
@@ -29,13 +29,13 @@ export function frosty(m){m.customProgramCacheKey=()=>'frost';m.onBeforeCompile=
   d+=(fn(vFW.xz*.9+vFW.y*.6)-.5)*min(q.z*.5,5.)+vFW.y*.12;fAmt=max(fAmt,q.w*smoothstep(q.z,q.z*.72,d));fEdge=max(fEdge,q.w*smoothstep(1.2,0.,abs(d-q.z)));}
  if(fAmt>.01){vec3 fw_=abs(cross(dFdx(vFW),dFdy(vFW)));vec2 fp=fw_.y>max(fw_.x,fw_.z)*.8?vFW.xz:fw_.x>fw_.z?vFW.zy:vFW.xy;vec4 F1=texture2D(uFrT,fp*.23),F2=texture2D(uFrT,fp.yx*.61+.3);
   // it grows: the feathers come first, then the white between them, and it thaws the same way back
-  float up_=fw_.y>max(fw_.x,fw_.z)*.8?1.:0.,g_=fAmt*(1.10-.10*up_),h_=max(F1.r,F2.r*.8)*.62+F1.b*.55+F2.b*.12-.10*up_;fRim=smoothstep(1.16-g_,1.66-g_,h_+.16);fCrk=max(F1.g*.75,texture2D(uFrT,fp*.11+.5).g)*(1.-fRim*.7);
+  float up_=fw_.y>max(fw_.x,fw_.z)*.8?1.:0.,g_=fAmt*(1.10-.10*up_),h_=max(F1.r,F2.r*.8)*.62+F1.b*.55+F2.b*.12-.10*up_;fRim=smoothstep(1.16-g_,1.66-g_,h_+.16);fCrk=F1.g*.9;if(uFzF>1.5)fCrk=max(fCrk,texture2D(uFrT,fp*.11+.5).g);fCrk*=1.-fRim*.7;fFe=F1.r;
   // clear black ice with the street still under it, white where the hoar has settled
   vec3 ic=mix(diffuseColor.rgb*vec3(.30,.44,.56)+vec3(.004,.020,.040),vec3(.20,.32,.42),fCrk*.8);ic=mix(ic,vec3(.30,.41,.50)*(.30+.75*F2.b*F2.b*1.6+.75*F1.r+.35*F2.r),fRim*.92);fGl=uFzF>1.5?step(.985,F2.a*.5+.5*fract(F1.a*7.+dot(normalize(vViewPosition),vec3(9.,13.,5.))))*fRim:0.;
   diffuseColor.rgb=mix(diffuseColor.rgb,ic,min(1.,max(fAmt*.95,fRim*min(1.,fAmt*2.6))));}`)
  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.24,fAmt);\nroughnessFactor=mix(roughnessFactor,.12+.66*fRim,fAmt);')
  .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
- totalEmissiveRadiance=mix(totalEmissiveRadiance,totalEmissiveRadiance*vec3(.62,.80,1.)*(1.-.62*fRim)+uFCol*(.006+.050*fCrk+.9*fGl),fAmt)+uFCol*fEdge*(.10+1.1*max(texture2D(uFrT,vFW.xz*.23+vFW.y*.17).r,.5*fRim));`)};return m}
+ totalEmissiveRadiance=mix(totalEmissiveRadiance,totalEmissiveRadiance*vec3(.62,.80,1.)*(1.-.62*fRim)+uFCol*(.006+.050*fCrk+.9*fGl),fAmt)+uFCol*fEdge*(.10+1.1*max(fFe,.5*fRim));`)};return m}
 // wet street: samples a mirrored render of the city
 export const REF={uR:{value:null},uRM:{value:new T.Matrix4()},uRefl:{value:0},uRn:{value:0},uTm:TM,uWear:{value:CT.wear}};
 function wet(m){const f=m.onBeforeCompile;m.customProgramCacheKey=()=>'wet';m.onBeforeCompile=s=>{f(s);Object.assign(s.uniforms,REF);s.fragmentShader=s.fragmentShader.replace('varying vec3 vFW;','varying vec3 vFW;uniform sampler2D uR;uniform mat4 uRM;uniform float uRefl,uTm,uRn;uniform sampler2D uWear;float pud;\nvec2 drip(vec2 p,float k){vec2 i=floor(p)+k,h=fract(sin(vec2(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3))))*43758.5),o=fract(p)-.5-(h-.5)*.5;float q=fract(uTm*(.8+h.y*.5)+h.x*7.),d=length(o),r=d-q*.40;return o/max(d,.01)*sin(r*70.)*smoothstep(.07,.0,abs(r))*(1.-q)*step(fract(h.x*13.7),uRn);}')

@@ -8,10 +8,12 @@ SETUP="""()=>{const f=__fb;f.S.kills=99;f.S.tips=31;f.opt.xmas=false;f.jobs.next
   for(let i=0;i<n;i++){const a=.6+(i-2)*.24,z=f.mkZ(5000+i,0,150-Math.sin(a)*(4+i%2*2),144-Math.cos(a)*(4+i%2*2),i%3);z.aw=1;z.hp=z.max=hp;f.Zs.set(z.id,z)}};
  window.go=(t,every=0)=>{const n=Math.round(t/.04),m={mist:0,k:0,q:0,lamp:0,num:1};for(let i=0;i<n;i++){f.P.inv=1e9;f.frame(.04);if(every&&i%every==0)f.render();m.mist=Math.max(m.mist,f.fx.mist.p.length);m.k=Math.max(m.k,f.novas().filter(q=>q.k).length);m.q=Math.max(m.q,f.cold.q.length);m.lamp=Math.max(m.lamp,f.X.ice.intensity);for(const q of[...f.Zs.values()])if(q.id<5000||q.id>6000)f.drop(q)}
   for(const q of f.fx.mist.p)for(const k in q)if(!Number.isFinite(q[k]))m.num=0;for(const q of f.fx.spikes)if(!Number.isFinite(q.x+q.h))m.num=0;return m}}"""
+import sys
+# magic.py [high|med|low]: one level at a time is kinder to a small machine
 with sync_playwright() as p:
- b=p.chromium.launch(args=A)
- for q,cap in(('high',150),('med',54),('low',18)):
-  g=mk(b,q,640,300);errs=[];g.on('pageerror',lambda e:errs.append(e.message[:200]));g.on('console',lambda m:m.type=='error' and errs.append(m.text[:300]));g.click('#go');fr(g,4);g.evaluate(SETUP);print(q)
+ for q,cap in(('high',150),('med',40),('low',18)):
+  if len(sys.argv)>1 and q not in sys.argv[1:]:continue
+  b=p.chromium.launch(args=A);g=mk(b,q,640,300);errs=[];g.on('pageerror',lambda e:errs.append(e.message[:200]));g.on('console',lambda m:m.type=='error' and errs.append(m.text[:300]));g.click('#go');fr(g,4);g.evaluate(SETUP);print(q)
   g.evaluate("stage('claw');go(.4,5);__fb.render()");n0=g.evaluate('__fb.X.R.info.programs.length');ab={'claw':1.4,'wall':1,'dash':1,'storm':1.4,'spears':1.4,'leap':1.6};pk={'mist':0,'k':0,'q':0}
   for tp in(1,0):
    g.evaluate(f'__fb.opt.tp=!!{tp}')
@@ -28,6 +30,5 @@ with sync_playwright() as p:
    g.evaluate("__fb.X.lv=2;__fb.X.resize('high');stage('wall');__fb.ability();go(.5,3)");check('and stops when it steps down',g.evaluate(see)==0);g.evaluate("__fb.X.lv=0;__fb.X.resize('high');go(.2,1)");check('and starts again',g.evaluate(see)==1)
   elif q=='med':
    g.evaluate("__fb.ride(1)");g.evaluate("go(1,8)");check('works in a boss area',g.evaluate("(()=>{__fb.P.cd=0;__fb.ability();return go(1,8).num})()")==1)
-  gl=g.evaluate("(()=>{const c=__fb.X.R.getContext();return c.getError()})()");check('no graphics errors',gl==0,gl);check('no errors',not errs,errs[:3]);g.close()
- b.close()
+  gl=g.evaluate("(()=>{const c=__fb.X.R.getContext();return c.getError()})()");check('no graphics errors',gl==0,gl);check('no errors',not errs,errs[:3]);b.close()
 print('FAILED' if bad else 'all good',bad);raise SystemExit(bad>0)

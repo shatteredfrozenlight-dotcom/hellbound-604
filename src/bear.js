@@ -36,7 +36,7 @@ export function bear(aura,q='med'){const mat=new T.ShaderMaterial({transparent:t
   vec4 F=texture2D(uFur,vu);float hs=F.r;if(fur&&uFine>1.5)hs*=.58+.80*texture2D(uFur,vu*vec2(3.,1.)+.37).r;
   if(fur&&hh>0.&&hh<=1.05&&(vl<.02||hs<hh*.93))discard;
   vec3 n=normalize(wn),v=normalize(wv);if(!gl_FrontFacing&&vk>.1)n=-n;float nv=clamp(dot(n,v),0.,1.),fr=pow(1.-nv,2.2);
-  float edge=uRise*7.4-wy+n3(bp*3.)*1.1-.5;if(uRise<1.&&edge<0.)discard;
+  float edge=1.;if(uRise<1.){edge=uRise*7.4-wy+n3(bp*3.)*1.1-.5;if(edge<0.)discard;}
   // light runs through him in veins, deep in the coat
   float e1=abs(n3(bp*1.5+vec3(0.,-uT*.8,uT*.3))-.5),vein=smoothstep(.060,.0,e1);vein*=vein;
   vec3 c,L=vec3(-.42,.77,.47);float a=1.;
@@ -56,7 +56,7 @@ export function bear(aura,q='med'){const mat=new T.ShaderMaterial({transparent:t
    c*=1.+.35*uDawn;}
   if(uRise<1.)c+=(uC*1.1+.25)*smoothstep(.40,0.,edge);
   // the feet are still mist
-  a*=smoothstep(-.1+uM,1.3+uM*1.35,wy+.5*n3(bp*2.+uT*.4));gl_FragColor=vec4(c,a*uO);
+  if(wy<1.4+uM*1.4)a*=smoothstep(-.1+uM,1.3+uM*1.35,wy+.5*n3(bp*2.+uT*.4));gl_FragColor=vec4(c,a*uO);
   #include <colorspace_fragment>
  }`});
  const part=k=>{const m=new T.Mesh(limb(k,q),mat);m.frustumCulled=false;m.renderOrder=30;return m},grp=(x,y,z,...c)=>{const g=new T.Group();g.position.set(x,y,z);g.add(...c);return g};
