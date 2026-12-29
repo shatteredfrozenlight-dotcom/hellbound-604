@@ -59,9 +59,9 @@ const COL=`
  float ck=smoothstep(.8,.97,B.g)*uIce,fz=max(uIce,uFrost*smoothstep(.42,.85,A.b*.62+max(0.,vBN.y)*.45+B.r*.22)*(isE?0.:1.));{float th=smoothstep(.35,.80,A.b),up_=clamp(vBN.y*.6+.4,0.,1.);vec3 dp=mix(vec3(.018,.10,.21),vec3(.12,.36,.52),th);dp=mix(dp,col*vec3(.45,.75,1.)+vec3(.01,.05,.09),.38);vec3 fw=vec3(.66,.84,.94);float fro=smoothstep(.50,.92,B.r*.55+up_*.45+A.b*.25);vec3 ic=mix(dp,fw,fro*.62)+ck*vec3(.30,.42,.48);col=mix(col,ic,fz*.95);}diffuseColor.rgb=col;
  dSk=isS?(1.-fz)*(1.-.7*max(red,bl)):0.;dHr=isH?1.-fz:0.;dCl=isC?(1.-fz)*(1.-wF*.8):0.;`;
 const NRM=`
- {vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition);vec2 d1=dFdx(vMU),d2=dFdy(vMU);if(isH)normal*=faceDirection;vec2 sl=texture2D(uHgt,vMU).ra*2.-1.;float e0=B.r*.16*(1.-uLive*.5)+cl_*(isC?.10-.03*uLive:.10-.07*uLive*(1.-.6*nr_)),dw=uFine>1.5?(1.-smoothstep(3.,9.,zv)):0.;
+ {vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition);vec2 d1=dFdx(vMU),d2=dFdy(vMU);if(isH)normal*=faceDirection;vec2 sl=texture2D(uHgt,vMU).ra*2.-1.;float e0=B.r*.16*(1.-uLive*.5)+cl_*(isC?.10-.03*uLive:.10-.07*uLive*(1.-.6*nr_))*(1.+.7*nr_),dw=uFine>1.5?(1.-smoothstep(3.,9.,zv)):0.;
   // torn flesh sits below the skin around it, and blood stands on top
-  e0+=dw*(bl*.10-red*.42*(.6+.4*B.r))+bd_*.24;float h1=dFdx(e0),h2=dFdy(e0);vec3 r1=cross(dp2,normal),r2=cross(normal,dp1);float dt=dot(dp1,r1);
+  e0+=dw*(bl*.10-red*.42*(.6+.4*B.r))+bd_*.40;float h1=dFdx(e0),h2=dFdy(e0);vec3 r1=cross(dp2,normal),r2=cross(normal,dp1);float dt=dot(dp1,r1);
   // folds and pores, baked as slopes along the unwrap; grime and cloth weave added on top as height
   vec3 tu=r1*d1.x+r2*d2.x,tv=r1*d1.y+r2*d2.y;float sg=sign(dt);tu*=sg*inversesqrt(max(dot(tu,tu),1e-20));tv*=sg*inversesqrt(max(dot(tv,tv),1e-20));vec3 nb=normal+(tu*sl.x+tv*sl.y)*(isE?0.:uRel)*(1.+.5*uIce);hN=normal;
   vec3 g=sg*(h1*r1+h2*r2);float k=(isC?.0036:.0046)*uRel*clamp(1.3-zv*.05,.25,1.)*faceDirection*(isE?0.:1.);
@@ -73,15 +73,15 @@ const LIT=`
  void RE_Man(const in IncidentLight L_,const in vec3 P_,const in vec3 N_,const in vec3 V_,const in vec3 C_,const in PhysicalMaterial m_,inout ReflectedLight r_){
   RE_Direct_Physical(L_,P_,N_,V_,C_,m_,r_);float nl=dot(N_,L_.direction),s=saturate(nl);
   if(dSk>0.){float g=mix(nl,dot(hN,L_.direction),.5);vec3 w=saturate((vec3(g)+vec3(.42,.17,.11))/vec3(1.42,1.17,1.11));r_.directDiffuse+=max(w*w-s*s*.92,0.)*L_.color*m_.diffuseContribution*vec3(1.,.72,.62)*RECIPROCAL_PI*dSk*(.55+.45*uLive);}
-  else if(dHr>0.){float j=(cl_+vMU.x*0.)-.5;vec3 H=normalize(L_.direction+V_),t=normalize(hT+hN*(.10+.55*(m_.diffuseContribution.g-.08)));float a=dot(t,H),q=saturate(1.-a*a),w=saturate(nl*.6+.4);w*=w;vec3 k=(vec3(.016)+m_.diffuseContribution*.30)*pow(q,mix(70.,150.,uWet.x));if(uFine>1.5){float b=dot(normalize(hT-hN*.16),H);k+=m_.diffuseContribution*1.15*pow(saturate(1.-b*b),18.);}r_.directSpecular+=k*L_.color*w*dHr*(1.+1.6*wF);r_.directDiffuse+=(w-s)*.6*L_.color*m_.diffuseContribution*RECIPROCAL_PI*dHr;}
+  else if(dHr>0.){float j=(cl_+vMU.x*0.)-.5;vec3 H=normalize(L_.direction+V_),t=normalize(hT+hN*(.10+.55*(m_.diffuseContribution.g-.08)));float a=dot(t,H),q=saturate(1.-a*a),w=saturate(nl*.6+.4);w*=w;vec3 k=(vec3(.016)+m_.diffuseContribution*.30)*pow(q,mix(70.,150.,uWet.x));if(uFine>1.5){float b=dot(normalize(hT-hN*.16),H);k+=m_.diffuseContribution*1.9*pow(saturate(1.-b*b),18.);}r_.directSpecular+=k*L_.color*w*dHr*(1.+1.6*wF);r_.directDiffuse+=(w-s)*.6*L_.color*m_.diffuseContribution*RECIPROCAL_PI*dHr;}
   else if(dCl>0.){float f=1.-saturate(dot(N_,V_));f*=f;r_.directDiffuse+=L_.color*(m_.diffuseContribution*.9+.012)*f*f*saturate(nl*.7+.3)*RECIPROCAL_PI*1.6*dCl;}}
  #undef RE_Direct
  #define RE_Direct RE_Man`;
 const EMI=`
  float nv_=min(1.,abs(dot(normal,normalize(vViewPosition)))),fr=pow(1.-nv_,3.),sky=clamp(dot(normal,up3)*.6+.4,0.,1.);
- totalEmissiveRadiance+=uGlow*(eyG*.8+vAux.z*vAux.z)*(1.-uIce*.7)+diffuseColor.rgb*sss*(.30+fr*1.4)*(1.-uIce)+diffuseColor.rgb*uFill*(.35+.65*clamp(dot(normal,normalize(vec3(-.35,.55,.75)))*.6+.4,0.,1.))+uRim*fr*(1.-uIce)*(.3+.7*clamp(normal.y+.5,0.,1.))*(isE?0.:.55)+vec3(.16,.52,.95)*uIce*(fr*1.15+ck*.30+.05)+uHit*vec3(1.,.35,.2)*.38;
+ totalEmissiveRadiance+=uGlow*(eyG*.8+vAux.z*vAux.z)*(1.-uIce*.7)+diffuseColor.rgb*sss*(.30+fr*(uFine>1.5?2.3:1.4))*(1.-uIce)+diffuseColor.rgb*uFill*(.35+.65*clamp(dot(normal,normalize(vec3(-.35,.55,.75)))*.6+.4,0.,1.))+uRim*fr*(1.-uIce)*(.3+.7*clamp(normal.y+.5,0.,1.))*(isE?0.:.55)+vec3(.16,.52,.95)*uIce*(fr*1.15+ck*.30+.05)+uHit*vec3(1.,.35,.2)*.38;
  // a thin edge of sky along the top of everyone, so nobody melts into the street behind them; and just enough light to read a face by
- totalEmissiveRadiance+=vec3(.105,.15,.235)*fr*sky*(1.-uIce)*(isE?0.:isH?.35:1.+wF*.9);
+ totalEmissiveRadiance+=vec3(.105,.15,.235)*(uFine>1.5?1.9:1.)*fr*sky*(1.-uIce)*(isE?0.:isH?.35:1.+wF*.9);
  if(isS||isE)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.115,.105,.10)*(1.-uIce)*nv_;
  // eyes are wet: a window and a street lamp in each
  if(isE&&vAux.x<.3){vec3 r=reflect(-normalize(vViewPosition),normalize(vNormal));float a=max(dot(r,normalize(vec3(-.42,.62,.66))),0.),b=max(dot(r,normalize(vec3(.55,.30,.78))),0.);totalEmissiveRadiance+=(vec3(.95,1.,1.08)*smoothstep(.955,.985,a)*1.1+vec3(1.,.72,.42)*smoothstep(.985,.995,b)*.7)*(.45+.55*uLive)*(1.-uIce)+vec3(.05,.06,.075)*fr;}`;

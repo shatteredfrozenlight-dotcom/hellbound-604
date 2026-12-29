@@ -163,7 +163,7 @@ def hair(p,o,src,P,N,ao,L,K):
   c=c*((.38+1.0*s1)*(.60+.85*s2))[:,None]*1.12
   # the cap of hair must not end in a clean line: let single strands run out over the skin
   E=L['eyeL'];V=p.P;z0=E[2]+.085;up=(V[:,1]>E[1]+.018)&(V[:,2]<E[2]+.075);th=lambda X:np.arctan2(X[:,0],-(X[:,2]-z0))
-  if up.sum()>20:
+  if up.sum()>20 and o.get('hairline',1):
     B=np.linspace(-1.25,1.25,41);t=th(V[up]);y=V[up,1];lo=np.array([np.percentile(y[np.abs(t-b)<.07],4) if (np.abs(t-b)<.07).sum()>2 else np.nan for b in B]);ok=~np.isnan(lo);lo=np.interp(B,B[ok],lo[ok]);q=th(P);yl=np.interp(q,B,lo);inn=K.sm(1.25,1.0,np.abs(q))*(P[:,1]>E[1]+.01);near=cKDTree(L['V']).query(P)[0]<.017;a=a*np.where(near&(inn>.05)&(P[:,1]-yl<(.016 if o['hair'][:3] in('lon','bob') else .040)*inn*np.clip(s3*1.7-.42,0,1)),0,1);c=K.mix(c,c*.72,inn*K.sm(.012,.0,P[:,1]-yl)*.5)
     if o['hair'][:5]=='short':a=a*np.where((np.abs(q)<.8)&(P[:,1]<E[1]+.034),0,1)
   return np.concatenate([shade(c,.42+.58*ao,1.),a[:,None]],1),h*.25+.25+s1*.5
