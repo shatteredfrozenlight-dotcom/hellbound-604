@@ -4,10 +4,10 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {closeTex,WET,RIM} from './skin.js';
 const PI=Math.PI,fr=x=>x-Math.floor(x),MAX=40;
-const TOP=['#3a3f46','#26344f','#4d5534','#5c2430','#8f6a26','#8a4a2a','#2d5a5c','#a39a86','#6d7178','#3f2f4c','#25282c','#7c8c9c','#6b3f34','#35513f'],LEG=['#2c3a55','#1d2026','#6d6047','#50555c','#3a2f28','#5d7391','#2c3a55','#23262b'];
+const TOP=['#3a3f46','#26344f','#4d5534','#5c2430','#8f6a26','#8a4a2a','#2d5a5c','#a39a86','#6d7178','#3f2f4c','#25282c','#7c8c9c','#6b3f34','#35513f'],LEG=['#33456a','#343a46','#6d6047','#50555c','#3a2f28','#5d7391','#3a4a6a','#3d4048'];
 const HAIR=['#ffffff','#5a5550','#e8b878','#b4b6bc','#d08a58','#ffffff','#7a6a5c'];
 // how pale each figure's painted cloth is: [top, trousers] brings every one of them to the same starting point
-const BASE={zA:[10,8],zB:[10,9],zC:[7.5,8],zD:[7,8.5],wA:[12,12],wB:[5.2,10],cvA:[1.55,1.7],cvB:[1.35,1.7]};
+const BASE={zA:[12.5,12],zB:[13,13],zC:[9.5,12],zD:[7,12],wA:[15,15],wB:[5.6,14],cvA:[1.55,1.7],cvB:[1.35,1.7]};
 const dye=(h,k)=>new T.Color(h).multiplyScalar(k),pick=(L,x)=>L[Math.floor(fr(x)*L.length)];
 // i: the figure's number. Returns what manMat needs
 export function look(k,i){const b=BASE[k];if(!b)return null;const a=pick(TOP,i*.6180+.13*k.charCodeAt(1)),l=pick(LEG,i*.4142+.21*k.charCodeAt(1)),h=k=='wB'?fr(i*.37)<.5:0,suit=k=='wA',p=fr(i*.7321+.4),n=suit?(p<.4?4:0):k=='wB'?0:p<.18?1:p<.40?2:p<.55?3:0;

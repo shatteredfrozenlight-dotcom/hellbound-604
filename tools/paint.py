@@ -44,7 +44,7 @@ def scalp(c,p,o,P,L,K):
   if p.name!='head' or L.get('hairtree') is None:return c
   d=L['hairtree'].query(P)[0];bk=P[:,2]-L['eyeL'][2];st=K.fbm(P,(620,130,620),2,0,63)
   # hair does not stop at a line: it thins to stubble over a couple of centimetres
-  k=np.clip(K.sm(.030,.004,d)*1.25-K.sm(.35,.75,st)*.45,0,1)*K.sm(-.035,.03,P[:,1]-L['eyeL'][1]+np.clip(bk-.05,0,1)*1.2)*np.maximum(K.sm(.035,.055,bk),K.sm(.066,.078,P[:,1]-L['eyeL'][1]));hc=(K.hx(o.get('browc',o['hairc']))*(.75 if o.get('dead',1)<=0 else .42) if 'hairc' in o else np.array([.07,.055,.05],np.float32));return K.mix(c,hc,k*(.72 if o.get('dead',1)<=0 else .88))
+  k=np.clip(K.sm(.030,.004,d)*1.25-K.sm(.35,.75,st)*.45,0,1)*K.sm(-.035,.03,P[:,1]-L['eyeL'][1]+np.clip(bk-.05,0,1)*1.2)*np.maximum(K.sm(.035,.055,bk),K.sm(.066,.078,P[:,1]-L['eyeL'][1]));hc=(K.hx(o.get('browc',o['hairc']))*(.75 if o.get('dead',1)<=0 else .42) if 'hairc' in o else np.array([.07,.055,.05],np.float32));return K.mix(c,hc,k*o.get('scalp',.72 if o.get('dead',1)<=0 else .88))
 def hide(p,o,src,P,N,ao,L,K):
   """an animal's bare pads and knuckles, or a glove"""
   q=o['hide'];n=K.fbm(P,70,4,0,3);cr=K.fbm(P,(90,150,90),4,1,4);st=K.fbm(P,(300,60,300),3,0,5);c=K.hx(q['c'])*(.62+.55*n+(.5*(st-.5) if q.get('fur') else 0))[:,None];c=K.mix(c,c*.55,K.sm(.78,.94,cr)*q.get('wr',.8));tp=np.linalg.norm(P[:,None]-L['tips'][None],axis=2).min(1)
