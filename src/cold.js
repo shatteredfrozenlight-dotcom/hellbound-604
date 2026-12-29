@@ -34,7 +34,7 @@ export class Cold{
    this.later(8.35,()=>{for(let i=-2;i<3;i++){const[X_,Z]=at(i*1.5);fx.shatter(X_,g+.2,Z,this.rich?9:5,.8);mist.puff(X_,g+.4,Z,col,2,.5,1.1,1.5,.34)}})}
   if(k=='dash'){// he is gone before the frost closes behind him
    force.gouge(x+dx*.4,g+.05,z+dz*.4,a,.9,col);force.ring(x,g+.05,z,2.6,col,.8);this.pulse(x+dx*1.5,1.2,z+dz*1.5,col,70,.5);this.frost(x+dx*2.4,z+dz*2.4,2.7,1.8);
-   for(let i=0;i<10;i++){const t=i*.95;this.later(i*.024,()=>{mist.puff(x+dx*t,g+.7,z+dz*t,col,2,.35,.95,1.3,.44,dx*2,.35,dz*2);this.snow(x+dx*t,g+1,z+dz*t,col,5,.9,dx*3,.3,dz*3);for(const s of[-1,1])fx.spike(x+dx*t-dz*s*rand(.75,1.15),z+dz*t+dx*s*rand(.75,1.15),rand(.35,1.05),2.1,.55)})}
+   for(let i=0;i<10;i++){const t=i*.95;this.later(i*.024,()=>{mist.puff(x+dx*t,g+.7,z+dz*t,col,2,.35,.95,1.3,.28,dx*2,.35,dz*2);this.snow(x+dx*t,g+1,z+dz*t,col,3,.9,dx*3,.3,dz*3);for(const s of[-1,1])fx.spike(x+dx*t-dz*s*rand(.75,1.15),z+dz*t+dx*s*rand(.75,1.15),rand(.35,1.05),2.1,.55)})}
    for(const[t,s]of[[.05,.5],[.12,-.5],[.19,.5]])this.later(t,()=>force.wave(x+dx*t*32,g+1.1,z+dz*t*32,a,PI/2+s,.8,4.5,col,.8));
    this.later(.24,()=>{const X_=x+dx*8,Z=z+dz*8;this.pulse(X_+dx*2.4,1.8,Z+dz*2.4,col,70,.6);force.ring(X_,g+.05,Z,3.4,col,.8);mist.roll(X_,g+.3,Z,col,.5,9,4,.9,1.2,.4);this.frost(X_,Z,2.9,1.8)})}
   if(k=='storm'){this.pulse(x+dx*3,2,z+dz*3,col,70,.7);mist.roll(x+dx*3,g+.4,z+dz*3,col,2.6,14,-3,1.2,1.4,.4)}
