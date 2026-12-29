@@ -6,7 +6,7 @@ import {FINE} from './gfx.js';
 const PI=Math.PI,rand=(a,b)=>a+Math.random()*(b-a),hyp=Math.hypot,cl=v=>Math.max(0,Math.min(1,v));
 export class Cold{
  // c: what it may use of the game. patch(x,z,R,seconds) lays frost on the street and hands it back, so that it can be moved
- constructor(c){this.c=c;this.q=[];this.P=null;this.lamp={x:0,y:0,z:0,k:0,t:9,d:1,c:new T.Color()};this.iced=new Map();this.mst=0;this.lvl=0;this.up=0;this.pt=[]}
+ constructor(c){this.c=c;c.fx.eye=c.cam.position;this.q=[];this.P=null;this.lamp={x:0,y:0,z:0,k:0,t:9,d:1,c:new T.Color()};this.iced=new Map();this.mst=0;this.lvl=0;this.up=0;this.pt=[]}
  get rich(){return FINE.value>1}
  later(t,f){if(this.q.length<60)this.q.push({t,f})}
  // light on the street and the walls: k how strong, d how long it takes to die
@@ -25,7 +25,7 @@ export class Cold{
  cast(k,x,z,a,col,mine){const{fx,mist,force,gY,X}=this.c,dx=-Math.sin(a),dz=-Math.cos(a),g=gY(x,z);
   if(k=='claw'){// it rears up out of the cold, rakes the street open, and the street stays white
    mist.roll(x+dx*3,g+.4,z+dz*3,col,1.2,12,2.4,1.1,1.5,.40);this.pulse(x+dx*3,2.6,z+dz*3,col,34,.45);
-   this.later(.24,()=>{fx.slash(x+dx*3.1,1.55,z+dz*3.1,a,1,col);this.pulse(x+dx*4,1.8,z+dz*4,col,110,.7);for(const s of[-.85,0,.85])force.gouge(x+dx*1.6-dz*s,g+.05,z+dz*1.6+dx*s,a+s*.10,.52,col);this.frost(x+dx*4.6,z+dz*4.6,4.6,2.4);
+   this.later(.24,()=>{fx.slash(x+dx*3.1,1.55,z+dz*3.1,a-PI/2,1,col);this.pulse(x+dx*4,1.8,z+dz*4,col,110,.7);for(const s of[-.85,0,.85])force.gouge(x+dx*1.6-dz*s,g+.05,z+dz*1.6+dx*s,a+s*.10,.52,col);this.frost(x+dx*4.6,z+dz*4.6,4.6,2.4);
     for(let i=0;i<12;i++){const t=rand(1.5,8),s=rand(-1,1)*t*.4;mist.puff(x+dx*t-dz*s,g+.3,z+dz*t+dx*s,col,1,.3,1,1.6,.42,dx*3,.5,dz*3)}fx.shatter(x+dx*3.4,g+.1,z+dz*3.4,this.rich?20:10,.7,null,[dx*.8,dz*.8]);this.snow(x+dx*4,g+1,z+dz*4,col,18,3,dx*2,.7,dz*2)})}
   if(k=='wall'){const cx=x+dx*3,cz=z+dz*3,at=u=>[cx+u*Math.cos(a),cz-u*Math.sin(a)];this.pulse(cx,1.4,cz,col,80,.9);
    for(let i=-3;i<4;i++){const[X_,Z]=at(i*1.15);this.later(Math.abs(i)*.055,()=>{mist.puff(X_,g+.3,Z,col,2,.4,1.1,1.7,.40,-dx*1.2,.5,-dz*1.2);this.snow(X_,g+1.2,Z,col,3,1,0,1,0)})}
@@ -36,10 +36,10 @@ export class Cold{
    force.gouge(x+dx*.4,g+.05,z+dz*.4,a,.9,col);force.ring(x,g+.05,z,2.6,col,.8);this.pulse(x+dx*1.5,1.2,z+dz*1.5,col,70,.5);this.frost(x+dx*2.4,z+dz*2.4,2.7,1.8);
    for(let i=0;i<10;i++){const t=i*.95;this.later(i*.024,()=>{mist.puff(x+dx*t,g+.7,z+dz*t,col,2,.35,.95,1.3,.44,dx*2,.35,dz*2);this.snow(x+dx*t,g+1,z+dz*t,col,5,.9,dx*3,.3,dz*3);for(const s of[-1,1])fx.spike(x+dx*t-dz*s*rand(.75,1.15),z+dz*t+dx*s*rand(.75,1.15),rand(.35,1.05),2.1,.55)})}
    for(const[t,s]of[[.05,.5],[.12,-.5],[.19,.5]])this.later(t,()=>force.wave(x+dx*t*32,g+1.1,z+dz*t*32,a,PI/2+s,.8,4.5,col,.8));
-   this.later(.24,()=>{const X_=x+dx*8,Z=z+dz*8;this.pulse(X_,1.3,Z,col,80,.6);force.ring(X_,g+.05,Z,3.4,col,.8);mist.roll(X_,g+.3,Z,col,.5,9,4,.9,1.2,.4);this.frost(X_,Z,2.9,1.8)})}
+   this.later(.24,()=>{const X_=x+dx*8,Z=z+dz*8;this.pulse(X_+dx*2.4,1.8,Z+dz*2.4,col,70,.6);force.ring(X_,g+.05,Z,3.4,col,.8);mist.roll(X_,g+.3,Z,col,.5,9,4,.9,1.2,.4);this.frost(X_,Z,2.9,1.8)})}
   if(k=='storm'){this.pulse(x+dx*3,2,z+dz*3,col,70,.7);mist.roll(x+dx*3,g+.4,z+dz*3,col,2.6,14,-3,1.2,1.4,.4)}
   if(k=='spears'){this.pulse(x+dx*.6,2.3,z+dz*.6,col,38,.55);for(let i=-2;i<3;i++){const s=i*.55;mist.puff(x-dz*s,g+2.2,z+dx*s,col,1,.1,.5,.8,.34,0,.2,0);this.snow(x-dz*s,g+2.2,z+dx*s,col,4,.4)}}
-  if(k=='slam'){this.pulse(x,1.6,z,col,150,1);mist.roll(x,g+.4,z,col,1,22,7,1.3,1.9,.46);mist.puff(x,g+.6,z,col,6,1.2,1.4,1.8,.36,0,1.2,0);this.frost(x,z,7,2.6);for(let i=0;i<5;i++)force.gouge(x,g+.05,z,a+i*1.2566+rand(-.2,.2),.55,col);this.snow(x,g+1,z,col,30,5,0,1.2,0)}
+  if(k=='slam'){this.pulse(x+dx*3,2.6,z+dz*3,col,150,1);mist.roll(x,g+.4,z,col,1,22,7,1.3,1.9,.46);mist.puff(x,g+.6,z,col,6,1.2,1.4,1.8,.36,0,1.2,0);this.frost(x,z,7,2.6);for(let i=0;i<5;i++)force.gouge(x,g+.05,z,a+i*1.2566+rand(-.2,.2),.55,col);this.snow(x,g+1,z,col,30,5,0,1.2,0)}
   if(k=='ult'){// the breath before: everything is drawn in towards him
    for(let i=0;i<7;i++)this.later(i*.09,()=>{mist.roll(x,g+.5,z,col,5.2-i*.5,this.rich?9:5,-5.5,1,.75,.34)});this.pulse(x,2.6,z,col,46,.8);
    this.later(.76,()=>{this.pulse(x,2.2,z,col,190,1.5);force.ring(x,g+.05,z,15,col,1.1);force.ring(x,g+1.3,z,11,col,.7);mist.roll(x,g+.6,z,col,2,30,12,1.6,2,.5);this.snow(x,2,z,col,50,8,0,1.4,0)})}}
@@ -67,6 +67,6 @@ export class Cold{
   // in his own eyes the bear stands between him and what it hits: leave its legs as mist, so he can see past
   if(this.c.bear()){const w=P.claw>0&&!(P.cast>0)?(this.c.tp()?1.2:2.6):0,u=this.c.bear().mat.uniforms.uM;u.value+=(w-u.value)*(1-Math.exp(-dt*(w?40:6)))}}
  // the one lamp, after the game has put it at his feet
- light(dt){const l=this.lamp,L=this.c.X.ice;l.t+=dt;if(l.t>=l.d){if(this.lit){this.lit=0;L.color.set(this.c.col());L.distance=18}return}this.lit=1;const u=1-l.t/l.d;L.position.set(l.x,l.y,l.z);L.color.copy(l.c);L.intensity=Math.max(L.intensity,l.k*u*u);L.distance=18+l.k*.05}
+ light(dt){const l=this.lamp,L=this.c.X.ice;l.t+=dt;if(l.t>=l.d){if(this.lit){this.lit=0;L.color.set(this.c.col());L.distance=18}return}this.lit=1;const u=1-l.t/l.d;L.position.set(l.x,l.y+.9,l.z);L.color.copy(l.c);L.intensity=Math.max(L.intensity,l.k*u*u*.62);L.distance=18+l.k*.05}
  clear(){this.q.length=0;this.lamp.t=9}
 }
