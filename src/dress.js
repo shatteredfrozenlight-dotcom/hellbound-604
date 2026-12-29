@@ -14,7 +14,7 @@ export const design=(m,sd)=>sd%(m=='office'?6:m=='apt'?4:5);
 export const officeGlass=(sd,x,y)=>{const v=design('office',sd),a=abs(x-(x<1.6?[.83,1.6,.84,.84,1.6,.8][v]:[2.37,1.6,2.36,2.36,1.6,2.4][v]));return a<[.62,1.9,.56,.45,1.34,.755][v]&&abs(y-[1.68,1.95,1.93,1.72,1.64,2][v])<[.98,.9,1.32,.8,1.34,1.16][v]};
 // parts of town, as the shop signs know them: 0 old town, 1 Chinatown, 2 the core, 3 the strip and West End, 4 condos, 5 Richmond, 6 Burnaby, 7 Surrey, 8 North Shore
 export const partOf=n=>/Gastown|Eastside|Strathcona|Port|Docks/.test(n)?0:/Chinatown/.test(n)?1:/Granville Strip|West End|Davie/.test(n)?3:/Coal|Yaletown|English Bay|False|South/.test(n)?4:2;
-// ---- shapes. kd: 0 painted metal, 1 bare metal in its own colour, 2 the building's own stone, 3 cloth, 4 light, 5 striped cloth
+// ---- shapes. kd: 0 painted metal, 1 bare metal in its own colour, 2 the building's own stone, 3 cloth, 4 light, 5 striped cloth, 6 clean metal
 const bits=[];const tag=(g,c,kd)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,a=new Float32Array(n*3),k=new Float32Array(n).fill(kd),C=new T.Color(c);for(let i=0;i<n;i++)a.set([C.r,C.g,C.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));g.setAttribute('aK',new T.BufferAttribute(k,1));g.deleteAttribute('uv');return g};
 const bx=(w,h,d,x,y,z,c='#fff',k=0)=>bits.push(tag(new T.BoxGeometry(w,h,d).translate(x,y,z),c,k)),rod=(a,b,r,c='#fff',k=0,s=5)=>{const v=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),l=v.length(),g=new T.CylinderGeometry(r,r,l,s,1,true);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize()));bits.push(tag(g.translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2),c,k))};
 const made=()=>{const g=mergeGeometries(bits);bits.length=0;return g};
@@ -41,7 +41,7 @@ function shapes(){const S={};
  // a kitchen's exhaust going up the outside
  bx(.55,3.27,.50,0,1.635,.34,'#a9b0b2',1);for(const y of[.02,1.62])bx(.61,.05,.56,0,y,.34,'#8a9092',1);for(const s of[-.24,.24])bx(.05,.05,.12,s,2.4,.05,'#555',1);S.duct=made();
  bits.push(tag(new T.CylinderGeometry(.36,.36,.10,20).rotateX(PI/2).translate(0,0,.75),'#15161a',1),tag(new T.TorusGeometry(.33,.035,6,22).translate(0,0,.81),'#fff',4),tag(new T.TorusGeometry(.33,.035,6,22).translate(0,0,.69),'#fff',4));bx(.26,.17,.13,-.02,-.04,.75,'#fff',4);bx(.34,.03,.13,0,-.17,.75,'#fff',4);bx(.07,.03,.13,.14,.01,.75,'#fff',4);bx(.03,.09,.13,.17,-.03,.75,'#fff',4);for(const s of[-.09,.03])bx(.025,.13,.13,s,.14,.75,'#fff',4);rod([0,.30,0],[0,.30,.75],.02,'#333',1);S.ring=made();
- bits.push(tag(new T.BoxGeometry(1,1,1).translate(0,.5,.5),'#fff',2));S.bar=made();bits.push(tag(new T.BoxGeometry(1,1,1).translate(0,.5,.5),'#fff',0));S.fin=made();return S}
+ bits.push(tag(new T.BoxGeometry(1,1,1).translate(0,.5,.5),'#fff',2));S.bar=made();bits.push(tag(new T.BoxGeometry(1,1,1).translate(0,.5,.5),'#fff',6));S.fin=made();return S}
 // how many at most on Best, Balanced, Fast, and how far off each is still drawn
 const CAP={esc:[60,12,4],escT:[30,8,3],lad:[24,6,2],pipe:[130,16,0],shoe:[36,0,0],head:[36,0,0],awn:[44,14,6],awnR:[44,14,6],lamp:[80,0,0],can:[16,5,2],met:[20,0,0],duct:[40,8,0],ring:[20,6,2],bar:[1300,140,0],fin:[600,60,0]},FAR={esc:1.5,escT:1.5,awn:1.3,awnR:1.3,ring:1.4,can:1.3,duct:1.2};
 export const DN={value:60};
@@ -50,6 +50,7 @@ const DRS=`{vec3 N0=normalize(vWN);gE=gS=vec3(0.);gN=N0;gMt=0.;gR=.7;float dist=
  if(vK<.5){col*=vA.rgb;float ru=smoothstep(.56,.74,n);col=mix(col*(.75+.5*n),vec3(.17,.075,.035)*(.6+.8*n),ru*.7);gR=mix(.42,.9,ru);gMt=.35*(1.-ru);}
  else if(vK<1.5){col*=.65+.6*n;gR=.42;gMt=.5;}
  else if(vK<2.5){vec2 wu=vec2(wm.x,-wm.y)*.25;vec3 t=texture2D(uCA,wu).rgb;vec4 q=texture2D(uWN,wu);col=vA.rgb*t*(.52+.62*texture2D(uCA,vec2(wm.x*.045,vFW.y*.028)).g);if(!up){gN=wallN(q,.5,N0,T0);col*=1.-.30*smoothstep(.45,.85,fn(vec2(wm.x*8.,wm.y*.55)));}else if(N0.y>0.)col*=.7;gR=.86;}
+ else if(vK>5.5){col*=vA.rgb*(.8+.3*n);gR=.38;gMt=.45;}
  else if(vK<3.5||vK>4.5){col=vA.rgb;if(vK>4.5)col=mix(col,vec3(.62,.58,.50),step(.5,fract(vL.x*8.+.25)));col*=.55+.6*n;col*=1.-.45*smoothstep(.45,.8,fn(vec2(wm.x*9.,vFW.y*1.3)));gR=.92;float th=max(dot(normalize(vFW-cameraPosition),vec3(0.,1.,0.)),0.);gE+=col*(gl_FrontFacing?.03:.20)*uFine*.5;}
  else{gE=vC*(vC.g>.99&&vC.b>.99?vA.rgb*2.2:vec3(1.7));col=vec3(.02);}
  if(!gl_FrontFacing)gN=-gN;diffuseColor.rgb=col;}`;
@@ -108,5 +109,5 @@ export class Dress{
   for(const t in CAP)mk(t,G[t],mt,CAP[t][0],[['aA',4]]);mk('art',new T.PlaneGeometry(1,1),wmat(frosty),26,[['aW',4],['aT',3]]);const pg=()=>new T.PlaneGeometry(1,1).rotateX(-PI/2).translate(0,0,.5),flip=g=>{const u=g.attributes.uv;for(let i=0;i<4;i++)u.setY(i,1-u.getY(i));return g},sm=spillM();mk('dark',flip(pg()),sm,120,[['aA',4]]).renderOrder=-1;mk('lit',flip(pg()),sm,60,[['aA',4]]).renderOrder=1;this.L=[]}
  // gather what is near, closest first. Asked for eight times a second or less; does nothing until he has moved a few steps
  update(x,z,r){const q=FINE.value;if(q==this.at[2]&&hypot(x-this.at[0],z-this.at[1])<4)return;this.at=[x,z,q];const near=[20,38,78][q],R=near*3,L=this.L;L.length=0;const a=floor(x/24),b=floor(z/24),k=Math.ceil(R/24);for(let i=-k;i<=k;i++)for(let j=-k;j<=k;j++){const l=this.c.get((a+i)*4096+b+j);if(!l)continue;for(const o of l){const dx=x-o.x,dz=z-o.z,d=dx*dx+dz*dz,g=near*o.rg*(FAR[o.t]||1);if(d<(g+4)**2&&dx*o.nx+dz*o.nz>-4){o.d=d;L.push(o)}}}L.sort((p,q)=>p.d-q.d);const n={};
-  for(const o of L){const t=o.t,i=n[t]??0,m=this.m[t],c=CAP[t]?CAP[t][2-q]:t=='art'?26:[24,40,120][q]*(t=='lit'?.5:1);if(i>=c||t=='dark'&&!q)continue;n[t]=i+1;m.instanceMatrix.array.set(o.m,i*16);const g=near*o.rg*(FAR[t]||1);if(t=='art'){const A=m.geometry.attributes;A.aW.setXYZW(i,o.w[0],o.w[1],g,0);A.aT.setXYZ(i,...o.c)}else m.geometry.attributes.aA.setXYZW(i,o.c[0],o.c[1],o.c[2],g)}
+  for(const o of L){const t=o.t,i=n[t]??0,m=this.m[t],c=CAP[t]?CAP[t][2-q]:t=='art'?26:[24,40,120][q]*(t=='lit'?.5:1);if(i>=c||t=='dark'&&!q)continue;n[t]=i+1;m.instanceMatrix.array.set(o.m,i*16);const g=near*o.rg*(FAR[t]||1);if(t=='art'){const A=m.geometry.attributes;A.aW.setXYZW(i,o.w[0],o.w[1],g,0);A.aT.setXYZ(i,...o.c)}else {const e=t=='lit'?[.7,.9,1.9][q]:1;m.geometry.attributes.aA.setXYZW(i,o.c[0]*e,o.c[1]*e,o.c[2]*e,g)}}
   for(const t in this.m){const m=this.m[t];m.count=n[t]||0;m.visible=m.count>0;m.castShadow=q>1&&/^(esc|escT|lad|awn|awnR|can)$/.test(t);if(!m.count)continue;m.instanceMatrix.needsUpdate=true;for(const k of['aA','aW','aT'])if(m.geometry.attributes[k])m.geometry.attributes[k].needsUpdate=true}}}
