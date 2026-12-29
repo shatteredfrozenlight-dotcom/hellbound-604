@@ -1,5 +1,17 @@
 # What's new
 
+## 0.31.0
+- **Best is now a different picture from Balanced.** Every lamp and fire near you lights the street and the people on it, corners and feet are
+  shaded, fog and rain glow around lamps, wet streets mirror each light, and there is more to see up close.
+- **Movement.** Feet stay where they are put. New moves for dashing, jumping, landing, being knocked down and getting up. Sword cuts are stepped
+  into, bosses walk with weight and go down like it, and the dead look you in the eye. In first person your weapon has weight.
+- **Special moves.** Each has a wind-up, a strike and an aftermath. The bear has combed fur, ice is clear with light inside it, and frost feathers
+  over the street.
+- **People.** New skin, hair and cloth that darkens and shines in the rain, and more variety in every crowd.
+- **Ground and water.** Rippled sand with footprints, a moving sea that mirrors the sky, cracked wet roads, fallen leaves, evergreens and new
+  North Shore mountains.
+- **Buildings.** New shop signs and rooms, awnings, broken panes, rooftops, varied towers, and glass that mirrors the street on Best.
+
 ## 0.30.1
 - The line that tells you what to do next is bigger and brighter.
 - A new game no longer points at a lab for a few seconds before the story begins, and no longer opens with two titles at once.

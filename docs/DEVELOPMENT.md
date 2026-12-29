@@ -92,6 +92,12 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/music.js`, `src/synth.js` | The score and the city's sound, and the instruments, made at start-up |
 | `src/gunfx.js` | How guns feel: flash, smoke, cases, kick, impacts, wounds |
 | `src/storm.js`, `src/smash.js`, `src/boom.js`, `src/copter.js` | Weather and rare sights, things that break, explosions, the helicopter |
+| `src/lux.js` | What Best adds to the light: lamps, corners, lit air, streaks on wet ground |
+| `src/gait.js`, `src/hands.js` | Feet that stay planted, and the weight of the weapon in first person |
+| `src/skin.js`, `src/wardrobe.js` | Skin, hair and cloth, and who wears what |
+| `src/ground.js` | Sand, grass, roads, water and shorelines |
+| `src/dress.js`, `src/roofs.js`, `src/marks.js` | What hangs on walls, stands on roofs and marks buildings |
+| `src/cold.js`, `src/frost.js`, `src/noise.js` | Light and breath of the special moves, frost, and noise shared by shaders |
 | `src/force.js` | The force each sword swing throws: crescents, ring, the finisher's blade and the split street |
 | `tools/drape.py` | Hangs each garment on its body as cloth in Blender (`pip install bpy`). `tools/people.py` calls it and bakes the folds; results are kept in `/tmp/drape` |
 | `src/moves.js`, `tools/moves.py` | Animation clips retargeted to this game's skeletons into `src/moves.json`, and the player that blends them |
