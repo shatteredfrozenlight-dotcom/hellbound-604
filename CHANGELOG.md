@@ -1,5 +1,13 @@
 # What's new
 
+## 0.31.1
+- **SkyTrain rebuilt** in Richmond, Burnaby and Surrey. Track, train, platforms and roof now follow the same curve, the train looks like one, and
+  the station halls under it are glass with the lights still on.
+- **North Shore mountains** are one long ridge with forest, rock and snow instead of a row of cones. Warehouses have doors.
+- **No storage permission any more.** Clips still go to your gallery. On Android 8 and 9 the phone asks where to save each one instead.
+- **Co-op only listens to phones on the same Wi-Fi or hotspot,** and one that floods the game with messages is ignored.
+- **The game page is locked** so that nothing in it can contact the internet.
+
 ## 0.31.0
 - **Best is now a different picture from Balanced.** Every lamp and fire near you lights the street and the people on it, corners and feet are
   shaded, fog and rain glow around lamps, wet streets mirror each light, and there is more to see up close.

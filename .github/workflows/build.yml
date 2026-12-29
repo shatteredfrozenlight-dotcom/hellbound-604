@@ -14,6 +14,8 @@ on:
         type: boolean
         default: false
 
+# Read-only for everything, except the one job at the bottom that publishes, which only runs when you ask for it by hand.
+# Tools are pinned to an exact commit, so nobody can swap them under us.
 permissions:
   contents: read
 
@@ -27,10 +29,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 22
       - run: npm ci
@@ -44,7 +46,8 @@ jobs:
         run: |
           "$RUNNER_TEMP/py/bin/python" test/regress.py
           "$RUNNER_TEMP/py/bin/python" test/fuzz.py
-      - uses: actions/upload-artifact@v7
+          "$RUNNER_TEMP/py/bin/python" test/locked.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: game
           path: dist/
@@ -61,10 +64,10 @@ jobs:
       signed: ${{ steps.pack.outputs.signed }}
       version: ${{ steps.pack.outputs.version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: game
           path: dist
@@ -77,7 +80,7 @@ jobs:
           KEY_PASS: ${{ github.event_name != 'pull_request' && secrets.KEY_PASS || '' }}
           PUBLISH: ${{ inputs.publish || false }}
         run: bash .github/pack.sh
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.pack.outputs.signed == 'true' && 'Hellbound604' || 'Hellbound604-test-key' }}
           path: |
@@ -95,7 +98,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: Hellbound604
       - name: Publish

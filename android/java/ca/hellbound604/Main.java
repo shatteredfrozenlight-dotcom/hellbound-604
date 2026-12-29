@@ -13,6 +13,7 @@ import org.json.JSONObject;
 public class Main extends Activity implements Lan.In {
   private static final String HOME = "https://hellbound.local/index.html", FILM = "https://hellbound.local/film.webm";
   private WebView w; private Lan lan; private WifiManager.MulticastLock lock; private long back;
+  private static final int SAVE = 7; private Bridge bridge; private File asked; private final java.util.concurrent.atomic.AtomicInteger waiting = new java.util.concurrent.atomic.AtomicInteger();
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
@@ -31,7 +32,7 @@ public class Main extends Activity implements Lan.In {
     w.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { int t = w.getHitTestResult().getType(); return t != WebView.HitTestResult.EDIT_TEXT_TYPE; } });
     WebSettings s = w.getSettings(); s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
     s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100); s.setSupportZoom(false);
-    w.addJavascriptInterface(new Bridge(), "Native");
+    w.addJavascriptInterface(bridge = new Bridge(), "Native");
     w.setWebChromeClient(new WebChromeClient());
     w.setWebViewClient(new WebViewClient() {
       // The game is served from inside the app. Nothing is ever loaded from the internet.
@@ -57,7 +58,9 @@ public class Main extends Activity implements Lan.In {
       if ("true".equals(r)) return; long n = System.currentTimeMillis();
       if (n - back < 2500) finish(); else { back = n; android.widget.Toast.makeText(Main.this, "Press back again to quit", android.widget.Toast.LENGTH_SHORT).show(); } } });
   }
-  @Override public void on(final String ip, final String m) { runOnUiThread(new Runnable() { public void run() { if (w != null) w.evaluateJavascript("window.onLan&&onLan(" + JSONObject.quote(ip) + "," + JSONObject.quote(m) + ")", null); } }); }
+  @Override protected void onActivityResult(int q, int r, Intent i) { if (q != SAVE || asked == null) return; File f = asked; asked = null; bridge.picked(f, r == RESULT_OK && i != null ? i.getData() : null); }
+  // at most 40 messages from the Wi-Fi may wait for the game at once; a phone that floods us only loses its own messages
+  @Override public void on(final String ip, final String m) { if (waiting.get() > 40) return; waiting.incrementAndGet(); runOnUiThread(new Runnable() { public void run() { waiting.decrementAndGet(); if (w != null) w.evaluateJavascript("window.onLan&&onLan(" + JSONObject.quote(ip) + "," + JSONObject.quote(m) + ")", null); } }); }
   class Bridge {
     @JavascriptInterface public String ip() { return Lan.ip(); }
     @JavascriptInterface public void send(String ip, String m) { lan.send(ip, m); }
@@ -66,10 +69,8 @@ public class Main extends Activity implements Lan.In {
     // ---- clips: the page hands over a finished MP4 in pieces, and it goes into the gallery under Movies/Hellbound604
     private File tmp; private FileOutputStream out; private String name; private long size;
     private final Set<String> mine = Collections.synchronizedSet(new HashSet<String>());
-    @JavascriptInterface public boolean clipAllowed() {
-      if (Build.VERSION.SDK_INT >= 29 || checkSelfPermission("android.permission.WRITE_EXTERNAL_STORAGE") == android.content.pm.PackageManager.PERMISSION_GRANTED) return true;
-      runOnUiThread(new Runnable() { public void run() { requestPermissions(new String[] { "android.permission.WRITE_EXTERNAL_STORAGE" }, 1); } }); return false;
-    }
+    // No storage permission on any phone. From Android 10 an app may add its own files to the gallery; on 8 and 9 the player picks the place
+    @JavascriptInterface public boolean clipAllowed() { return true; }
     private void drop() { try { if (out != null) out.close(); } catch (IOException e) { } out = null; if (tmp != null) tmp.delete(); tmp = null; }
     @JavascriptInterface public synchronized boolean clipBegin(String n) {
       drop(); if (n == null || !n.matches("Hellbound604_[0-9]{8}_[0-9]{6}\\.mp4")) return false;
@@ -83,17 +84,22 @@ public class Main extends Activity implements Lan.In {
     @JavascriptInterface public synchronized void clipEnd() {
       final File f = tmp; final String n = name; try { if (out != null) out.close(); } catch (IOException e) { } out = null; tmp = null;
       if (f == null) { told(""); return; }
+      if (Build.VERSION.SDK_INT < 29) { runOnUiThread(new Runnable() { public void run() {
+        if (asked != null) asked.delete(); asked = f;
+        try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("video/mp4").putExtra(Intent.EXTRA_TITLE, n), SAVE); } catch (Exception e) { asked = null; f.delete(); told(""); } } }); return; }
       new Thread(new Runnable() { public void run() { String u = ""; try { u = store(f, n); mine.add(u); } catch (Exception e) { u = ""; } f.delete(); told(u); } }).start();
     }
     private String store(File f, String n) throws IOException {
-      ContentResolver cr = getContentResolver(); ContentValues v = new ContentValues(); boolean q = Build.VERSION.SDK_INT >= 29; File to = null;
+      ContentResolver cr = getContentResolver(); ContentValues v = new ContentValues();
       v.put("_display_name", n); v.put("mime_type", "video/mp4"); v.put("title", n.replace(".mp4", ""));
-      if (q) { v.put("relative_path", "Movies/Hellbound604"); v.put("is_pending", 1); }
-      else { File d = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Hellbound604"); if (!d.isDirectory() && !d.mkdirs()) throw new IOException("folder"); to = new File(d, n); copy(f, new FileOutputStream(to)); v.put("_data", to.getPath()); v.put("_size", to.length()); }
+      v.put("relative_path", "Movies/Hellbound604"); v.put("is_pending", 1);
       android.net.Uri u = cr.insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v); if (u == null) throw new IOException("gallery");
-      if (q) try { copy(f, cr.openOutputStream(u)); v.clear(); v.put("is_pending", 0); cr.update(u, v, null, null); } catch (IOException e) { cr.delete(u, null, null); throw e; }
+      try { copy(f, cr.openOutputStream(u)); v.clear(); v.put("is_pending", 0); cr.update(u, v, null, null); } catch (IOException e) { cr.delete(u, null, null); throw e; }
       return u.toString();
     }
+    // the player chose where to keep it, or changed their mind
+    void picked(final File f, final android.net.Uri u) { if (u == null) { f.delete(); told(""); return; }
+      new Thread(new Runnable() { public void run() { String r = ""; try { copy(f, getContentResolver().openOutputStream(u)); r = u.toString(); mine.add(r); } catch (Exception e) { r = ""; } f.delete(); told(r); } }).start(); }
     private void copy(File f, OutputStream o) throws IOException { if (o == null) throw new IOException("closed"); InputStream i = new FileInputStream(f); try { byte[] b = new byte[65536]; int k; while ((k = i.read(b)) > 0) o.write(b, 0, k); o.flush(); } finally { i.close(); o.close(); } }
     @JavascriptInterface public void clipShare(final String u) {
       if (u == null || !mine.contains(u)) return; // only what this app saved
