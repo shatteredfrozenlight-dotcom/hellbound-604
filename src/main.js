@@ -8,6 +8,8 @@ import {dressCity} from './city.js';
 import {weapon,bear,FX,Trail} from './actors.js';
 import {buildGun} from './guns.js';
 import {hero,scrap,cad,zpose,ipose,kindOf,kilo,areaBoss,dpose,BK,fist,armMat,dress,dressBoss,ready,ZPool,RIM,ease,plant,eyeOf} from './rig.js';import {sway as sway3} from './hands.js';
+import * as RIG from './rig.js';
+import {Wardrobe} from './wardrobe.js';
 import {Mesh as Net} from './net.js';
 import {Gore} from './gore.js';
 import {armsReady} from './arms.js';
@@ -465,6 +467,7 @@ function visuals(dt){look(X);time+=dt;TM.value=time;{const sn=xmas()?1:0;X.rain.
  if(me.root.visible)bl(me.root.position.x,me.root.position.z,1.5,Math.min(P.y,.0));for(const o of pl.values())bl(o.x,o.z,1.5);blob.count=bi;{let n=0;for(const z of Zs.values())if(z.pal&&n<24){const y=lerp(2.05,1.35,z.fold||0)*D.ZT[z.type].s+gY(z.x,z.z)+.05*Math.sin(time*3+z.id);bm.makeRotationY(time*2).scale(V.set(1,1.5,1)).setPosition(z.x,y,z.z);palM.setMatrixAt(n++,bm)}palM.count=n;palM.instanceMatrix.needsUpdate=true}blob.instanceMatrix.needsUpdate=true;
  jobs.update(dt);frDt=dt;jobs.draw(dt,time,ipose,EASE);vents();HD.length=0;if(xmas()){for(const z of Zs.values())if(z.rig?.B.head&&z.type<3&&z.id%3&&!z.rig.cut?.includes('head')&&hyp(z.x-cam.position.x,z.z-cam.position.z)<45)HD.push(z.rig.B.head);for(const c of corpses)if(c.rig?.B.head&&c.id%3&&!c.rig.cut?.includes('head'))HD.push(c.rig.B.head);if(me.root.visible)HD.push(me.B.head)}festive.update(xmas(),time,HD,W3.lamps,W3.L.cov||[],cam.position.x,cam.position.z,W3.gy);
   story.update(dt);story.draw(dt,time,EASE);story.hush();
+  RIG.weather(dt,X.rain.u.uAmt.value,X.rain.u.uSn.value);visuals.wd.update(RIG.CAST,cam.position.x,cam.position.z,!xmas());
  // boss hazards
  for(const h of hz){const p0=h.t;h.t+=dt;if(h.k=='slam'&&h.f&&h.t<0&&boss){h.x=boss.x;h.z=boss.z}if(h.k=='dance'){const on=h.t<0&&h.t>-h.d;if(on){W3.lanterns(opt.calm?0:time,h.c,h.t>-.7);if(W3.arenaAt(P.x,P.z))call(`GET UNDER A ${W3.DN[h.c]} LANTERN`,.2,W3.DC[h.c])}if(h.t>=0&&!h.hit){h.hit=1;const q=W3.arenaAt(P.x,P.z)==1;if(q){snd('crackers');for(let i=0;i<44;i++)setTimeout(()=>{const a=rand(0,6.283),l=i<14?rand(2,9):rand(4,34),c=i<14?P:W3.AR[1],x=c.x+Math.cos(a)*l,z=c.z+Math.sin(a)*l;if(W3.lanAt(x,z)!=h.c)fx.spark(x,.2,z,9,['#ff5a2a','#ffd24a','#fff0c0'][i%3],7,.45)},i*13)}if(q&&inGame){const ok=W3.lanAt(P.x,P.z)==h.c;if(ok){pop('Safe');P.ult=clamp(P.ult+.09);snd('pick')}else{hurtMe(46,1);fx.spark(P.x,1,P.z,26,W3.DC[h.c],6,.6)}}}continue}if(h.k=='gas')continue;if(h.k=='shake'){shake=Math.max(shake,.25);continue}if(h.t<0)continue;if(h.k=='slam'){if(!h.m){h.m=new T.Mesh(ringG,ringM());h.m2=new T.Mesh(ringG,ringM());h.m2.material.color.set('#ffc27a');scene.add(h.m,h.m2);snd('slam',h.x,h.z,1.2);if(hyp(h.x-P.x,h.z-P.z)<30){shake=.8;buzz(90)}for(let i=0;i<26;i++){const a=rand(0,6.28),r=rand(1,4);fx.spark(h.x+Math.cos(a)*r,.3,h.z+Math.sin(a)*r,3,'#ff7a2a',7,.9)}for(let i=0;i<34;i++)fx.breath(h.x+rand(-4,4),rand(.1,1),h.z+rand(-4,4),'#6a4a3a',.6)}const r=3+h.t/h.life*12;h.m.position.set(h.x,.22,h.z);h.m.scale.setScalar(r);h.m.material.opacity=1-h.t/h.life;h.m2.position.set(h.x,.24,h.z);h.m2.scale.setScalar(r*.93);h.m2.material.opacity=(1-h.t/h.life)*.6;const d=hyp(P.x-h.x,P.z-h.z);if(!h.hit&&inGame&&d<r&&d>r-3.4&&P.y<.55){h.hit=1;hurtMe(34,1);P.kx=(P.x-h.x)/d*9;P.kz=(P.z-h.z)/d*9}}
   if(h.k=='swipe'&&!h.hit){h.hit=1;snd('swing',h.x,h.z,1.5);const dx=P.x-h.x,dz=P.z-h.z,d=hyp(dx,dz)||1;if(inGame&&d<7.4&&(-Math.sin(h.a)*dx-Math.cos(h.a)*dz)/d>.25&&P.y<2.6){hurtMe(28,1);P.kx=dx/d*13;P.kz=dz/d*13}}
@@ -618,6 +621,7 @@ let spd=null,sT=0,sN=0,sG=0,sR=0;function speedo(raw,g,r){let e=$('#spd');if(!op
  if(!spd){const gl=X.R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');spd=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)).replace(/^ANGLE \(|, OpenGL.*$/g,'').slice(0,44)}
  const i=X.R.info.render;e.textContent=`${Math.round(sN/sT)} frames a second\n${opt.q=='low'?'Fast':opt.q=='med'?'Balanced':'Best'}, step ${X.lv} of ${STEP.length-1}, drawn at ${X.w}×${X.h}\ngame ${(sG/sN).toFixed(1)} ms, drawing ${(sR/sN).toFixed(1)} ms\n${i.calls} pieces, ${Math.round(i.triangles/1000)}k triangles\n${spd}`;sT=sN=sG=sR=0}
 
+visuals.wd=new Wardrobe(scene);
 await ready(X.R,opt.q=='low');await dressCity(X.R);X.relight();await dress(X.R,opt.q=='low');await armsReady(X.R);await dressBoss(X.R,'kilo');
 paceFrom();resize();
 {const m=W3.L.rad,sp=new T.Sprite(new T.SpriteMaterial({map:m,color:'#a9c03a',transparent:true,opacity:.01,depthWrite:false,fog:false})),tr=new T.Mesh(new T.BoxGeometry(.01,.01,.01),fx.trM),b=$('#boot');if(b)b.textContent='Waking the dead…';
@@ -628,3 +632,4 @@ if(window.__fb)Object.assign(window.__fb,{scene,story,openMenu,resume,goal});
 if(Q.has('dev'))Object.assign(window.__fb,{smash,storm,wc,toW,bc});
 if(Q.has('dev'))Object.assign(window.__fb,{cold,motes});
 resize();draw();icons();document.body.classList.add('menu','ready');$('#boot')?.remove();frame(.016);requestAnimationFrame(loop);
+if(window.__fb)Object.assign(window.__fb,{people:RIG,wd:visuals.wd});

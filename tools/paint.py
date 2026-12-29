@@ -23,7 +23,7 @@ def gore(c,h,m,P,K,s):
   e=K.sm(.02,.35,m)*K.sm(.85,.45,m);c=K.mix(c,np.array([.10,.035,.028],np.float32),K.sm(0,.3,m)*.75);c=K.mix(c,fl,K.sm(.35,.6,m));return c,h-K.sm(.2,.7,m)*.38+e*.18+f*.12*K.sm(.4,.7,m)
 def dummy(p,o,src,P,N,ao,L,K):
   """a shop mannequin: gloss paint over plaster, crazed and chipped"""
-  s=o['seed'];_,e=K.cells(P,9,s);_,e2=K.cells(P,26,s+1);n=K.fbm(P,20,4,0,s+2);cr=K.sm(.030,.008,e+(n-.5)*.06);c2=K.sm(.05,.015,e2)*K.sm(.52,.62,n);c=np.repeat(K.hx('#e6e0d4')[None],len(P),0)*(.90+.16*n)[:,None];ch=K.sm(.60,.64,n);c=K.mix(c,np.array([.52,.47,.40],np.float32)*(.8+.4*K.fbm(P,90,3,0,s))[:,None],ch);c=K.mix(c,np.array([.05,.03,.03],np.float32),np.maximum(cr,c2*.8));h=.6-cr*.5-c2*.3-ch*.18
+  s=o['seed'];_,e=K.cells(P,9,s);_,e2=K.cells(P,26,s+1);n=K.fbm(P,20,4,0,s+2);cr=K.sm(.014,.003,e+(n-.5)*.030)*K.sm(.44,.56,K.fbm(P,7,2,0,s+5));c2=K.sm(.022,.006,e2)*K.sm(.50,.62,n)*.8;c=np.repeat(K.hx('#e6e0d4')[None],len(P),0)*(.90+.16*n)[:,None];ch=K.sm(.60,.64,n);c=K.mix(c,np.array([.52,.47,.40],np.float32)*(.8+.4*K.fbm(P,90,3,0,s))[:,None],ch);c=K.mix(c,np.array([.05,.03,.03],np.float32),np.maximum(cr,c2*.8));h=.6-cr*.5-c2*.3-ch*.18
   if p.name=='head':dm=np.linalg.norm((P-L['mouth'])*[.72,1.3,.8],axis=1);l0=lum(src);red=np.clip((src[:,0]-src[:,1])*2.6-.28,0,1);c=K.mix(c,np.array([.55,.05,.07],np.float32),K.sm(.030,.018,dm)*np.clip(red*1.6,0,1));E=[L['eyeL'],L['eyeR']];de=np.minimum(np.linalg.norm((P-E[0])*[1,1.6,.8],axis=1),np.linalg.norm((P-E[1])*[1,1.6,.8],axis=1));c=K.mix(c,np.array([.08,.03,.035],np.float32),K.sm(.024,.012,de)*.9)
   b,fr=blood(P,L,o,K);c=K.mix(c,np.array([.24,.015,.012],np.float32),b*.9);return np.concatenate([shade(c,ao,.9,(.8,.75,.75)),np.ones((len(P),1),np.float32)],1),h
 def creases(P,L,K,s,age=1.):
@@ -42,12 +42,29 @@ def creases(P,L,K,s,age=1.):
   return np.clip(np.maximum.reduce(f)*(.12+.88*br),0,1)*fr,hol*fr
 def scalp(c,p,o,P,L,K):
   if p.name!='head' or L.get('hairtree') is None:return c
-  d=L['hairtree'].query(P)[0];bk=P[:,2]-L['eyeL'][2];k=K.sm(.016,.006,d)*K.sm(-.03,.03,P[:,1]-L['eyeL'][1]+np.clip(bk-.05,0,1)*1.2)*np.maximum(K.sm(.035,.055,bk),K.sm(.066,.078,P[:,1]-L['eyeL'][1]));return K.mix(c,(K.hx(o.get('browc',o['hairc']))*.42 if 'hairc' in o else np.array([.07,.055,.05],np.float32)),k*.92)
+  d=L['hairtree'].query(P)[0];bk=P[:,2]-L['eyeL'][2];st=K.fbm(P,(620,130,620),2,0,63)
+  # hair does not stop at a line: it thins to stubble over a couple of centimetres
+  k=np.clip(K.sm(.030,.004,d)*1.25-K.sm(.35,.75,st)*.45,0,1)*K.sm(-.035,.03,P[:,1]-L['eyeL'][1]+np.clip(bk-.05,0,1)*1.2)*np.maximum(K.sm(.035,.055,bk),K.sm(.066,.078,P[:,1]-L['eyeL'][1]));hc=(K.hx(o.get('browc',o['hairc']))*(.75 if o.get('dead',1)<=0 else .42) if 'hairc' in o else np.array([.07,.055,.05],np.float32));return K.mix(c,hc,k*o.get('scalp',.72 if o.get('dead',1)<=0 else .88))
 def hide(p,o,src,P,N,ao,L,K):
   """an animal's bare pads and knuckles, or a glove"""
   q=o['hide'];n=K.fbm(P,70,4,0,3);cr=K.fbm(P,(90,150,90),4,1,4);st=K.fbm(P,(300,60,300),3,0,5);c=K.hx(q['c'])*(.62+.55*n+(.5*(st-.5) if q.get('fur') else 0))[:,None];c=K.mix(c,c*.55,K.sm(.78,.94,cr)*q.get('wr',.8));tp=np.linalg.norm(P[:,None]-L['tips'][None],axis=2).min(1)
   if 'nail' in q:c=K.mix(c,K.hx(q['nail']),K.sm(.014,.009,tp))
   return np.concatenate([shade(c.astype(np.float32),ao,.95),np.ones((len(P),1),np.float32)],1),(.5-(cr-.6)*.4).astype(np.float32)
+def hands(c,h,P,N,L,K,dead):
+  """nails, knuckle creases, and blood close under the skin where a hand works"""
+  ds=np.array([np.linalg.norm(P-(f[0][2]+f[0][3])/2,axis=1) for f in L['fing']]);w=ds.argmin(0)
+  for i,(j,ax,bk) in enumerate(L['fing']):
+    m=np.nonzero(np.array([np.linalg.norm(P-q,axis=1) for q in j]).min(0)<.030)[0]
+    if not len(m):continue
+    q=P[m];d=N[m]@bk;cr=np.zeros(len(m),np.float32);rd=cr.copy()
+    for k in(1,2):
+      a=nz_(j[k+1]-j[k]);a=nz_(a+nz_(j[k]-j[k-1]));t=(q-j[k])@a;r=np.linalg.norm(q-j[k]-t[:,None]*a,axis=1);z=K.sm(.0070,.0030,np.abs(t))*(r<.016)*K.sm(-.1,.4,d);cr=np.maximum(cr,z*K.sm(.25,.85,np.abs(np.sin(t*1350+2*K.fbm(q,90,2,0,3)))));rd=np.maximum(rd,K.sm(.014,.004,np.abs(t))*(r<.018)*K.sm(-.1,.4,d))
+    s_=np.cross(ax,bk);t=(q-j[3])@ax;u=(q-j[3])@s_;mine=(w[m]==i)&(d>.25);tip=K.sm(.016,.004,np.linalg.norm(q-j[3],axis=1))
+    x=np.hypot(np.maximum(np.abs(u)-.0022,0)/.0036,np.maximum(np.abs(t+.0045)-.0032,0)/.0034);nl=K.sm(1.15,.85,x)*mine;ed=K.sm(.75,1.0,x)*K.sm(1.5,1.15,x)*mine;y=c[m]
+    y=K.mix(y,y*np.array([1.05,.80,.76],np.float32),np.maximum(rd*.55,tip*.5)*(0 if dead else 1));y=K.mix(y,y*np.array([.62,.50,.46],np.float32),cr*.75)
+    nc=np.array([.17,.13,.10] if dead else [.80,.60,.54],np.float32)*(1+.16*K.sm(-.002,.001,t))[:,None];y=K.mix(y,nc.astype(np.float32),nl*.85);y=K.mix(y,y*np.array([.52,.40,.36],np.float32),ed*.8);c[m]=y;h[m]=h[m]-cr*.22+nl*.22-ed*.25
+  return c,h
+nz_=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
 def skin(p,o,src,P,N,ao,L,K):
   if 'hide' in o:return hide(p,o,src,P,N,ao,L,K)
   if o.get('dummy'):return dummy(p,o,src,P,N,ao,L,K)
@@ -67,6 +84,7 @@ def skin(p,o,src,P,N,ao,L,K):
     if o.get('stubble') and p.name=='head':
       j=K.sm(.004,.030,L['eyeL'][1]-.030-P[:,1]+np.clip(P[:,2]-L['eyeL'][2]-.055,0,1)*.9)*K.sm(.02,-.02,P[:,2]-L['eyeL'][2]-.095)*K.sm(-.155,-.12,P[:,1]-L['eyeL'][1]);j=np.maximum(j*K.sm(.012,.026,dm)*K.sm(.0,.02,L['eyeL'][1]-.03-P[:,1]+np.abs(P[:,0])*.35),0);d,_=K.cells(P,900,s+40);dt=K.sm(.52,.3,d);c=K.mix(c,np.array(o['stubble'],np.float32),j*(.14+.42*dt)*(.75+.5*mo))
       h=h+j*dt*.05
+    if p.name=='hand':c,h=hands(c,h,P,N,L,K,0)
     if p.name=='hand' and 'glove' in o:c,h=o['glove'](c,h,P,N,ao,L,K,o)
     if p.name=='head' and L.get('browtree') is not None and 'browc' in o:d=L['browtree'].query(P)[0];hs=K.fbm(P,(900,420,900),3,1,61);c=K.mix(c,K.hx(o['browc'])*.8,K.sm(.0055,.0015,d)*K.sm(.35,.75,hs)*.85)
     c=scalp(c,p,o,P,L,K);return np.concatenate([c,np.ones((len(P),1),np.float32)],1),h
@@ -145,7 +163,7 @@ def hair(p,o,src,P,N,ao,L,K):
   c=c*((.38+1.0*s1)*(.60+.85*s2))[:,None]*1.12
   # the cap of hair must not end in a clean line: let single strands run out over the skin
   E=L['eyeL'];V=p.P;z0=E[2]+.085;up=(V[:,1]>E[1]+.018)&(V[:,2]<E[2]+.075);th=lambda X:np.arctan2(X[:,0],-(X[:,2]-z0))
-  if up.sum()>20:
+  if up.sum()>20 and o.get('hairline',1):
     B=np.linspace(-1.25,1.25,41);t=th(V[up]);y=V[up,1];lo=np.array([np.percentile(y[np.abs(t-b)<.07],4) if (np.abs(t-b)<.07).sum()>2 else np.nan for b in B]);ok=~np.isnan(lo);lo=np.interp(B,B[ok],lo[ok]);q=th(P);yl=np.interp(q,B,lo);inn=K.sm(1.25,1.0,np.abs(q))*(P[:,1]>E[1]+.01);near=cKDTree(L['V']).query(P)[0]<.017;a=a*np.where(near&(inn>.05)&(P[:,1]-yl<(.016 if o['hair'][:3] in('lon','bob') else .040)*inn*np.clip(s3*1.7-.42,0,1)),0,1);c=K.mix(c,c*.72,inn*K.sm(.012,.0,P[:,1]-yl)*.5)
     if o['hair'][:5]=='short':a=a*np.where((np.abs(q)<.8)&(P[:,1]<E[1]+.034),0,1)
   return np.concatenate([shade(c,.42+.58*ao,1.),a[:,None]],1),h*.25+.25+s1*.5

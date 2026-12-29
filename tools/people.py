@@ -290,6 +290,11 @@ def make(name,o):
   for b,B in SK['bones'].items():
     if b.startswith('finger') and '-3' in b:tips.append(FJ[b+'>']*S-[0,lo,0])
   L['tips']=np.array(tips);L['V']=Vg
+  # each finger's joints, the way it points, and which side the back of it is, for nails and knuckle creases
+  L['fing']=[]
+  for S_ in'LR':
+    for i in range(1,6):
+      j=[FJ[f'finger{i}-{k}.{S_}']*S-[0,lo,0] for k in(1,2,3)]+[FJ[f'finger{i}-3.{S_}>']*S-[0,lo,0]];ax=nz(j[3]-j[2]);bk=j[2]-(j[1]+j[3])/2;bk=bk-ax*(bk@ax);L['fing'].append((j,ax,nz(bk)))
   if o.get('arm'):return forearm(name,o,parts,WJ,lo,L)
   fig=assemble(name,o,parts,bones,L)
   # where a weapon sits in each hand, and how thick the sleeve is where the flag goes
