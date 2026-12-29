@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {NOISE} from './noise.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import GEO from './geo.json';
 import {kitMat,facade as wallOf,shops as shopsOf,surf,CT,OPEN,SKY,SKYG,carGeo,carMat,wires} from './city.js';
@@ -16,8 +17,7 @@ export {CITY,regionAt,OPEN};
 // where somebody is: 0 downtown, 1 to 4 in a boss arena, 5 to 8 on the streets of that boss's city
 export const placeAt=(x,z)=>arenaAt(x,z,8)||(regionAt(x,z)&&4+regionAt(x,z));
 export const FROST={value:Array.from({length:8},()=>new T.Vector4(0,0,0,0))},FCOL={value:new T.Color('#6cc8ff')},TM={value:0},DAWN={value:0};
-export const NOISE=`vec2 fh(vec2 p){p=fract(p*vec2(.3183099,.3678794)+vec2(.11,.17));p+=dot(p,p.yx+19.19);return fract(vec2(p.x*p.y*95.43,(p.x+p.y)*p.x*47.17));}
- float fn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fh(i).x,fh(i+vec2(1,0)).x,f.x),mix(fh(i+vec2(0,1)).x,fh(i+1.).x,f.x),f.y);}`;
+export{NOISE};
 export function frosty(m){m.customProgramCacheKey=()=>'frost';m.onBeforeCompile=s=>{s.uniforms.uFrost=FROST;s.uniforms.uFCol=FCOL;s.uniforms.uFrT=FT;s.uniforms.uFzF=FINE;
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vFW;').replace('#include <project_vertex>','#include <project_vertex>\n vec4 fw_=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nfw_=instanceMatrix*fw_;\n#endif\nvFW=(modelMatrix*fw_).xyz;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
@@ -31,7 +31,7 @@ export function frosty(m){m.customProgramCacheKey=()=>'frost';m.onBeforeCompile=
  .replace('#include <color_fragment>',`#include <color_fragment>
  fAmt=0.;fEdge=0.;fCrk=0.;
  for(int i=0;i<8;i++){vec4 q=uFrost[i];if(q.w<=.001)continue;float d=distance(vFW.xz,q.xy);if(d>q.z*1.3+1.)continue;if(q.w<.5)q.w*=smoothstep(.9,.12,vFW.y);/* the everyday aura frosts the ground, not the shopfronts */
-  d+=(fn(vFW.xz*.9+vFW.y*.6)-.5)*min(q.z*.5,5.)+vFW.y*.12;fAmt=max(fAmt,q.w*smoothstep(q.z,q.z*.72,d));fEdge=max(fEdge,q.w*smoothstep(1.2,0.,abs(d-q.z)));}
+  d+=(fn(vFW.xz*.9+vFW.y*.6)-.5)*min(q.z*.5,5.)+(fn(vFW.xz*3.7)-.5)*min(q.z*.22,.9)+vFW.y*.12;fAmt=max(fAmt,q.w*smoothstep(q.z,q.z*mix(.12,.72,q.w*q.w),d));fEdge=max(fEdge,q.w*smoothstep(1.2,0.,abs(d-q.z)));}
  if(fAmt>.01){vec3 fw_=abs(cross(dFdx(vFW),dFdy(vFW)));vec2 fp=fw_.y>max(fw_.x,fw_.z)*.8?vFW.xz:fw_.x>fw_.z?vFW.zy:vFW.xy;vec4 F1=texture2D(uFrT,fp*.23),F2=texture2D(uFrT,fp.yx*.61+.3);
   // it grows: the feathers come first, then the white between them, and it thaws the same way back
   float up_=fw_.y>max(fw_.x,fw_.z)*.8?1.:0.,g_=fAmt*(1.10-.10*up_),h_=max(F1.r,F2.r*.8)*.62+F1.b*.55+F2.b*.12-.10*up_;fRim=smoothstep(1.16-g_,1.66-g_,h_+.16);fCrk=F1.g*.9;if(uFzF>1.5)fCrk=max(fCrk,texture2D(uFrT,fp*.11+.5).g);fCrk*=1.-fRim*.7;fFe=F1.r;

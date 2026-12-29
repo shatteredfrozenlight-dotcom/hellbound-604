@@ -5,7 +5,7 @@
 import {officeGlass} from './dress.js';
 import * as T from 'three';
 import {FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
-import {NOISE} from './world.js';
+import {NOISE} from './noise.js';
 const PI=Math.PI,R=Math.random,hyp=Math.hypot,rr=(a,b)=>a+R()*(b-a),cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,fr=v=>v-Math.floor(v),V=()=>new T.Vector3(),UP=new T.Vector3(0,1,0);
 const v1=V(),v2=V(),v3=V(),v4=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),m1=new T.Matrix4(),m2=new T.Matrix4(),e1=new T.Euler(),s1=V(),C=new T.Color();
 // back: metres the gun comes back; rise, roll: radians; w: how stiff the arms are; z: how quickly it stops swinging; per: seconds the action takes

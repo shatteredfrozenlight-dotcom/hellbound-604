@@ -4,6 +4,7 @@
 // grade in gfx.js lays it over the picture. Balanced and Fast never run any of it, nor pay for keeping the depth.
 import * as T from 'three';
 import * as W3 from './world.js';
+import {NOISE} from './noise.js';
 import {power,ROLL} from './storm.js';
 export const NL=14;// most lights at once
 const VS='varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
@@ -12,7 +13,7 @@ export const DEPTH=`uniform highp sampler2D tDp;uniform vec4 uJ;uniform vec2 uJo
 const LIGHT=`precision highp sampler2DShadow;varying vec2 v;${DEPTH}
  layout(location=0) out vec4 oL;layout(location=1) out vec4 oA;
  uniform vec2 uPx;uniform vec4 uP[${NL}],uC[${NL}];uniform int uN,uNs,uAo;uniform vec3 uUp,uMo,uMc;uniform float uAir,uFd;uniform mat4 uSm,uW;uniform float uWet;uniform highp sampler2DShadow tS;uniform float uSh;
- ${W3.NOISE}
+ ${NOISE}
  vec3 at(vec2 p){float z=Zm(p);return vec3((p*2.-1.+uJo)*uJ.xy*z,-z);}
  vec2 to(vec3 p){return (p.xy/(-p.z*uJ.xy)-uJo)*.5+.5;}
  // walk across the picture from a spot towards a light, and see whether something in front of it is in the way
