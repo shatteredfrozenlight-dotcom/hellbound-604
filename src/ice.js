@@ -5,7 +5,7 @@ import {FT,SEE} from './frost.js';
 import {FCOL} from './world.js';
 const N=`float ih(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}float in3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(ih(i),ih(i+vec3(1,0,0)),f.x),mix(ih(i+vec3(0,1,0)),ih(i+vec3(1,1,0)),f.x),f.y),mix(mix(ih(i+vec3(0,0,1)),ih(i+vec3(1,0,1)),f.x),mix(ih(i+vec3(0,1,1)),ih(i+1.),f.x),f.y),f.z);}`;
 // size: how fine the cracks are. base 1: it grows out of the ground, so its foot is packed with snow
-export function ice(size=1,base=0){const m=new T.MeshStandardMaterial({color:'#ffffff',roughness:.08,metalness:0,envMapIntensity:1.5,transparent:true,opacity:1,side:2,flatShading:true});m.customProgramCacheKey=()=>'ice';const u={uK:{value:size},uBs:{value:base},uFT:FT,uAu:FCOL,...SEE};
+export function ice(size=1,base=0){const m=new T.MeshStandardMaterial({color:'#ffffff',roughness:.08,metalness:0,envMapIntensity:1.5,transparent:true,opacity:1,side:2,flatShading:true});m.customProgramCacheKey=()=>'ice';const u=m.userData.see={uK:{value:size},uBs:{value:base},uFT:FT,uAu:FCOL,...SEE};
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vI,vL;').replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;vI=position;\n#ifdef USE_INSTANCING\nvI=(instanceMatrix*vec4(position,0.)).xyz+instanceMatrix[3].xyz*.37;\n#endif');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vI,vL;uniform float uK,uBs,uSeeK;uniform vec2 uSeeR;uniform sampler2D uFT,uSee;uniform vec3 uAu;float iF,iC,iW;vec3 iT;`)
  .replace('#include <color_fragment>',`#include <color_fragment>
@@ -17,7 +17,7 @@ export function ice(size=1,base=0){const m=new T.MeshStandardMaterial({color:'#f
   iC=clamp(A.g*.95+B.g*.55,0.,1.);float up=clamp(w.y,0.,1.),ft=uBs*smoothstep(.22,.0,vL.y);
   iW=clamp(smoothstep(.55,1.05,F.r*.55+up*.62+ft*.85+iF*.42+F.b*.28),0.,1.);
   vec3 deep=mix(vec3(.004,.028,.070),vec3(.018,.115,.205),B.b),k=mix(deep,vec3(.40,.60,.74),iC*.62);k=mix(k,vec3(.62,.75,.85),iW*.85);
-  vec3 tint=diffuseColor.rgb;diffuseColor.rgb=k*mix(vec3(1.),tint,.45);iT=mix(uAu,tint,.35);
+  if(uSeeK<.5)k+=vec3(.030,.095,.150)*(.4+B.b)*(1.-iW);vec3 tint=diffuseColor.rgb;diffuseColor.rgb=k*mix(vec3(1.),tint,.45);iT=mix(uAu,tint,.35);
   float al=clamp(.50+.32*iF+.45*iC+.5*iW,0.,1.);
   if(uSeeK>.5){vec2 o=(fn_.xy*(.030+.075/(1.+vViewPosition.z*.22))+(A.b-.5)*.018)*vec2(1.,1.4),p=gl_FragCoord.xy*uSeeR;vec3 bg=vec3(texture2D(uSee,p-o*.96).r,texture2D(uSee,p-o).g,texture2D(uSee,p-o*1.05).b);iT=mix(iT,vec3(1.),0.);
    // what comes through has lost its red on the way

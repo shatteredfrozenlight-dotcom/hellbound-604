@@ -13,7 +13,7 @@ const light=body=>new T.ShaderMaterial({transparent:true,depthWrite:false,side:2
  vertexShader:'varying vec2 v;varying float e;void main(){v=uv;vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);e=abs(dot(n,normalize(-p.xyz)));gl_Position=projectionMatrix*p;}',
  fragmentShader:`varying vec2 v;varying float e;uniform vec3 uC;uniform float uK,uT,uS;${SPIRIT}\nvoid main(){vec2 q=vec2(cos(v.x*6.2832),sin(v.x*6.2832));vec3 c;${body}gl_FragColor=vec4(c*uK,1.);}`});
 const PILLAR=`vec2 m=spirit(q*1.1+vec2(uS,v.y*4.6+uT*1.5),uT*1.5);float up=pow(1.-v.y,1.8),f=e*e*(.55+.45*e);c=(mix(uC,sec(uC),v.y*1.4)*(.10+.75*m.x*m.x)+(uC+.2)*m.y*.45)*up*f*smoothstep(0.,.035,v.y+.012)+(uC*.6+.12)*exp(-v.y*20.)*f*smoothstep(0.,.02,v.y)*.6;`;
-const GALE=`float a=v.x*3.+v.y*1.1-uT*.75;q=vec2(cos(a*6.2832/3.),sin(a*6.2832/3.));vec2 m=spirit(q*1.9+vec2(uS,v.y*2.6-uT*.6),uT*2.);float f=smoothstep(0.,.5,e)*smoothstep(0.,.10,v.y)*smoothstep(1.,.45,v.y);float st=smoothstep(.42,.85,m.x);c=(mix(uC,vec3(.8,.92,1.),.25)*(.05+.95*st*m.x)+(uC*.9+.15)*m.y*.34)*f;`;
+const GALE=`float a=v.x*3.+v.y*1.1-uT*.75;q=vec2(cos(a*6.2832/3.),sin(a*6.2832/3.));vec2 m=spirit(q*1.9+vec2(uS,v.y*2.6-uT*.6),uT*2.);float f=smoothstep(0.,.5,e)*smoothstep(0.,.10,v.y)*smoothstep(1.,.45,v.y);float st=smoothstep(.42,.85,m.x);c=(mix(uC,vec3(.8,.92,1.),.25)*(.04+.62*st*m.x)+(uC*.9+.15)*m.y*.28)*f;`;
 export class Powers{
  // c is the game: see main.js for what is in it
  constructor(c){this.c=c;const S=c.scene;this.t=0;this.ang=0;this.jobs=[];this.hitT=new Map();

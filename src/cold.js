@@ -58,7 +58,7 @@ export class Cold{
  tick(dt){const{P,Zs,fx,mist,X,gY,col,cam,powers,force}=this.c;for(let i=0;i<this.q.length;){const j=this.q[i];if((j.t-=dt)>0){i++;continue}this.q.splice(i,1);j.f()}
   const me=col();
   // a blizzard carries its own snow, and whitens the street under it
-  for(const s of powers.st){const g=gY(s.x,s.z);if(!s.fr){s.fr=this.frost(s.x,s.z,4.4,6);s.nl=0}s.fr.x=s.x;s.fr.z=s.z;if((s.nl-=dt)<0){s.nl=.10;const n=this.rich?3:1;for(let i=0;i<n;i++){const a=rand(0,6.283),r=rand(1.2,3.9);mist.puff(s.x+Math.cos(a)*r,g+rand(.2,3.4),s.z-Math.sin(a)*r,s.c,1,.2,1.35,1.1,.40,-Math.sin(a)*6.5,.7,-Math.cos(a)*6.5)}if(s.t<5.8)this.pulse(s.x,2.2,s.z,s.c,42+14*Math.sin(s.t*9),.35)}}
+  for(const s of powers.st){const g=gY(s.x,s.z);if(!s.fr){s.fr=this.frost(s.x,s.z,4.4,6);s.nl=0}s.fr.x=s.x;s.fr.z=s.z;if((s.nl-=dt)<0){s.nl=.10;const n=this.rich?3:1;for(let i=0;i<n;i++){const a=rand(0,6.283),r=rand(1.2,3.9);mist.puff(s.x+Math.cos(a)*r,g+rand(.2,3.4),s.z-Math.sin(a)*r,s.c,1,.2,1.35,1.1,.25,-Math.sin(a)*6.5,.7,-Math.cos(a)*6.5)}if(s.t<5.8)this.pulse(s.x,2.2,s.z,s.c,42+14*Math.sin(s.t*9),.35)}}
   // he leaves the ground, and the bear leaves it with him
   if(P.leap&&!this.up){mist.roll(P.x,.4,P.z,me,.4,12,4,1,1.3,.42);force.ring(P.x,gY(P.x,P.z)+.05,P.z,3,me,.8);this.pulse(P.x,1,P.z,me,60,.5);this.frost(P.x,P.z,2.4,1);for(let i=0;i<9;i++){const a=i*.7;fx.spike(P.x+Math.cos(a)*1.1,P.z+Math.sin(a)*1.1,rand(.3,.8),1.2,.6,.01*i)}}
   this.up=P.leap?1:0;if(P.leap){this.snow(P.x,P.y+.7,P.z,me,Math.random()<dt*60?3:0,.9,0,-1,0);if(Math.random()<dt*40)mist.puff(P.x,P.y+.5,P.z,me,1,.3,.9,.8,.36,0,-.6,0);if(this.lamp.t>.3)this.pulse(P.x,P.y+.8,P.z,me,34,.4)}
