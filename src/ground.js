@@ -178,7 +178,7 @@ export function growth(FROST,scene){const mk=(g,n,mat,name)=>{g.setAttribute('no
  const curl=mk(lg,1500,lm,'curls');return{tuft,curl,uT2,bT}}
 // rain soaks in over a quarter of a minute and takes two to dry. o: rain now, wind, snow, whether Absolute Zero has stopped the clock
 export class Ground{constructor(g,gr,sky){this.g=g;this.gr=gr;this.c=0;U.uSkyK=sky.material.uniforms.uSkyK;this.sky=sky}
- tick(dt,x,z,o){const r=o.rain,w=.42+.58*min(1,r*1.4);WX[0]+=(w-WX[0])*(1-Math.exp(-dt*(w>WX[0]?.11:.012)));WX[1]=r;WX[2]+=(cl(o.wind)-WX[2])*(1-Math.exp(-dt*.4));this.gr.uT2.value+=dt*(1+WX[2])*(1-(o.hold||0));U.uP.value.set(x,z,o.px??x,o.pz??z);U.uCl.value=this.sky.material.uniforms.uCl?.value||0;
+ tick(dt,x,z,o){const r=cl(+o.rain||0),w=.42+.58*min(1,r*1.4);WX[0]+=(w-WX[0])*(1-Math.exp(-dt*(w>WX[0]?.11:.012)));WX[1]=r;WX[2]+=(cl(+o.wind||0)-WX[2])*(1-Math.exp(-dt*.4));this.gr.uT2.value+=dt*(1+WX[2])*(1-(o.hold||0));U.uP.value.set(x,z,o.px??x,o.pz??z);U.uCl.value=this.sky.material.uniforms.uCl?.value||0;
   if((this.c-=dt)<0){this.c=.25;const f=FINE.value,at=this.g.at;let gs=0,lv=0;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++){const a=x+i*4.5,b=z+j*4.5;gs=max(gs,at(a,b,2));if(at(a,b,1)>127)lv=max(lv,at(a,b,3))}const T_=this.gr.tuft,C=this.gr.curl;T_.visible=f>.5&&gs>130;T_.geometry.instanceCount=f>1.5?2600:800;this.gr.bT.value=f>1.5?15:11;C.visible=f>1.5&&lv>40}}}
 
 // ---------------------------------------------------------------- evergreens and palms, from painted boughs. Lit as if the whole tree were one round thing

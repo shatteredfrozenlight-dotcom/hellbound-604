@@ -3,7 +3,7 @@ import qrcode from 'qrcode-generator';
 import * as D from './data.js';
 import * as W3 from './world.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import {gfx,STEP} from './gfx.js';
+import {gfx,STEP,FINE} from './gfx.js';
 import {dressCity} from './city.js';
 import {dressGround,WX as GWX} from './ground.js';
 import {weapon,bear,FX,Trail} from './actors.js';
@@ -613,7 +613,7 @@ await dressCity(X.R);X.relight();await dress(X.R,opt.q=='low');await armsReady(X
 paceFrom();resize();
 {const m=W3.L.rad,sp=new T.Sprite(new T.SpriteMaterial({map:m,color:'#a9c03a',transparent:true,opacity:.01,depthWrite:false,fog:false})),tr=new T.Mesh(new T.BoxGeometry(.01,.01,.01),fx.trM),b=$('#boot');if(b)b.textContent='Waking the dead…';
  await X.warm([sp,tr,...foe.warm(),CLAWS,...Object.keys(D.GUNS).map(k=>{const g=buildGun(k,'#6cc8ff',load.gmod);return g.g||g.root||g})])}
-if(Q.has('dev'))window.__fb={GWX,guns,hitM,powers,foe,owed,film,playFilm,speedo,play,GRIP,CLIP,force,vmOf:()=>vm,bearOf:()=>meBear,vents:()=>vtN,jobs,festive,did,zpose,clips,takeClip,keepClip,paintClip,pace,toStep,paceFrom,P,Zs,net,pl,keys,frame,render:X.render,opt,W3,X,H,mkZ,swing,shoot,reload,ultimate,ability,choose,isW,mb,load,buildMe,labs,get me(){return me},fx,get shots(){return shots},ride,get ev(){return ev},get drops(){return drops},setEv:k=>bc('ev',{k,d:D.EV[k]?.d}),get ar(){return ar},get arDone(){return arDone},dirNow:()=>{dirT=0},star4,drop,nextGun,setGun,ramps:()=>ramps,novas:()=>novas,spawnMe,gain,resize,get hz(){return hz},D,rouse,stick,get S(){return S},setS:o=>{Object.assign(S,o);syncLabs()},get offer(){return offer},get dead(){return dead},get boss(){return boss},gore,favour,talk,VOICE,get ac(){return ac},corpses:()=>corpses,mend,get credQ(){return credQ},set credQ(v){credQ=v},huntNow:()=>{huntT=0},H2:()=>infS};
+if(Q.has('dev'))window.__fb={GWX,FINE,guns,hitM,powers,foe,owed,film,playFilm,speedo,play,GRIP,CLIP,force,vmOf:()=>vm,bearOf:()=>meBear,vents:()=>vtN,jobs,festive,did,zpose,clips,takeClip,keepClip,paintClip,pace,toStep,paceFrom,P,Zs,net,pl,keys,frame,render:X.render,opt,W3,X,H,mkZ,swing,shoot,reload,ultimate,ability,choose,isW,mb,load,buildMe,labs,get me(){return me},fx,get shots(){return shots},ride,get ev(){return ev},get drops(){return drops},setEv:k=>bc('ev',{k,d:D.EV[k]?.d}),get ar(){return ar},get arDone(){return arDone},dirNow:()=>{dirT=0},star4,drop,nextGun,setGun,ramps:()=>ramps,novas:()=>novas,spawnMe,gain,resize,get hz(){return hz},D,rouse,stick,get S(){return S},setS:o=>{Object.assign(S,o);syncLabs()},get offer(){return offer},get dead(){return dead},get boss(){return boss},gore,favour,talk,VOICE,get ac(){return ac},corpses:()=>corpses,mend,get credQ(){return credQ},set credQ(v){credQ=v},huntNow:()=>{huntT=0},H2:()=>infS};
 if(window.__fb)Object.assign(__fb,{score,audio,snd});
 if(window.__fb)Object.assign(window.__fb,{scene,story,openMenu,resume,goal});
 if(Q.has('dev'))Object.assign(window.__fb,{smash,storm,wc,toW,bc});
