@@ -66,14 +66,14 @@ const NRM=`
   vec3 tu=r1*d1.x+r2*d2.x,tv=r1*d1.y+r2*d2.y;float sg=sign(dt);tu*=sg*inversesqrt(max(dot(tu,tu),1e-20));tv*=sg*inversesqrt(max(dot(tv,tv),1e-20));vec3 nb=normal+(tu*sl.x+tv*sl.y)*(isE?0.:uRel)*(1.+.5*uIce);hN=normal;
   vec3 g=sg*(h1*r1+h2*r2);float k=(isC?.0036:.0046)*uRel*clamp(1.3-zv*.05,.25,1.)*faceDirection*(isE?0.:1.);
   // the way the hair runs: out from the crown, then down
-  hT=vec3(0.,1.,0.);if(isH){vec3 q=vBP-uCrn;float l=max(length(q),1e-3),f=mix(.095*acos(clamp(q.y/l,-.999,.999)),-q.y+.1,smoothstep(-.04,-.11,q.y));vec3 t=sg*(dFdx(f)*r1+dFdy(f)*r2);hT=dot(t,t)>1e-24?normalize(t):-up3;}
+  hT=vec3(0.,1.,0.);if(isH){vec3 q=vBP-uCrn;float l=max(length(q),1e-3),f=mix(.095*acos(clamp(q.y/l,-.999,.999)),-q.y+.165,smoothstep(-.04,-.11,q.y));vec3 t=sg*(dFdx(f)*r1+dFdy(f)*r2);hT=dot(t,t)>1e-24?normalize(t):-up3;}
   normal=normalize(nb-g*k*(1.+uIce)/max(abs(dt),1e-20));}`;
 const LIT=`
  // light on people, on top of the ordinary sum: it wraps round skin and comes back red, it runs along hair, and it catches the nap of cloth
  void RE_Man(const in IncidentLight L_,const in vec3 P_,const in vec3 N_,const in vec3 V_,const in vec3 C_,const in PhysicalMaterial m_,inout ReflectedLight r_){
   RE_Direct_Physical(L_,P_,N_,V_,C_,m_,r_);float nl=dot(N_,L_.direction),s=saturate(nl);
   if(dSk>0.){float g=mix(nl,dot(hN,L_.direction),.5);vec3 w=saturate((vec3(g)+vec3(.42,.17,.11))/vec3(1.42,1.17,1.11));r_.directDiffuse+=max(w*w-s*s*.92,0.)*L_.color*m_.diffuseContribution*vec3(1.,.72,.62)*RECIPROCAL_PI*dSk*(.55+.45*uLive);}
-  else if(dHr>0.){float j=(cl_+vMU.x*0.)-.5;vec3 H=normalize(L_.direction+V_),t=normalize(hT+hN*(.10+.55*(m_.diffuseContribution.g-.08)));float a=dot(t,H),q=saturate(1.-a*a),w=saturate(nl*.6+.4);w*=w;vec3 k=(vec3(.016)+m_.diffuseContribution*.30)*pow(q,mix(70.,150.,uWet.x));if(uFine>1.5){float b=dot(normalize(hT-hN*.16),H);k+=m_.diffuseContribution*1.9*pow(saturate(1.-b*b),18.);}r_.directSpecular+=k*L_.color*w*dHr*(1.+1.6*wF);r_.directDiffuse+=(w-s)*.6*L_.color*m_.diffuseContribution*RECIPROCAL_PI*dHr;}
+  else if(dHr>0.){float j=(cl_+vMU.x*0.)-.5;vec3 H=normalize(L_.direction+V_),t=normalize(hT+hN*(.10+.55*(m_.diffuseContribution.g-.08)));float a=dot(t,H),q=saturate(1.-a*a),w=saturate(nl*.6+.4);w*=w;vec3 k=(vec3(.016)+m_.diffuseContribution*.30)*pow(q,mix(70.,150.,uWet.x));if(uFine>1.5){float b=dot(normalize(hT-hN*.16),H);k+=m_.diffuseContribution*1.35*pow(saturate(1.-b*b),18.);}r_.directSpecular+=k*L_.color*w*dHr*(1.+1.6*wF);r_.directDiffuse+=(w-s)*.6*L_.color*m_.diffuseContribution*RECIPROCAL_PI*dHr;}
   else if(dCl>0.){float f=1.-saturate(dot(N_,V_));f*=f;r_.directDiffuse+=L_.color*(m_.diffuseContribution*.9+.012)*f*f*saturate(nl*.7+.3)*RECIPROCAL_PI*1.6*dCl;}}
  #undef RE_Direct
  #define RE_Direct RE_Man`;
