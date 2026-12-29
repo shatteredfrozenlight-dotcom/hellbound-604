@@ -136,7 +136,6 @@ const powers=new Powers({cam,P,W3,Zs,pl,fx,force,motes,scene,gY,get cold(){retur
  sees:(z,b=P)=>{const dx=z.x-b.x,dz=z.z-b.z,l=hyp(dx,dz)||1;return W3.ray({x:b.x,y:1.3,z:b.z},{x:dx/l,y:0,z:dz/l},l)>=l-.5-(z.type==3?2:0)}});
 // how his magic looks; it changes nothing but the picture. Two patches of frost at most besides the wall's and the ultimate's
 const cold=new Cold({X,P,Zs,fx,mist:fx.mist,force,motes,gY,cam,powers,tp:()=>tpv(),bear:()=>meBear,col:()=>D.AURAS[load.aura],patch(x,z,R,dur){const l=novas.filter(n=>n.k);if(l.length>1)novas.splice(novas.indexOf(l[0]),1);const n={x,z,R,dur,t:0,hit:new Set(),s:0,soft:1,au:1,k:.78};novas.unshift(n);return n}});
-if(new URLSearchParams(location.search).has('dev'))setTimeout(()=>{if(window.__fb)Object.assign(window.__fb,{cold,motes})});
 const jobs=new Jobs({P,W3,Zs,fx,pool,scene,toast:(a,b)=>toast(a,b),snd:(...a)=>snd(...a),gain:n=>gain(n),did,pl:()=>D.pl(S.lvl),reach:()=>isW()?reach:W3.flow([{x:P.x,z:P.z}]),drop:(x,z)=>drops.push(mkDrop(x,z)),float:(x,z,s)=>floats.push({x,z,s,t:time+3}),
  alive:()=>inGame&&!dead&&!(home&&home<5)&&!(P.down>20)&&!W3.arenaAt(P.x,P.z,20)&&!W3.inDock(P.x,P.z,6),
  free:()=>inGame&&!menu&&!dead&&!P.down&&opt.jobs!==false&&!(home&&home<5)&&!ev.k&&!boss&&!W3.arenaAt(P.x,P.z,20)&&!W3.inDock(P.x,P.z,14),sees:(x,z)=>inView(x,z),wave:(x,z,n,a,b)=>toW('wave',{x:r2(x),z:r2(z),n,a,b})});
@@ -623,4 +622,5 @@ if(Q.has('dev'))window.__fb={guns,hitM,powers,foe,owed,film,playFilm,speedo,play
 if(window.__fb)Object.assign(__fb,{score,audio,snd});
 if(window.__fb)Object.assign(window.__fb,{scene,story,openMenu,resume,goal});
 if(Q.has('dev'))Object.assign(window.__fb,{smash,storm,wc,toW,bc});
+if(Q.has('dev'))Object.assign(window.__fb,{cold,motes});
 resize();draw();icons();document.body.classList.add('menu','ready');$('#boot')?.remove();frame(.016);requestAnimationFrame(loop);
