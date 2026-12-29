@@ -2,6 +2,7 @@
 // stands it up in 3D. Blocks, curbs, lamps and parked cars come from the same loop as downtown, in world.js.
 import * as T from 'three';
 import DATA from './cities.json';
+import {deckpark} from './marks.js';
 const {sin,cos,abs,max,min,hypot,floor,PI}=Math;
 const pts=(a,k,X,Z)=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i]/k+X,a[i+1]/k+Z]);return o};
 const SH={Avenue:'Ave',Street:'St',Boulevard:'Blvd',Road:'Rd',Drive:'Dr',Highway:'Hwy',Crescent:'Cres',Place:'Pl',Court:'Ct',Extension:'Ext'};
@@ -23,7 +24,7 @@ export function suburbs(k){
    const fl=max(1,Math.round(h0/3.25)),h=h0<22?max(fl*3.25,use=='h'?6.5:4.2)+(n%7)*.03:h0,big=w*d>900;
    at(x,z,ry,()=>{
     if(use=='h'){const s=pick(['#dfe6e2','#e9dcc8','#cfd9e2','#d8c9b6','#b9c4bb','#e6e2da']);bld('brick',0,0,w,min(h,6.5),d,s,0,{plain:1,clean:1});const g=new T.CylinderGeometry(.01,1,2.6,4);g.rotateY(PI/4);g.scale(w*.80,1,d*.80);g.translate(0,min(h,6.5)+1.5,0);put('flat',g,pick(['#4f4a47','#5a4a40','#3f4448','#6b5a4c']));return}
-    if(use=='i'){if(/Parkade/.test(name)||h>9){for(let y=0;y<h-1;y+=3.25){box('flat',0,y+.02,0,w,.45,d,'#a9a8a3');box('flat',0,y+.47,0,w-.3,.75,d-.3,'#8b8a86')}box('flat',0,.4,0,w*.62,h-.8,d*.62,'#2b2c2e');for(const a of[-1,1])for(const b of[-1,1])box('flat',a*(w/2-.6),0,b*(d/2-.6),1,h,1,'#a9a8a3');box('flat',0,h-.6,0,w,.9,d,'#a9a8a3');lcol(0,0,w,d,h)}else{box('cont',0,0,0,w,h,d,pick(['#b9beb8','#9fb0b8','#c9c2b2','#8f9a9c']),0,1,(f,l)=>[0,0,max(1,Math.round(l/4)),1]);box('flat',0,h,0,w+.3,.3,d+.3,'#7c7f80');lcol(0,0,w,d,h)}return}
+    if(use=='i'){if((/Parkade/.test(name)||h>9)&&min(w,d)<15){bld('office',0,0,w,h,d,'#d8d4cc',0,{plain:1});return}if(/Parkade/.test(name)||h>9){deckpark({box},w,h,d,n);lcol(0,0,w,d,h);return;for(let y=0;y<h-1;y+=3.25){box('flat',0,y+.02,0,w,.45,d,'#a9a8a3');box('flat',0,y+.47,0,w-.3,.75,d-.3,'#8b8a86')}box('flat',0,.4,0,w*.62,h-.8,d*.62,'#2b2c2e');for(const a of[-1,1])for(const b of[-1,1])box('flat',a*(w/2-.6),0,b*(d/2-.6),1,h,1,'#a9a8a3');box('flat',0,h-.6,0,w,.9,d,'#a9a8a3');lcol(0,0,w,d,h)}else{box('cont',0,0,0,w,h,d,pick(['#b9beb8','#9fb0b8','#c9c2b2','#8f9a9c']),0,1,(f,l)=>[0,0,max(1,Math.round(l/4)),1]);box('flat',0,h,0,w+.3,.3,d+.3,'#7c7f80');lcol(0,0,w,d,h)}return}
     if(use=='a'){if(h>26){const t=pick(['#fff','#e8f6f2','#eaf2f8','#dff0ea','#efe6da']);bld(NV&&n%3?'apt':n%4?'glass':'apt',0,0,w,h,d,t,0,{plain:0,balc:w>d?[[0,1],[0,-1]]:[[1,0],[-1,0]]})}else bld(NV?pick(['apt','brick','apt']):pick(['apt','apt','brick']),0,0,w,h,d,pick(['#f4efe6','#dfe3e2','#f3d9c4','#d5dde0','#c9b8a6','#e6d6c6']),0,{plain:1,balc:h>8&&min(w,d)>7&&n%2?[[0,1],[0,-1]]:null});return}
     if(use=='o'){bld(h>14?'glass':'office',0,0,w,h,d,pick(['#fff','#eee6da','#dde3e6']),0,{plain:w*d>500&&n%2,clean:big});return}
     if(big){bld('office',0,0,w,h,d,pick(['#efe9dd','#e4ddd0','#e9e6e0']),0,{clean:1});return}

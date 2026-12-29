@@ -23,7 +23,7 @@ def blur(a,s):
 def warp(a,dx,dy):
   h,w=a.shape[:2];y,x=np.mgrid[0:h,0:w].astype(np.float32);q=cv2.copyMakeBorder(a,32,32,32,32,cv2.BORDER_WRAP);return cv2.remap(q,x+dx+32,y+dy+32,cv2.INTER_LINEAR)
 def ktx(a,kind):
-  f='/tmp/_city';a=np.ascontiguousarray(a);a.tofile(f+'.rgba');subprocess.check_call(['node',HERE+'/pack.mjs',MO,f+'.rgba',str(a.shape[1]),str(a.shape[0]),kind,f+'.ktx2'],stdout=subprocess.DEVNULL);return base64.b64encode(open(f+'.ktx2','rb').read()).decode()
+  f='/tmp/_city%d'%os.getpid();a=np.ascontiguousarray(a);a.tofile(f+'.rgba');subprocess.check_call(['node',HERE+'/pack.mjs',MO,f+'.rgba',str(a.shape[1]),str(a.shape[0]),kind,f+'.ktx2'],stdout=subprocess.DEVNULL);return base64.b64encode(open(f+'.ktx2','rb').read()).decode()
 u8=lambda a:(np.clip(a,0,1)*255+.5).astype(np.uint8)
 D={};SHOW={}
 def colour(k,rgb,a=None):
@@ -94,4 +94,4 @@ if __name__=='__main__':
   D=json.load(open(OUT)) if os.path.exists(OUT) else {};want=sys.argv[1:] or list(ALL)
   for k in want:ALL[k]();json.dump(D,open(OUT,'w'),separators=(',',':'))
   json.dump(D,open(OUT,'w'),separators=(',',':'));print({k:len(v)*3//4//1024 for k,v in D.items()},'KB')
-  for k,v in SHOW.items():cv2.imwrite(f'/tmp/c_{k}.png',cv2.cvtColor(v[...,:3],cv2.COLOR_RGB2BGR))
+  for k,v in SHOW.items():cv2.imwrite(os.environ.get('SHOWTO','/tmp')+f'/c_{k}.png',cv2.cvtColor(v[...,:3],cv2.COLOR_RGB2BGR))
