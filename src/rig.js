@@ -102,7 +102,7 @@ export function hero(load){const aura=AURAS[load.aura]||'#6cc8ff',mat=manMat('he
 // The legs are not played from the clips: gait.js plants each foot where the body will need it, whichever way he goes.
 // Each cut: clip, where it starts, the instant it lands, where it ends
 const CUT={0:['chop',.13,.30,.47],1:['cutB',.03,.42,.80],2:['heavy',.49,.60,.75],3:['cutA',.12,.50,1],4:['cutC',.04,.30,.46],5:['heavy',.47,.605,.76]},QY=new T.Quaternion(),QX=new T.Quaternion();
-const STAND=[[.16,.17,.10],[.17,-.17,.62]],GUNST=[[.15,.19,.05],[.17,-.19,.75]],FEET={};
+const STAND=[[.19,.19,.12],[.20,-.19,.62]],GUNST=[[.18,.21,.06],[.20,-.21,.75]],FEET={};
 // where a cut leaves the feet: read once from the clip, so that he steps into it instead of sliding
 function footing(B,k,dur){const c=CUT[k];let f=FEET[k];if(!f){const H=B.hips,p=H.position.clone(),r=H.quaternion.clone();play(B,c[0],mix(c[2],c[3],.5),1,HIPS|LEGS);f=FEET[k]=clipFeet(B);H.position.copy(p);H.quaternion.copy(r)}const s=dur*(k==5?.2:.26);f[0][3]=f[1][3]=clamp(s,.09,.24);return f}
 function moves(B,O,s,dt,w,hold){const R=O.root,x=R.position.x,z=R.position.z,g=O.w??=new Walker(O,{lift:-.02}),D=Math.max(dt,1e-3);if(!R.visible){g.first=1;O.pb=O.lb=null;return}g.o.gy=s.gy;
