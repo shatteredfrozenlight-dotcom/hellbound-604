@@ -34,7 +34,7 @@ const LIGHT=`precision highp sampler2DShadow;varying vec2 v;${DEPTH}
    // ---- lamps and fires. Flat wet ground also mirrors each of them, in a long streak where it is damp and a sharp one in a puddle
    float gl=uWet*smoothstep(.93,.985,dot(N,uUp))*smoothstep(60.,40.,z),ro=1.;if(gl>.01){vec2 w=(uW*vec4(P,1.)).xz;float p=smoothstep(.44,.6,fn(w*.17)*.55+fn(w*.61)*.3+fn(w*2.7)*.15);ro=mix(34.,420.,p);gl*=mix(.30,1.,p)*(.45+1.1*fn(w*5.3))*(.12+.88*pow(1.-max(dot(N,-D),0.),3.));}
    for(int i=0;i<${NL};i++){if(i>=uN)break;vec4 p=uP[i],k=uC[i];if(k.a<0.)continue;vec3 L=p.xyz-P;float q=dot(L,L),r2=p.w*p.w;if(q>r2)continue;float l=sqrt(q);L/=l;float g=1.-q/r2,e=g*g/(1.+q*.055)*max(dot(N,L)*.8+.2,0.);if(k.a>.5)e*=smoothstep(.22,.72,dot(L,uUp));if(e<.002)continue;
-    if(i<uNs)e*=way(P+N*(.02+z*.002),L,min(l,3.6),12,j,.45);lit+=k.rgb*e;if(gl>.01)shine+=k.rgb*e*pow(max(dot(uUp,normalize(L-D)),0.),ro)*(ro+8.)*.055;}
+    if(i<uNs)e*=way(P+N*(.02+z*.002),L,min(l,3.4),9,j,.45);lit+=k.rgb*e;if(gl>.01)shine+=k.rgb*e*pow(max(dot(uUp,normalize(L-D)),0.),ro)*(ro+8.)*.055;}
    lit*=fade;shine*=gl*fade;}
   // ---- light caught in the air between here and there
   vec3 air=vec3(0.);float le=min(len,160.);
@@ -70,7 +70,7 @@ export function makeLux({cam,moon,flash,ice,green,scene,rain}){
    for(let i=glows.length;i--;){const g=glows[i];if((g.t+=dt)>g.s){glows.splice(i,1);continue}const f=1-g.t/g.s;put(g.x,g.y,g.z,g.r,g.c,g.k*f*f*3,0)}
    // these three already light what they touch; here they only show in the air
    for(const l of[flash,ice,green])if(l.intensity>1.5){l.color.toArray(ca);put(l.position.x,l.position.y,l.position.z,l.distance*.7,ca,Math.min(l.intensity*.06,5),-1)}
-   u.uN.value=k;u.uNs.value=L.q>1?3:0;u.uAo.value=L.q>1?10:6;
+   u.uN.value=k;u.uNs.value=L.q>1?2:0;u.uAo.value=L.q>1?10:6;
    const pr=cam.projectionMatrix.elements;uJ.value.set(1/pr[0],1/pr[5],cam.near,cam.far);uJo.value.set(pr[8],pr[9]);u.uUp.value.set(0,1,0).transformDirection(V);u.uMo.value.subVectors(moon.position,moon.target.position).normalize().transformDirection(V);
    const wet=rain.mesh.visible?rain.u.uAmt.value:0,bank=ROLL[0]*4,den=scene.fog.density;u.uFd.value=den*1.6;u.uWet.value=W3.DAWN.value>.5||rain.u.uSn.value?0:.45+.55*wet;u.uAir.value=.55+wet*.5+Math.min(1,Math.max(0,den/.0027-1))*.5+bank*3.4;
    const m=moon.shadow,on=moon.castShadow&&m.map?.depthTexture&&L.q>1;u.tS.value=on?m.map.depthTexture:null;u.uSh.value=on?(.010+.012*wet+.055*Math.min(bank,1))*moon.intensity*(1-W3.DAWN.value*.6):0;u.uMc.value.copy(moon.color);if(on)u.uSm.value.multiplyMatrices(m.matrix,cam.matrixWorld)}};
