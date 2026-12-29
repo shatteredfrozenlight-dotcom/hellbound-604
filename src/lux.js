@@ -18,14 +18,16 @@ const LIGHT=`precision highp sampler2DShadow;varying vec2 v;${DEPTH}
  vec2 to(vec3 p){return (p.xy/(-p.z*uJ.xy)-uJo)*.5+.5;}
  // walk across the picture from a spot towards a light, and see whether something in front of it is in the way
  float way(vec3 P,vec3 L,float len,int n,float j,float th){float o=0.,k=1./float(n);for(int i=0;i<n;i++){float t=(float(i)+j)*k;t*=t;vec3 q=P+L*len*t;if(q.z>-.1)break;vec2 s=to(q);if(s.x<0.||s.y<0.||s.x>1.||s.y>1.)break;float d=-q.z-Zm(s);if(d>.012-q.z*.004&&d<th+t*.25){o=1.-t*.55;break;}}return 1.-o;}
- void main(){float z=Zm(v);vec3 P=vec3((v*2.-1.+uJo)*uJ.xy*z,-z);float len=length(P);vec3 D=P/len;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ // this half-size spot falls exactly on the border of four full-size ones: settle on one, or rounding picks a different one row by row and stripes the ground
+ vec2 vc;
+ void main(){vc=(floor(v/uPx-.25)+.5)*uPx;float z=Zm(vc);vec3 P=vec3((vc*2.-1.+uJo)*uJ.xy*z,-z);float len=length(P);vec3 D=P/len;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
   float ao=1.;vec3 lit=vec3(0.),shine=vec3(0.);
   if(z<140.){
    // which way the surface faces, from the nearer neighbour on each side so edges stay clean
-   vec3 a=at(v+vec2(uPx.x,0.))-P,b=P-at(v-vec2(uPx.x,0.)),c=at(v+vec2(0.,uPx.y))-P,d=P-at(v-vec2(0.,uPx.y));vec3 N=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
+   vec3 a=at(vc+vec2(uPx.x,0.))-P,b=P-at(vc-vec2(uPx.x,0.)),c=at(vc+vec2(0.,uPx.y))-P,d=P-at(vc-vec2(0.,uPx.y));vec3 N=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
    float fade=exp(-z*uFd);
    // ---- corners
-   if(z<70.){const float R=1.15;float rs=min(R/(z*uJ.y)*.5,.30),s=0.,n=float(uAo),w=j*6.2832;vec2 as=vec2(uJ.y/uJ.x,1.)*rs;for(int i=0;i<uAo;i++){float r=(float(i)+.5+j*.5)/n;w+=2.39996;vec3 q=at(v+vec2(cos(w),sin(w))*as*r)-P;float qq=dot(q,q),f=max(1.-qq/(R*R),0.);s+=f*f*max(dot(q,N)-.015-z*.0012,0.)/(qq*.9+.02)*(.35+r);}
+   if(z<70.){const float R=1.15;float rs=min(R/(z*uJ.y)*.5,.30),s=0.,n=float(uAo),w=j*6.2832;vec2 as=vec2(uJ.y/uJ.x,1.)*rs;for(int i=0;i<uAo;i++){float r=(float(i)+.5+j*.5)/n;w+=2.39996;vec3 q=at(vc+vec2(cos(w),sin(w))*as*r)-P;float qq=dot(q,q),f=max(1.-qq/(R*R),0.);s+=f*f*max(dot(q,N)-.015-z*.0012,0.)/(qq*.9+.02)*(.35+r);}
     ao=1.-clamp(s*2.3/n,0.,1.);ao*=mix(1.,ao,.4);
     // feet, tyres and railings: the last hand's breadth that the shadow map is too coarse for
     if(uNs>0&&z<26.)ao*=mix(1.,mix(1.,way(P+N*.012,uMo,.55,6,j,.30),.42*smoothstep(-.1,.3,dot(N,uMo))),smoothstep(26.,14.,z));
