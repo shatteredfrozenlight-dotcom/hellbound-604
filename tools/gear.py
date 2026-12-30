@@ -298,6 +298,20 @@ def locks(n=46,length=.16,seed=5,w=.0036):
       U0=p.at(np.array(p.uv[:,0]));V0=p.at(np.array(p.uv[:,1]));n1=K.fbm(np.stack([U0*420,V0*3,U0*0],1),1.,3,0,7);c=(.35+.95*n1)*(.75+.45*V0)*.46*max(2.2,o.get('hairg',2.4));return np.concatenate([((c*(.6+.4*ao))[:,None]*(K.hx(o['hairc']) if 'hairc' in o else np.array([.23,.17,.13],np.float32))).clip(0,1),np.ones((len(P_),1))],1).astype(np.float32),(.35+.3*n1).astype(np.float32)
     print('     + locks',len(P),'v',len(F),'t');return[K.Part('locks',P,np.array(F),np.array(U),None,W,3,(130,60),N=np.array(N),kind='lock',rough=.72,metal=0,paint=pt,col=np.ones(3),glow=0)]
   return g
+def wrist(c='#1c1e20'):
+  """the glove's own cuff, drawn tight with a strap and a pull tab"""
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=Wrap([p for p in parts if p.kind=='cloth' or p.name=='hand']);out=[]
+    for S in'LR':
+      e,h=C['J']['el'+S],C['J']['h'+S];u=(e-h)/np.linalg.norm(e-h);z=np.array([0,0,-1.]);z=z-u*(z@u);z/=np.linalg.norm(z);x=np.cross(u,z)
+      def q(p,h=h,u=u,z=z,x=x):r=p-h;return r@u,np.arctan2(r@x,r@z),r
+      def f(p,q=q):
+        t,a,r=q(p);d=D(p);o=mx(mx(d-.0042,-(d-.0002)),np.abs(t-.040)-.034);o=mn(o,mx(mx(d-.0066,-(d-.002)),np.abs(t-.030)-.0115));return mn(o,mx(mx(d-.0092,-(d-.003)),mx(np.abs(t-.030)-.0135,np.abs(a-.35)*.032-.017)))
+      def m(P,N,K,L,q=q):
+        t,a,r=q(P);n=K.fbm(P,(70,70,70),4,1,121);kn=np.sin(a*150)*np.sin(t*4200);col=K.hx(c)*(.72+.5*n+.10*kn)[:,None];H=.5+.04*kn;st=np.abs(t-.030)<.0125;ww=np.sin(t*5200)*.5+.5;col=np.where(st[:,None],K.hx('#2a2c2e')*(.7+.4*ww+.3*n)[:,None],col);H=np.where(st,.55+.06*ww,H);tb=(np.abs(t-.030)<.0140)&(np.abs(a-.35)*.032<.0172);col=np.where(tb[:,None],K.hx('#131415')*(.8+.6*n)[:,None],col);H=np.where(tb,.72,H);ed_=np.exp(-((np.abs(t-.030)-.0100)/.0007)**2)*tb+np.exp(-((np.abs(a-.35)*.032-.0140)/.0007)**2)*tb;th=np.clip(ed_,0,1)*(np.sin((t+a*.032)*3000)>-.2);col=K.mix(col,K.hx('#6a685e'),(th*.8).astype(np.float32));hm=np.exp(-((np.abs(t-.040)-.0315)/.0011)**2);col=col*(1-.5*hm)[:,None];return col.astype(np.float32),(H-.25*hm).astype(np.float32)
+      out.append(part('cuff'+S,f,np.minimum(h,h+u*.1)-.07,np.maximum(h,h+u*.1)+.07,.0032,1700,c,C,(230,140),rough=.94,mats=m))
+    return out
+  return g
 def cuffs(c='#191a1d'):
   """strapped leather over the end of each sleeve"""
   def g(V,Vg,Nf,parts):

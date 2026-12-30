@@ -1,5 +1,13 @@
 # What's new
 
+## 0.33.0
+- **First person rebuilt.** Guns sit closer and bigger, at a natural angle, through their own lens, so they no longer stretch into the distance.
+- **Five new guns.** Every one is modelled again from the ground up: cut slots and rails, screws, levers and pins, a real bolt behind the port, rounds in the
+  magazine, spare shells on the shotgun. Edges are worn, corners are rounded, markings are engraved.
+- **Real hands.** One on the trigger, one under the barrel, both round the pistol, in shooting gloves. Reloading, he drops the magazine, brings up a
+  full one, seats it and racks the gun.
+- **Look through the sights.** The service rifle's scope and the submachine gun's red dot are on the gun now, not drawn over the screen.
+
 ## 0.32.0
 - **Stanley Park is real ground now.** Its true shoreline, forest, Stanley Park Drive, the causeway, Lost Lagoon, Second and Third Beach, and ten sights
   to find: Siwash Rock, Prospect Point, Brockton Point lighthouse, the Nine O'Clock Gun, Lumberman's Arch and more.

@@ -264,8 +264,8 @@ export function areaBoss(k){const m=manMat(k,{live:1,mess:0,glow:k=='pig'?'#ff7a
    if(e){hip[0]=1.45*fall;S(B.hips,1.45*fall);S(B.spine,mix(-.35*sm(clamp(e*4)),-.08,fall));S(B.chest,mix(-.3*sm(clamp(e*4)),.1,fall));S(B.head,mix(-.5*sm(clamp(e*4)),.25,fall),.35*fall);S(B.thL,mix(.9,.20,sm(clamp((e-.4)/.3))),0,-.16);S(B.thR,mix(1.1,.55,sm(clamp((e-.45)/.3))),0,.2);S(B.knL,mix(-1.4,-.25,sm(clamp((e-.4)/.3))));S(B.knR,mix(-1.5,-1.0,sm(clamp((e-.45)/.3))));S(B.ftL,-.3);S(B.ftR,-.3)}
    G.home=a=='swipe'||a=='throw'?SW[q<(a=='swipe'?.33:.42)||q>.8?0:1]:HM;G.hop=hop;stride(G,this,dt,hop*sc,vy,fall,e?mix(.42*sm(clamp(e*4.5)),B.hips.userData.y-.25,fall):a=='bounce'?-y:-Math.min(y,.03));const f=G.strike*.055*w;turn(B.spine,-f);turn(B.chest,-f*.6);turn(B.head,f*1.2)}}}}
 
-export const armMat=coat=>manMat('fist',{live:1,mess:0,gk:0,env:1.2,cloth:new T.Color(COATS[coat]||'#1b2026').multiplyScalar(1.9),rim:'#8fb4d8',rk:.16,tone:'#c4a89c',fill:'#dfe8ff',fk:.06});
-export function fist(mat){const m=new T.Mesh(geo('fist'),mat);m.frustumCulled=false;return m}
+export const armMat=(coat,k='fist')=>manMat(k,{live:1,mess:0,gk:0,env:.85,cloth:new T.Color(COATS[coat]||'#1b2026').multiplyScalar(1.9),rim:'#8fb4d8',rk:.05,tone:'#c4a89c',fill:'#dfe8ff',fk:.06});
+export function fist(mat,k='fist'){const m=new T.Mesh(geo(k),mat);m.frustumCulled=false;return m}
 // rigs are made the first time a kind is needed, then reused
 export const CAST=new Set();
 export class ZPool{constructor(scene,cap){this.scene=scene;this.cap=cap;this.f={};this.n=0;for(const k of[...ZK,...SPK,'wA','wB','cop','pol','iA','iB',...CV]){this.f[k]=[];this.f[k].push(this.make(k))}}

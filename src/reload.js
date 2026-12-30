@@ -5,7 +5,7 @@
 import * as T from 'three';
 const ss=x=>{x=x<0?0:x>1?1:x;return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,bb=new T.Box3(),b2=new T.Box3();
 // where the hand works the action: rear of the slide, charging handle, cocking handle, bolt handle
-const ACT={pistol:[0,.070,.030],rifle:[-.012,.082,.105],smg:[-.026,.074,-.075],sniper:[.040,.062,.070],shotgun:[0,.03,-.14]};
+const ACT={pistol:[-.006,.062,-.098],rifle:[-.018,.086,.074],smg:[-.030,.082,-.115],sniper:[.046,.046,.042],shotgun:[0,.03,-.14]};
 // the middle and the foot of this gun's magazine, measured once
 function magOf(gd,kind){if(gd.mg)return gd.mg;const m=gd.parts.mag;if(!m)return gd.mg=[0,.0,-.10];const p=m.position.clone();m.position.set(0,0,0);if(kind=='pistol'&&!m.userData.body){
   // the part of the pistol's magazine that hides inside the grip
@@ -25,5 +25,5 @@ export function reloadAt(u,gd,kind,e){const sh=kind=='shotgun',K=sh?SHELL:e?EMPT
  if(e)o.act=u<.74?0:u<.80?ss((u-.74)/.06):u<RACK?1:Math.max(0,1-(u-RACK)/.025);
  o.bump=Math.max(0,1-Math.abs(u-seat-.01)/.045)+(e?.7*Math.max(0,1-Math.abs(u-RACK-.02)/.04):0);o.tilt=ss(u/.13)*(1-ss((u-(e?.86:.76))/.13));return o}
 // put the gun's own moving parts where they belong. lock: the slide stays back on an empty pistol until it is racked
-export function gunParts(gd,kind,r,lock){const p=gd.parts,M=gd.move;if(p.mag){p.mag.position.set(...(r?r.mag:[0,0,0]));p.mag.visible=!r||r.show}const k=r?r.act:0;if(p.slide)p.slide.position.z=Math.max(k,lock?1:0)*(M.slide||0);if(p.bolt)p.bolt.position.z=k*(M.bolt||0)}
+export function gunParts(gd,kind,r,lock){const p=gd.parts,M=gd.move;if(p.mag){p.mag.position.set(...(r?r.mag:[0,0,0]));p.mag.visible=!r||r.show}const k=r?r.act:0;if(p.slide)p.slide.position.z=Math.max(k,lock?1:0)*(M.slide||0);if(p.bolt)p.bolt.position.z=k*(M.bolt||0);if(p.chg)p.chg.position.z=k*(M.chg||0)}
 let sg;export function shellMesh(){if(!sg){const a=new T.Group(),h=new T.Mesh(new T.CylinderGeometry(.0098,.0098,.046,12),new T.MeshStandardMaterial({color:'#a5241c',roughness:.5})),b=new T.Mesh(new T.CylinderGeometry(.0103,.0103,.013,12),new T.MeshStandardMaterial({color:'#c79a45',roughness:.3,metalness:.9}));b.position.y=-.028;a.add(h,b);a.rotation.x=-Math.PI/2;sg=a}const g=new T.Group();g.add(sg.clone());for(const m of g.children[0].children)m.material=m.material.clone(),m.geometry=m.geometry.clone();return g}

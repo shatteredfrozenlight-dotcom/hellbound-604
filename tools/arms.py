@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Finishes the weapons: src/arms.json. The guns' shapes come from src/guns.js. Each is unwrapped and given a painted, worn skin:
-shadow in the gaps, bright metal on the edges, scratches, stippled polymer, grime and engraving. The katana and the axe are photo scans.
+"""Finishes the weapons: src/arms.json. The guns' shapes come from tools/armoury.py. Each is unwrapped and given a painted, worn skin:
+edges rolled over, shadow in the gaps, bare metal on the corners, scratches, stippled polymer, grime and engraving. The katana and the axe are photo scans.
 
-  python3 tools/arms.py [names...]    needs numpy opencv trimesh embreex xatlas fast-simplification, node with esbuild and ktx2-encoder
+  python3 tools/arms.py [names...]    needs numpy opencv scipy trimesh embreex xatlas bpy manifold3d shapely, node with esbuild and ktx2-encoder
   PH=<folder>  Poly Haven scans (CC0): metal_plate_02, blue_metal_plate textures; antique_katana_01, wooden_axe_02 models
 """
 import base64,json,os,subprocess,sys
@@ -29,13 +29,23 @@ def lum(k):
  if not os.path.exists(f):subprocess.check_call(['curl','-sfS','-o',f,f'https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/{k}/{k}_diff_1k.jpg'])
  i=cv2.imread(f).astype(np.float32).mean(2)/255;i=i/cv2.GaussianBlur(cv2.copyMakeBorder(i,200,200,200,200,cv2.BORDER_WRAP),(0,0),60)[200:-200,200:-200];return np.clip(i,.4,1.8)[...,None]
 # what each named material is made of: colour, roughness, metal, how it wears, how it is textured
-MT=dict(steel=('#4b5258',.34,.92,.8,'m'),dark=('#24282c',.46,.80,1.0,'m'),alloy=('#2e3338',.52,.62,1.0,'m'),bright=('#9aa2a8',.24,.97,.3,'m'),black=('#0a0b0c',.80,.1,.1,'m'),brass=('#b98a3c',.30,.95,.4,'m'),
- poly=('#1f2225',.62,.0,.35,'p'),grip=('#17191b',.80,.0,.25,'g'),green=('#3a4230',.68,.0,.45,'p'),tan=('#86734f',.66,.0,.45,'p'),rub=('#141516',.86,.0,.1,'r'),red=('#8e1d17',.48,.0,.3,'p'))
-SAY={'pistol':[('HB-9  9x19',.062,.0545,.0052),('604-0917',.060,.0250,.0040)],'shotgun':[('12 GA  3 IN',.080,.0535,.0060),('604-1212',.012,.0445,.0050)],'smg':[('9 MM  SEMI',.020,.0745,.0052),('604-0042',.176,.0745,.0046)],'sniper':[('CAL .338',.255,.0375,.0066),('604-0338',.015,.0370,.0050)],'rifle':[('CAL 5.56 MM',.068,.0250,.0052),('604-5560',.0,.0420,.0050)]}
-def dump():
- js='/tmp/_arms.mjs';src="""import {shape} from '/tmp/_guns.mjs';import fs from 'fs';const O={};const mods=['','ext','hollow'];for(const k of['pistol','shotgun','smg','sniper','rifle']){O[k]={};for(const m of mods){const s=shape(k,m);O[k][m]={};for(const p in s.G)for(const q in s.G[p])if(!/^(glow|lens|dot|decal)$/.test(q))O[k][m][p+'|'+q]=[Array.from(s.G[p][q].attributes.position.array),Array.from(s.G[p][q].attributes.normal.array)]}}fs.writeFileSync('/tmp/_arms.json',JSON.stringify(O));"""
- open('/tmp/_guns.mjs','w').write(open(HERE+'/../src/guns.js').read().replace("import {has,skin,piece} from './arms.js';","const has=()=>0,skin=0,piece=0;"))
- open('/tmp/_a.mjs','w').write(src);subprocess.check_call(['npx','esbuild','/tmp/_a.mjs','--bundle','--platform=node','--format=esm','--outfile='+js,'--log-level=error'],cwd=HERE+'/..',env={**os.environ,'NODE_PATH':HERE+'/../node_modules'});subprocess.check_call(['node',js]);return json.load(open('/tmp/_arms.json'))
+MT=dict(steel=('#5a6066',.36,.95,.6,'b'),dark=('#2b2f33',.44,.86,1.0,'m'),alloy=('#3a3f45',.52,.55,1.0,'a'),bright=('#a3a9ae',.25,1.,.3,'b'),black=('#08090a',.85,.1,.0,'a'),brass=('#c29242',.27,1.,.3,'b'),copper=('#a85f38',.30,1.,.3,'b'),
+ poly=('#26292c',.60,.0,.30,'p'),grip=('#1b1d20',.82,.0,.22,'g'),green=('#4a5339',.58,.0,.55,'c'),tan=('#8f7a57',.58,.0,.55,'c'),rub=('#17181a',.88,.0,.1,'r'),red=('#a5201a',.42,.0,.25,'s'),optic=('#2d3033',.62,.25,.85,'a'))
+INK=dict(w=(.62,.63,.60),r=(.60,.05,.03),k=(.05,.05,.05))
+LEAF=dict(rifle=(.0915,.0125,.0110),sniper=(-.2900,-.0060,.0190),smg=(.1050,.0270,.0085),shotgun=(-.2250,.0370,.0200),pistol=(.0920,.0290,.0056))# forward, up, size
+def leafpic():
+ L=[(0,-22),(4,-14),(9,-17),(7,-6),(13,-12),(15,-8),(21,-9),(18,-2),(21,0),(10,9),(11,13),(1.2,11),(1.2,21)];im=np.zeros((256,256),np.uint8);cv2.fillPoly(im,[np.int32(np.array(L+[(-x,y) for x,y in L[::-1]])*5+128)],255,cv2.LINE_AA);return im
+def scratches(n=2048,k=520):
+ """fine marks from years of slings, holsters and tailgates, on a picture that tiles"""
+ im=np.zeros((n,n),np.float32);g=np.random.default_rng(8)
+ for i in range(k):
+  x,y=g.random(2)*n;t=g.normal(0,.55)+(np.pi/2 if g.random()<.2 else 0);L=g.exponential(90)+14;c=g.normal(0,.0016);w=1 if g.random()<.86 else 2;v=g.random()**1.6;P=[(x+np.cos(t+c*u)*u,y+np.sin(t+c*u)*u) for u in np.linspace(0,L,7)];
+  for ox in(-n,0,n):
+   for oy in(-n,0,n):
+    Q=np.int32([(p[0]+ox)*8 for p in P]),np.int32([(p[1]+oy)*8 for p in P])
+    if Q[0].max()<0 or Q[1].max()<0 or Q[0].min()>n*8 or Q[1].min()>n*8:continue
+    l=np.zeros_like(im) if 0 else im;cv2.polylines(l,[np.stack(Q,1)],False,float(v),w,cv2.LINE_AA,3)
+ return im[...,None]
 def raster(uv,F,n):
  # which triangle and where in it, for every texel
  A=np.full((n,n),-1,np.int32);T=uv[F]*n
@@ -49,61 +59,83 @@ def grow(im,mask,it=10):
  for _ in range(it):
   m=mask.astype(np.float32);s=cv2.blur(im*m[...,None],(3,3)).reshape(im.shape);c=cv2.blur(m,(3,3));n=(c>0)&~mask;im[n]=(s/np.maximum(c,1e-6)[...,None])[n];mask=mask|n
  return im
-def gun(kind,G,n=1024):
- base=G[''];groups=[]
- for m in G:
-  for key,(P,N) in G[m].items():
-   P=np.array(P,np.float64).reshape(-1,3);N=np.array(N,np.float64).reshape(-1,3);b=0
-   if m:b=len(base[key][0])//3 if key in base else 0
-   if len(P)>b:
-    # attachments only ever add pieces; a merged list can interleave, so match by what is new
-    if m and key in base:
-     old=set(map(tuple,np.round(np.array(base[key][0]).reshape(-1,9),5)));T=np.round(P.reshape(-1,9),5);k=np.array([tuple(t) not in old for t in T]);P,N=P.reshape(-1,3,3)[k].reshape(-1,3),N.reshape(-1,3,3)[k].reshape(-1,3)
-    if len(P):groups.append((m,*key.split('|'),P,N))
- V=np.concatenate([g[3] for g in groups]);NN=np.concatenate([g[4] for g in groups]);NN/=np.linalg.norm(NN,axis=1,keepdims=True)+1e-9;gi=np.concatenate([np.full(len(g[3])//3,i) for i,g in enumerate(groups)]);F=np.arange(len(V)).reshape(-1,3)
- ar=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1);ok=ar>1e-12;F=F[ok];gi=gi[ok]
- # weld by place, normal and group so the unwrapper sees whole pieces
- key=np.concatenate([np.round(V*2e5),np.round(NN*60),np.repeat(np.concatenate([np.full(len(g[3])//3,i) for i,g in enumerate(groups)]),3)[:,None]],1);_,first,inv=np.unique(key,axis=0,return_index=True,return_inverse=True);inv=inv.ravel();V2,N2=V[first],NN[first];F2=inv[F];g2=(F2[:,0]!=F2[:,1])&(F2[:,1]!=F2[:,2])&(F2[:,0]!=F2[:,2]);F2=F2[g2];gi=gi[g2]
- at=xatlas.Atlas();at.add_mesh(V2.astype(np.float32),F2.astype(np.uint32),N2.astype(np.float32));co=xatlas.ChartOptions();co.max_iterations=2;co.normal_seam_weight=2.;po=xatlas.PackOptions();po.padding=3;po.resolution=n;po.bruteForce=False;at.generate(co,po);vm,F3,uv=at[0]
- P3,N3=V2[vm],N2[vm];print(kind,'tris',len(F3),'verts',len(vm),'charts',at.chart_count,'used %.2f'%at.utilization,'pages',at.atlas_count,at.width,at.height,flush=True)
- y,x,t,B=raster(uv.astype(np.float64),F3,n);P=(P3[F3[t]]*B[...,None]).sum(1);N=(N3[F3[t]]*B[...,None]).sum(1);N/=np.linalg.norm(N,axis=1,keepdims=True);g=gi[t]
- # the gaps go dark, the edges go bright. Moving parts and attachments are left out of each other's shadow
- bf=np.array([groups[i][0]=='' for i in gi]);M=trimesh.Trimesh(P3,F3[bf],process=False);from trimesh.ray.ray_pyembree import RayMeshIntersector as RI;R=RI(M,scale_to_box=False);R2=RI(trimesh.Trimesh(P3,F3,process=False),scale_to_box=False);ao=np.zeros(len(P));ed=np.zeros(len(P));K=28
- import embreex
+def gun(kind,n=2048):
+ import armoury;from gunkit import split;from scipy.spatial import cKDTree;import time;t0=time.time();rng_=np.random.default_rng(5)
+ GN=getattr(armoury,kind)();groups=[('',)+p for p in GN.P]
+ for m,L in armoury.attach(kind,GN).items():groups+=[(m,p,mt,s,1.) for p,mt,s in L]
+ VV=[split(g[3]) for g in groups];kk=[g[4]*(.55 if (v[0][:,2].min()>.055) else 1) for g,v in zip(groups,VV)]
+ V=np.concatenate([v[0] for v in VV]);NN=np.concatenate([v[1] for v in VV]);gv=np.concatenate([np.full(len(v[0]),i) for i,v in enumerate(VV)]);F=np.arange(len(V)).reshape(-1,3)
+ key=np.concatenate([np.round(V*1e6),np.round(NN*60),gv[:,None]],1);_,first,inv=np.unique(key,axis=0,return_index=True,return_inverse=True);inv=inv.ravel();V2,N2,g2=V[first],NN[first],gv[first];F2=inv[F];q=(F2[:,0]!=F2[:,1])&(F2[:,1]!=F2[:,2])&(F2[:,0]!=F2[:,2]);F2=F2[q]
+ # more of the picture for what sits close to your eye: the unwrapper is shown those pieces enlarged, each standing clear of the others
+ kv=np.array(kk)[g2][:,None];off=np.stack([g2*3.,g2*0,g2*0],1);at=xatlas.Atlas();at.add_mesh((V2*kv+off).astype(np.float32),F2.astype(np.uint32),N2.astype(np.float32));co=xatlas.ChartOptions();co.max_iterations=2;co.normal_seam_weight=2.;po=xatlas.PackOptions();po.padding=4;po.resolution=n;po.bruteForce=False;at.generate(co,po);vm,F3,uv=at[0];pg=at.atlas_count
+ if pg>1 or max(at.width,at.height)!=n:
+  # pack it again at whatever density just fits one sheet
+  lo,hi=100.,40000.
+  at=xatlas.Atlas();at.add_mesh((V2*kv+off).astype(np.float32),F2.astype(np.uint32),N2.astype(np.float32));at.generate(co,po);lo=at.texels_per_unit*.4;hi=at.texels_per_unit*1.3;best=None
+  for _ in range(7):
+   mid=(lo+hi)/2;po.texels_per_unit=mid;at=xatlas.Atlas();at.add_mesh((V2*kv+off).astype(np.float32),F2.astype(np.uint32),N2.astype(np.float32));at.generate(co,po)
+   if at.atlas_count==1 and max(at.width,at.height)<=n:lo=mid;best=(at[0],at.width,at.height,at.chart_count,at.utilization)
+   else:hi=mid
+  (vm,F3,uv),w_,h_,cc,ut=best;uv=uv*np.array([w_,h_])/max(w_,h_)
+ else:cc,ut=at.chart_count,at.utilization
+ P3,N3,g3=V2[vm],N2[vm],g2[vm];gi=g3[F3[:,0]];print(kind,'tris',len(F3),'verts',len(vm),'charts',cc,'used %.2f'%ut,'%.0fs'%(time.time()-t0),flush=True)
+ uv=uv.astype(np.float64);y,x,t,B=raster(uv,F3,n);P=(P3[F3[t]]*B[...,None]).sum(1);N=(N3[F3[t]]*B[...,None]).sum(1);N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9;g=gi[t]
+ # which way the picture runs across the surface
+ e1,e2=P3[F3[:,1]]-P3[F3[:,0]],P3[F3[:,2]]-P3[F3[:,0]];u1,u2=uv[F3[:,1]]-uv[F3[:,0]],uv[F3[:,2]]-uv[F3[:,0]];dt=u1[:,0]*u2[:,1]-u2[:,0]*u1[:,1];dt=np.where(np.abs(dt)<1e-14,1e-14,dt)[:,None];TU=(e1*u2[:,1:]-e2*u1[:,1:])/dt;TV=(e2*u1[:,:1]-e1*u2[:,:1])/dt
+ tu,tv=TU[t],TV[t];tu=tu-N*(tu*N).sum(1,keepdims=True);tv=tv-N*(tv*N).sum(1,keepdims=True);tu/=np.linalg.norm(tu,axis=1,keepdims=True)+1e-12;tv/=np.linalg.norm(tv,axis=1,keepdims=True)+1e-12
+ # every edge is really a small radius. Average the surface around each texel: the normal rolls over the corner, and which side the
+ # neighbours fall on says whether it is an edge that wears or a corner that collects dirt
+ A=np.linalg.norm(np.cross(e1,e2),axis=1);M_=int(2.6e6);ft=rng_.choice(len(F3),M_,p=A/A.sum());r1,r2=rng_.random((2,M_));s1=np.sqrt(r1);W=np.stack([1-s1,s1*(1-r2),s1*r2],1);SP=(P3[F3[ft]]*W[...,None]).sum(1);SN=(N3[F3[ft]]*W[...,None]).sum(1);SN/=np.linalg.norm(SN,axis=1,keepdims=True)+1e-9;Z=lambda p,i:p+np.stack([i*7.,i*0,i*0],1);tr=cKDTree(Z(SP,gi[ft]),balanced_tree=False,compact_nodes=False);NB=np.zeros_like(N);ed=np.zeros(len(P),np.float32);R_=.00085
+ for a in range(0,len(P),400000):
+  s=slice(a,a+400000);dd,ii=tr.query(Z(P[s],g[s]),k=14,distance_upper_bound=R_,workers=-1);ok=ii<M_;ii=np.where(ok,ii,0);w=np.where(ok,(1-(np.where(ok,dd,0)/R_)**2)**2,0);sn=SN[ii];w=w*((sn*N[s][:,None]).sum(2)>-.05);NB[s]=(sn*w[...,None]).sum(1)+N[s]*.35;ed[s]=-(((SP[ii]-P[s][:,None])*N[s][:,None]).sum(2)*w).sum(1)/(w.sum(1)+.35)/R_
+ NB/=np.linalg.norm(NB,axis=1,keepdims=True)+1e-9;cv=np.clip(ed*4.2,0,1);cc_=np.clip(-ed*5,0,1)
+ # shadow in the gaps, from the closed gun. Attachments are left out of it. Every second texel is enough
+ bf=np.array([groups[i][0]=='' for i in gi]);from trimesh.ray.ray_pyembree import RayMeshIntersector as RI;R=RI(trimesh.Trimesh(P3,F3[bf],process=False),scale_to_box=False);h=np.nonzero((x%2==0)&(y%2==0))[0];ao=np.zeros(len(h));K=36
  for _ in range(K):
-  d=dirs(N,1);L,ri,_t=R.intersects_location(P+N*2e-4,d,multiple_hits=False);dist=np.linalg.norm(L-(P[ri]+N[ri]*2e-4),axis=1);ao[ri]+=np.exp(-dist/.022)
- for _ in range(14):
-  d=dirs(-N,1);L,ri,_t=R2.intersects_location(P-N*5e-5,d,multiple_hits=False);dist=np.linalg.norm(L-P[ri],axis=1);turn_=np.abs((R2.mesh.face_normals[_t]*N[ri]).sum(1));ed[ri]+=(dist<.0021)&(turn_<.80)# a corner, not just a thin wall
- ao=1-np.clip(ao/K,0,1);ed=ed/14
- mats=[groups[i][2] for i in range(len(groups))];col=np.zeros((len(P),3),np.float32);ro=np.zeros(len(P),np.float32);me=ro.copy();hgt=ro.copy();sc=tri(lum('metal_plate_02'),P,N,7.)[:,0];s2=tri(lum('blue_metal_plate'),P,N,5.)[:,0];n1=fbm(P,60,4,1);n2=fbm(P,420,3,2);n3=fbm(P*np.array([1,1,.12]),900,2,3);gr=fbm(P,22,4,4)
- scr=sm(.80,.86,fbm(P@np.array([[1,.3,0],[0,1,.2],[.1,0,.05]]),700,2,6))
+  L,ri,_t=R.intersects_location(P[h]+N[h]*1.5e-4,dirs(N[h],1),multiple_hits=False);dist=np.linalg.norm(L-P[h][ri],axis=1);np.add.at(ao,ri,.55*np.exp(-dist/.030)+.45*np.exp(-dist/.006))
+ ao=1-np.clip(ao/K,0,1);im=np.zeros((n//2,n//2,1),np.float32);mk=np.zeros((n//2,n//2),bool);im[y[h]//2,x[h]//2,0]=ao;mk[y[h]//2,x[h]//2]=1;im=grow(im,mk,8)[...,0];im=cv2.bilateralFilter(im,5,.12,1.6);ao=im[np.minimum(y//2,n//2-1),np.minimum(x//2,n//2-1)]
+ print('  baked %.0fs'%(time.time()-t0),flush=True)
+ mats=[q[2] for q in groups];col=np.zeros((len(P),3),np.float32);ro=np.zeros(len(P),np.float32);me=ro.copy();hgt=ro.copy();sc=tri(lum('metal_plate_02'),P,N,7.)[:,0];s2=tri(lum('blue_metal_plate'),P,N,5.)[:,0];n1=fbm(P,60,4,1);n2=fbm(P,420,3,2);nb=fbm(P*np.array([1,1,.035]),2600,2,3);gr=fbm(P,22,4,4);oil=fbm(P,34,3,11);gn=vn3(P,3400,9);SC=scratches();sk=np.clip(tri(SC,P,N,6.1)[:,0]*1.2,0,1);sk2=np.clip(tri(SC,P+.37,N,2.6)[:,0]*1.2,0,1)
  for i,m in enumerate(mats):
   k=g==i
   if not k.any():continue
-  c,r,mt,w,ty=MT[m];c=hx(c)**2.2;q=k;wear=np.clip(sm(.30,.62,ed[q]+(n1[q]-.5)*.62+(n2[q]-.5)*.22)*w*.85,0,1);C=np.repeat(c[None],q.sum(),0);var=(.80+.40*n1[q])*(.86+.28*np.clip(sc[q],.6,1.4)-.14)
-  if ty=='m':
-   C=C*var[:,None];bare=np.array([.44,.45,.47])*(.75+.5*n3[q])[:,None];C=C*(1-wear[:,None])+bare*wear[:,None];sk=scr[q]*.30*(w>.2);C=C*(1-sk[:,None])+bare*sk[:,None]*.8;ro[q]=np.clip(r+(n1[q]-.5)*.30+(1-np.clip(s2[q],.6,1.4))*.25-.10*wear+.12*sk,.14,.95);me[q]=np.clip(mt+wear*.3,0,1);hgt[q]=n2[q]*.10+n3[q]*.10-sk*.5
+  c,r,mt,w,ty=MT[m];c=hx(c)**2.2;C=np.repeat(c[None],k.sum(),0);e=cv[k];nn=(n1[k]-.5)*1.05+(n2[k]-.5)*.55;wear=np.clip(sm(.62,1.02,e*(.62+.30*w)+(nn*.95+(gr[k]-.52)*1.5)*(e>.10))*(.35+.65*w),0,1);var=(.86+.28*n1[k])*(.90+.20*np.clip(sc[k],.6,1.4)-.10);S=np.clip(sk[k]*.8+sk2[k]*.5,0,1)*(gr[k]>.42)
+  if ty in'mab':
+   C=C*var[:,None];bare=np.array([.50,.51,.53])*(.78+.44*nb[k])[:,None];
+   if ty=='b':C=C*(.80+.40*nb[k])[:,None];wear=wear*.5
+   C=C*(1-wear[:,None])+bare*wear[:,None];q=S*(.55 if ty!='b' else .30)*(w>.0);C=C*(1-q[:,None])+bare*q[:,None]*.75
+   ro[k]=np.clip(r+(n1[k]-.5)*.18+(1-np.clip(s2[k],.6,1.4))*.22+(oil[k]-.5)*.30-.12*wear+(gn[k]-.5)*(.10 if ty=='a' else .04),.16,.92);me[k]=np.clip(mt+wear*.45+q*.4,0,1);hgt[k]=(gn[k]-.5)*(.17 if ty=='a' else .05)+(nb[k]*.24 if ty=='b' else 0)-S*.9
   else:
-   C=C*var[:,None]*1.0;pale=C*2.6+.02;C=C*(1-wear[:,None]*.8)+pale*wear[:,None]*.8;ro[q]=np.clip(r+(n1[q]-.5)*.22-.18*wear,.25,.98);me[q]=0
-   if ty=='g':
-    f=2*np.pi/.0021;a,b=P[q,2]+P[q,1],P[q,2]-P[q,1];d=np.clip(np.sin(a*f)*np.sin(b*f)*1.6,-.6,1);hgt[q]=d*.9;C*=(.72+.38*np.clip(d+.3,0,1))[:,None]
-   elif ty=='p':hgt[q]=(vn3(P[q],2600,9)-.5)*.55
-   else:hgt[q]=(vn3(P[q],1500,9)-.5)*.6
-  col[q]=C
- # engraving, both sides
- for txt,a,yy,h in SAY[kind]:
-  s=60;(w,hh),bl=cv2.getTextSize(txt,cv2.FONT_HERSHEY_DUPLEX,2,4);im=np.zeros((hh+30,w+30),np.uint8);cv2.putText(im,txt,(15,hh+15),cv2.FONT_HERSHEY_DUPLEX,2,255,4,cv2.LINE_AA);W=h*im.shape[1]/im.shape[0]
+   C=C*var[:,None];pale=C*1.9+.012;C=C*(1-wear[:,None]*.75)+pale*wear[:,None]*.75;q=S*.35;C=C*(1-q[:,None])+pale*1.2*q[:,None];ro[k]=np.clip(r+(n1[k]-.5)*.16+(oil[k]-.5)*.26-.16*wear,.26,.98);me[k]=0;hgt[k]=-S*.6
+   if ty=='c':# paint over metal: it chips to the bare stuff on the corners
+    ch=sm(.80,.92,e*.85+(nn*.9+(gr[k]-.52)*1.6)*(e>.12))*w;C=C*(1-ch[:,None])+np.array([.30,.31,.32])*ch[:,None];me[k]=ch*.9;ro[k]=ro[k]*(1-ch)+.36*ch;hgt[k]+=(gn[k]-.5)*.20-ch*.8
+   elif ty=='g':# stippling: raised points in a staggered grid
+    f=2*np.pi/.0019;ax_=np.abs(N[k,0])>np.abs(N[k,2]);a=np.where(ax_,P[k,2],P[k,0]);b=P[k,1];d_=np.clip(np.sin((a+b)*f)*np.sin((a-b)*f)*1.7,-.5,1);hgt[k]+=d_*1.5;C*=(.70+.42*np.clip(d_+.3,0,1))[:,None]
+   elif ty=='p':hgt[k]+=(gn[k]-.5)*.55
+   elif ty=='r':hgt[k]+=(vn3(P[k],1700,9)-.5)*.8
+   elif ty=='s':hgt[k]+=np.sin(P[k,1]*0)*0;C*=(.88+.24*nb[k])[:,None]
+  col[k]=C
+ # markings, cut in and filled with paint, on both sides
+ J=[(q,None) for q in GN.say]
+ if kind in LEAF:J.append((('',)+LEAF[kind]+('w',),leafpic()))
+ for(txt,a,yy,h_,ink),im in J:
+  if im is None:(w,hh),bl=cv2.getTextSize(txt,cv2.FONT_HERSHEY_DUPLEX,3,6);im=np.zeros((hh+44,w+44),np.uint8);cv2.putText(im,txt,(22,hh+22),cv2.FONT_HERSHEY_DUPLEX,3,255,6,cv2.LINE_AA)
+  W=h_*im.shape[1]/im.shape[0]
   for sd in(-1,1):
-   u=((-P[:,2]-a)/W) if sd>0 else 1-((-P[:,2]-a)/W);u=u if sd>0 else u;v=1-(P[:,1]-yy)/h;k=(N[:,0]*sd>.85)&(u>0)&(u<1)&(v>0)&(v<1);z=im[(v[k]*(im.shape[0]-1)).astype(int),(u[k]*(im.shape[1]-1)).astype(int)]/255.;col[k]=col[k]*(1-z[:,None])+np.array([.36,.37,.36])*z[:,None]*(.55+.45*n1[k])[:,None];hgt[k]-=z*1.2;ro[k]=ro[k]*(1-z)+.6*z
- dust=sm(.62,.30,ao)*sm(.35,.65,gr)*.55;col=col*(.10+.90*ao[:,None]**1.25);col=col*(1-dust[:,None]*.5)+np.array([.075,.062,.048])*dust[:,None]*.5;ro=np.clip(ro+dust*.35,.1,1);me=me*(1-dust*.6)
+   u=((-P[:,2]-a)/W) if sd>0 else 1-((-P[:,2]-a)/W);v=1-(P[:,1]-yy)/h_;k=np.nonzero((N[:,0]*sd>.85)&(u>0)&(u<1)&(v>0)&(v<1)&(ao>.30))[0]
+   if not len(k):continue
+   fy,fx=v[k]*(im.shape[0]-1),u[k]*(im.shape[1]-1);z=cv2.remap(im,fx.astype(np.float32).reshape(-1,1)[:30000*1000],fy.astype(np.float32).reshape(-1,1),cv2.INTER_LINEAR)[:,0]/255. if len(k)<32000 else im[fy.astype(int),fx.astype(int)]/255.
+   z=z*(.62+.38*sm(.25,.55,n1[k]))*(1-S_(sk,k));col[k]=col[k]*(1-z[:,None])+np.array(INK[ink])*z[:,None]*(.65+.35*n1[k])[:,None];hgt[k]-=z*1.6;ro[k]=ro[k]*(1-z)+.62*z;me[k]*=1-z
+ dust=np.clip(sm(.66,.30,ao)*.8+cc_*.8,0,1)*sm(.30,.62,gr)*.55;col=col*(.22+.78*ao[:,None]**1.15);col=col*(1-dust[:,None]*.55)+np.array([.060,.051,.040])*dust[:,None]*.55;ro=np.clip(ro+dust*.35,.1,1);me=me*(1-dust*.6)
  mask=np.zeros((n,n),bool);mask[y,x]=1;Cx=np.zeros((n,n,3),np.float32);Cx[y,x]=np.clip(col,0,1)**(1/2.2);Rx=np.zeros((n,n,3),np.float32);Rx[y,x]=np.stack([ao,ro,me],1);H=np.zeros((n,n,1),np.float32);H[y,x,0]=hgt;Cx,Rx,H=grow(Cx,mask),grow(Rx,mask),grow(H,mask)[...,0]
- # relief: slope in texture space, in the frame the renderer rebuilds from the unwrap
- gx=(np.roll(H,-1,1)-np.roll(H,1,1))*.55;gy=(np.roll(H,1,0)-np.roll(H,-1,0))*.55;l=np.sqrt(gx*gx+gy*gy+1);u8=lambda a:(np.clip(a,0,1)*255+.5).astype(np.uint8);one=np.ones((n,n))
- fig=dict(map=ktx(u8(np.dstack([Cx,one])),'colour'),orm=ktx(cv2.resize(u8(np.dstack([Rx,one])),(n//2,n//2),interpolation=cv2.INTER_AREA),'linear'),nrm=ktx(u8(np.dstack([-gx/l*.5+.5]*3+[-gy/l*.5+.5])),'relief'),parts={})
- for m in G:
+ # relief: the rolled edges and the fine height together, in the frame the renderer rebuilds from the unwrap
+ z=np.maximum((NB*N).sum(1),.25);BN=np.zeros((n,n,2),np.float32);BN[y,x,0]=(NB*tu).sum(1)/z;BN[y,x,1]=(NB*tv).sum(1)/z;BN=grow(BN,mask);gx=BN[...,0]-(np.roll(H,-1,1)-np.roll(H,1,1))*.42;gy=BN[...,1]-(np.roll(H,-1,0)-np.roll(H,1,0))*.42;l=np.sqrt(gx*gx+gy*gy+1);u8=lambda a:(np.clip(a,0,1)*255+.5).astype(np.uint8);one=np.ones((n,n))
+ X=lambda L:[[q if isinstance(q,str) else round(float(q),5) for q in r] for r in L];fig=dict(map=ktx(u8(np.dstack([Cx,one])),'colour'),orm=ktx(cv2.resize(u8(np.dstack([Rx,one])),(n//2,n//2),interpolation=cv2.INTER_AREA),'linear'),nrm=ktx(u8(np.dstack([gx/l*.5+.5]*3+[-gy/l*.5+.5])),'guns'),meta=dict(GN.meta,lens=X(getattr(GN,'lens',[])),glow=X(getattr(GN,'glow',[])),dot=[round(float(q),5) for q in getattr(GN,'dot',[])]),parts={})
+ for m in('','ext','hollow'):
   for p in sorted({q[1] for q in groups if q[0]==m}):
-   k=np.array([groups[i][0]==m and groups[i][1]==p for i in gi]);u,iv=np.unique(F3[k],return_inverse=True);assert len(u)<65536;e=float(np.abs(P3[u]).max());fig['parts'][p+('+'+m if m else '')]=dict(n=len(u),ext=e,p=b64(np.round(P3[u]/e*32767).astype('<i2')),nr=b64(np.round(N3[u]*127).astype(np.int8)),t=b64(np.round(np.clip(uv[u],0,1)*65535).astype('<u2')),i=b64(iv.reshape(-1).astype('<u2')))
- cv2.imwrite(f'/tmp/arm_{kind}.png',u8(Cx)[...,::-1]);return fig
+   k=np.array([groups[i][0]==m and groups[i][1]==p for i in gi]);u,iv=np.unique(F3[k],return_inverse=True);assert len(u)<65536,(kind,p,len(u));e=float(np.abs(P3[u]).max());fig['parts'][p+('+'+m if m else '')]=dict(n=len(u),ext=e,p=b64(np.round(P3[u]/e*32767).astype('<i2')),nr=b64(np.round(N3[u]*127).astype(np.int8)),t=b64(np.round(np.clip(uv[u],0,1)*65535).astype('<u2')),i=b64(iv.reshape(-1).astype('<u2')))
+ cv2.imwrite(f'/tmp/arm_{kind}.png',u8(Cx)[...,::-1]);cv2.imwrite(f'/tmp/arm_{kind}_n.png',u8(np.dstack([gx/l*.5+.5,gy/l*.5+.5,1/l])));print('  done %.0fs'%(time.time()-t0),flush=True);return fig
+S_=lambda s,k:s[k]*.6
 def model(k,fit,n=1024,tri_=None):
  d=f'{PH}/m/{k}/';j=json.load(open(d+k+'.gltf'));bf=open(d+j['buffers'][0]['uri'],'rb').read();acc=lambda i:(lambda a,v:np.frombuffer(bf,{5126:np.float32,5123:np.uint16,5125:np.uint32}[a['componentType']],a['count']*{'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4}[a['type']],v.get('byteOffset',0)+a.get('byteOffset',0)).reshape(a['count'],-1))(j['accessors'][i],j['bufferViews'][j['accessors'][i]['bufferView']])
  p=j['meshes'][0]['primitives'][0];P,N,T,F=acc(p['attributes']['POSITION']).astype(float),acc(p['attributes']['NORMAL']).astype(float),acc(p['attributes']['TEXCOORD_0']),acc(p['indices']).reshape(-1,3);P,N=fit(P,N);img=lambda s:cv2.cvtColor(cv2.imread(f'{d}textures/{k}_{s}_1k.jpg'),cv2.COLOR_BGR2RGB);A=lambda a:np.dstack([a,np.full(a.shape[:2],255,np.uint8)]);nr=img('nor_gl');e=float(np.abs(P).max());print(k,len(P),'verts',P.min(0).round(3),P.max(0).round(3))
@@ -112,6 +144,6 @@ def turn(a,dy,s=1):
  c,q=np.cos(a),np.sin(a);R=np.array([[c,0,q],[0,1,0],[-q,0,c]]);return lambda P,N:((P@R.T)*s+[0,dy,0],N@R.T)
 ALL=dict(katana=lambda:model('antique_katana_01',turn(np.pi/2,.105,1.10)),axe=lambda:model('wooden_axe_02',turn(np.pi/2,.10,1.32)))
 if __name__=='__main__':
- want=sys.argv[1:] or ['pistol','shotgun','smg','sniper','rifle','katana','axe'];D=json.load(open(OUT)) if os.path.exists(OUT) else {};G=dump() if any(w not in ALL for w in want) else None
- for w in want:D[w]=ALL[w]() if w in ALL else gun(w,G[w]);json.dump(D,open(OUT,'w'),separators=(',',':'))
+ want=sys.argv[1:] or ['pistol','shotgun','smg','sniper','rifle','katana','axe'];D=json.load(open(OUT)) if os.path.exists(OUT) else {}
+ for w in want:D[w]=ALL[w]() if w in ALL else gun(w);json.dump(D,open(OUT,'w'),separators=(',',':'))
  print('%.2f MB'%(os.path.getsize(OUT)/1e6))

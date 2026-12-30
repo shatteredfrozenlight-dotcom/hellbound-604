@@ -66,7 +66,9 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/main.js` | Game loop, player, combat, levels, menus, HUD, sound |
 | `src/data.js` | All the numbers: weapons, combo steps, abilities, upgrades, enemies |
 | `src/clip.js` | The 10-second clip recorder: rolling video and sound store, MP4 on tap |
-| `src/guns.js` | The five firearms and their moving parts |
+| `src/guns.js` | Puts the five firearms together: moving parts, glass, what glows |
+| `tools/armoury.py`, `tools/gunkit.py` | The guns' shapes: real solids cut and bevelled with Blender (`bpy`) and `manifold3d`. `tools/armoury_preview.py <name>` draws one |
+| `src/optics.js` | Coated glass for the sights, and what you see when you look through it |
 | `src/actors.js` | Blades, the bear, ice, shards, tracers and the blade trail |
 | `src/rig.js` | Characters: skinning, poses, the skin and cloth material, zombies, bosses |
 | `src/figs.js` | Unpacks the models and their textures |
@@ -85,7 +87,7 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `android/` | The app shell: a full-screen WebView, plus `Lan.java`, which finds nearby phones over Wi-Fi |
 | `tools/people.py` | Builds the characters into `src/people.json` |
 | `src/city.js` | Walls, windows, shopfronts and cars: materials worked out per pixel from sizes in metres |
-| `src/arms.js`, `tools/arms.py` | Finished weapons: unwraps the guns from `src/guns.js`, paints wear, grime and engraving, and packs the scanned blades into `src/arms.json`. Needs `trimesh embreex xatlas fast-simplification` |
+| `src/arms.js`, `tools/arms.py` | Finished weapons: unwraps the guns from `tools/armoury.py`, paints wear, grime and engraving, and packs the scanned blades into `src/arms.json`. Needs `trimesh embreex xatlas fast-simplification` |
 | `src/bear.js`, `tools/bear.py` | The spirit bear: sculpted shape in `src/bear.json`, fur grown in layers when drawn |
 | `src/ice.js` | Ice, crystals, splinters and claw marks |
 | `src/powers.js` | Spirit powers, and the abilities that open later: Blizzard, Ice spears, Bear leap |

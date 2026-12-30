@@ -43,6 +43,28 @@ def herosuit(c,h,P,N,L,K):
   dg=K.fbm(P,(9,13,9),4,0,73);b=b*np.array([1.75,1.66,1.42],np.float32);b=K.mix(b,b*np.array([.62,.63,.66],np.float32),K.sm(.52,.56,dg)*.75);b=K.mix(b,b*np.array([1.30,1.28,1.20],np.float32),K.sm(.60,.63,K.fbm(P,(11,16,11),4,0,74))*.6);return np.where(lo[:,None],b,a),np.where(lo,hb,ha)
 def glove(c,h,P,N,ao,L,K,o):
   d=np.linalg.norm(P[:,None]-L['tips'][None],axis=2);t=d.min(1);g=K.sm(.0265,.0285,t);n=K.fbm(P,80,4,1,51);b=K.hx('#1a1b1e')*(.8+.6*n)[:,None];e=K.sm(.0045,.0,np.abs(t-.0290));b=K.mix(b,np.array([.03,.03,.03],np.float32),e*.8);ed=K.sm(.6,.85,K.fbm(P,60,3,0,52));b=K.mix(b,b*1.8,ed*.4);return K.mix(c,b.astype(np.float32),g),np.where(g>.5,.62+(n-.6)*.3,h)
+def fieldsleeve(c,h,P,N,L,K):
+  """a combat shirt's sleeve: rip-stop cloth in the coat's colour, a doubled seam along it, a reinforced elbow"""
+  a,ha=herosuit(c,h,P,N,L,K);l=lum_(a);l=np.clip(l/np.maximum(np.median(l),.02),.6,1.35);J=L['J'];n=K.fbm(P,42,4,1,81);tw=np.sin(P[:,0]*2600+P[:,1]*2600)*.5+.5;g=np.maximum((np.sin(P[:,1]*2*np.pi/.0062)>.93),(np.sin((P[:,0]+P[:,2])*2*np.pi/.0062)>.93)).astype(np.float32);b=.43*l**.6*(.74+.42*n)*(.90+.14*tw)*(1+.16*g);e=np.minimum(np.linalg.norm(P-J['elL'],axis=1),np.linalg.norm(P-J['elR'],axis=1));p_=K.sm(.088,.085,e);b=b*(1-.28*p_);q=np.exp(-((e-.086)/.0012)**2);b=b*(1-.5*q);w=K.sm(.60,.84,K.fbm(P,30,4,0,82));b=b*(1+.35*w);return np.repeat(b[:,None],3,1).astype(np.float32),(.5+.045*(tw-.5)+.05*g+.08*p_-.25*q+(K.fbm(P,(26,60,26),3,1,83)-.6)*.42).astype(np.float32)
+def tacglove(c,h,P,N,ao,L,K,o):
+  """whole-hand shooting gloves: knit back, grained leather palm and fingertips, moulded guards on the fingers, stitched seams"""
+  n=len(P);best=np.full(n,9.);S=np.zeros(n);T=np.ones(n);sd=np.zeros(n);fi=np.zeros(n,int);jd=np.full(n,9.)
+  for i,(j,ax,bk) in enumerate(L['fing']):
+    a=0
+    for k in range(3):
+      p,q=j[k],j[k+1];l=np.linalg.norm(q-p);u=(q-p)/l;b=bk-u*(bk@u);b/=np.linalg.norm(b);t=((P-p)@u).clip(0 if k else -.004,l+.012*(k==2));d=np.linalg.norm(P-p-t[:,None]*u,axis=1);m=d<best;best=np.where(m,d,best);S=np.where(m,a+t,S);sd=np.where(m,N@b,sd);fi=np.where(m,i,fi);T=np.where(m,t/l,T);e=np.abs(a+t-a);jd=np.where(m,np.where(k>0,t,9.),jd);jd=np.where(m,np.minimum(jd,np.where(k<2,l-t,9.)),jd);a+=l
+  tot=np.array([sum(np.linalg.norm(j[k+1]-j[k]) for k in range(3)) for j,_,_ in L['fing']])[fi];on=K.sm(.017,.0145,best)*K.sm(.004,.010,S);thumb=fi%5==0
+  # which side is the palm: it looks the way the fingers' insides do
+  bk=np.stack([f[2] for f in L['fing']]);B_=np.where((P[:,0]>0)[:,None],bk[6:10].mean(0),bk[1:5].mean(0)) if np.mean([f[0][0][0] for f in L['fing'][5:]])>0 else np.where((P[:,0]>0)[:,None],bk[1:5].mean(0),bk[6:10].mean(0));back=(N*B_).sum(1);bs=np.where(on>.5,sd,back)
+  n1=K.fbm(P,70,4,1,51);n2=K.fbm(P,330,3,0,52);kn=np.sin(P[:,0]*3600)*np.sin(P[:,1]*3600+P[:,2]*3600);knit=K.hx('#363a3d')*(.74+.30*n1+.16*kn)[:,None];lea=K.hx('#242220')*(.66+.55*n1+.28*n2)[:,None];w=K.sm(-.10,.02,bs);col=K.mix(lea,knit,w);H=np.where(w>.5,.55+.035*kn,.50+(n2-.5)*.20)
+  # the seam where knit meets leather, and its thread
+  s_=np.exp(-((bs+.04)/.055)**2);th=(np.abs(bs+.04-.13)<.05)&(np.sin(S*2600+P[:,1]*900)>-.2);col=col*(1-s_*.55)[:,None];H=H-s_*.25;col=np.where(th[:,None],K.hx('#77756b')*(.8+.4*n2)[:,None],col);H=np.where(th,H+.12,H)
+  # folds across each joint, front and back
+  f=np.sin(S*2*np.pi/.0026)*K.sm(.0085,.002,jd)*on;H=H+f*.20*K.sm(.1,.5,np.abs(sd));col=col*(1-.24*np.clip(-f,0,1))[:,None]
+  # moulded guards on the first two bones, leather caps on the tips
+  g=on*K.sm(.40,.50,sd)*K.sm(.0060,.0076,jd)*(S<tot-.030)*(S>.012)*(~thumb);rib=(np.sin(S*2*np.pi/.0056)>.62);col=K.mix(col,K.hx('#1d2022')*(.85+.5*n1)[:,None],g);H=np.where(g>.5,.86-.22*rib,H);e=np.exp(-((g-.5)/.32)**2)*(g>.02);col=col*(1-.45*e)[:,None]
+  tp=on*K.sm(.0245,.0225,tot-S)*K.sm(.62,.40,sd);col=K.mix(col,lea*1.30,tp);H=np.where(tp>.5,.60+(n2-.5)*.18,H);q=np.exp(-((tot-S-.0238)/.0009)**2)*on;col=col*(1-.6*q)[:,None];H=H-.25*q
+  ed=K.sm(.60,.84,K.fbm(P,46,4,0,53))*(1-.5*w);col=K.mix(col,col*1.7+.012,ed*.45);dt=K.sm(.55,.80,K.fbm(P,24,4,0,54));col=K.mix(col,col*.6+np.array([.075,.062,.045],np.float32)*.6,dt*.45);col=col*(.45+.55*ao)[:,None];return col.astype(np.float32).clip(0,1),H.astype(np.float32)
 JEANS=dict(mul=(1,1,1));BLK=plain('#23252a',2.0);HL='*'
 def parka(c,h,P,N,L,K):
   """the living wear their own colours: baked as pale cloth, and tinted in the game"""
@@ -84,8 +106,13 @@ CAST['cvA']=dict(dead=0,age=.50,mus=.48,wt=.44,ht=.57,t={'~eyebrows-#-inner-up':
 CAST['cvB']=dict(dead=0,g=0,age=.46,mus=.42,wt=.40,ht=.53,t={'~eyebrows-#-inner-up':.35,'*cheek/cheek-bones-incr':.25},skin='young_caucasian_female',wear=[dict(n='male_casualsuit02',paint=softshell,rough=.70,hold=.07,extra=.040),dict(n='shoes03',mul=(.8,.75,.7))],hair='ponytail01',scalp=.25,hairline=0,brow='eyebrow009',lash='eyelashes02',eyes='brown_eye.png',curl=LOOSE,seed=131,hemkeep=.04,ragged=0,hairc='#d8d4cc',hairg=2.6,browc='#7a6450',tone=(1.02,.96,.93),sz=dict(head=(430,560)),near=11500,far=2200)
 
 # what you see of yourself in first person
-CAST['fist']={**CAST['hero'],'atlas':1024,'hsize':1024,'near':11000,'far':0,'arm':dict(tilt=.50,dir=(-.07,-.93,.34)),'hairsz':(40,40),'sz':dict(head=(30,40),hand=(560,300),torso=(40,40)),'extra':[G.knuckles(),G.cuffs()],
- 'wear':[dict(CAST['hero']['wear'][0],size=(760,760),fold=.012),dict(n='shoes03',size=(30,30))]}
+_F={**CAST['hero'],'atlas':1024,'hsize':1024,'near':12500,'far':0,'glove':tacglove,'hairsz':(40,40),'sz':dict(head=(30,40),hand=(640,340),torso=(40,40)),'extra':[G.knuckles(),G.wrist()],
+ 'wear':[dict(CAST['hero']['wear'][0],size=(700,700),fold=.012,rough=.88,paint=fieldsleeve),dict(n='shoes03',size=(30,30))]}
+# closed round a sword or a magazine; the trigger hand; the hand under a handguard; the hand folded over the other one on a pistol
+CAST['fist']={**_F,'arm':dict(tilt=.50,dir=(-.07,-.93,.34),full=1)}
+CAST['hgrip']={**_F,'curl':[(.18,.34,.42),(.30,.66,.34),(1.00,1.12,.62),(1.04,1.14,.66),(1.08,1.12,.70)],'arm':dict(palm=(-.97,0,-.22),idx=(0,.95,-.30),dir=(.26,-.70,.66),round=(3,4,5),full=1)}
+CAST['hhold']={**_F,'curl':[(.05,.16,.22),(.62,.72,.42),(.66,.76,.46),(.70,.78,.50),(.76,.78,.52)],'arm':dict(palm=(-.50,.86,.05),idx=(.60,.39,-.68),dir=(.52,-.40,.76),full=1)}
+CAST['hcup']={**_F,'curl':[(.05,.10,.12),(.80,.86,.46),(.84,.90,.50),(.88,.92,.54),(.92,.90,.56)],'arm':dict(palm=(-.94,.10,-.30),idx=(-.10,.80,-.60),dir=(.36,-.78,.50),full=1)}
 
 # ---------------------------------------------------------------- the bosses
 BIG=dict(dead=0,age=.55,mus=.62,wt=1.0,ht=.62,scale=1.17,skin='middleage_caucasian_male',hemkeep=0,ragged=0,atlas=2048,hsize=2048,q=84,near=42000,far=0,curl=[.35,.5,.5,.55,.6],sz=dict(hand=(300,150),torso=(60,60)))

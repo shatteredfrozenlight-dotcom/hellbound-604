@@ -89,10 +89,10 @@ def fingers(V,curl):
     # the palm is the side the relaxed fingers already lean toward
     if N@(joint(V,'finger3-3.'+S,'tail')-m-(m-w)/np.linalg.norm(m-w)*np.linalg.norm(joint(V,'finger3-3.'+S,'tail')-m))<0:N=-N
     for f in range(1,6):
-      M=np.eye(4);ang=c[f-1] if len(c)==5 else c[0]
+      M=np.eye(4);ang=c[f-1] if len(c)>=5 else c[0]
       for k in(1,2,3):
         b=f'finger{f}-{k}.{S}';h=joint(V,b);t=joint(V,b,'tail');d=(t-h)/np.linalg.norm(t-h)
-        ax=np.cross(d,N if f>1 else nz((m-h)*.8+N*.7));R=np.eye(4);R[:3,:3]=rot(ax,ang*(1,1.15,.8)[k-1]*(1 if f>1 else .55));T=np.eye(4);T[:3,3]=h;Ti=np.eye(4);Ti[:3,3]=-h;M=M@T@R@Ti
+        ax=np.cross(d,N if f>1 else nz((m-h)*.8+N*.7));R=np.eye(4);R[:3,:3]=rot(ax,ang[k-1] if np.ndim(ang) else ang*(1,1.15,.8)[k-1]*(1 if f>1 else .55));T=np.eye(4);T[:3,3]=h;Ti=np.eye(4);Ti[:3,3]=-h;M=M@T@R@Ti
         FJ[b]=M[:3,:3]@h+M[:3,3];FJ[b+'>']=M[:3,:3]@t+M[:3,3]
         ij=np.array([[int(a),b_] for a,b_ in MW.get(b,[])])
         if len(ij):
@@ -307,8 +307,10 @@ def make(name,o):
 def forearm(name,o,parts,WJ,lo,L):
   """the right arm from just above the elbow, closed round a grip that runs up the y axis, seen from your own eyes"""
   S=np.array([-.1,.1,-.1]);j=lambda b:FJ[b]*S-[0,lo,0];e,h=BI['elR'],BI['hR'];wr,el=WJ['hR'],WJ['elR'];kn=[j(f'finger{i}-1.R') for i in(2,3,4,5)];mid=(kn[1]+kn[2])/2
-  Y=nz(kn[0]-kn[3]);Z=wr-mid;Z=nz(Z-Y*(Z@Y));X=np.cross(Y,Z);B=np.stack([X,Y,Z]);c=np.mean([j(f'finger{i}-{k}.R'+t) for i in(2,3,4,5) for k,t in((1,''),(2,''),(3,''),(3,'>'))],0)
-  a=o['arm'];rx=lambda t:np.array([[1,0,0],[0,np.cos(t),-np.sin(t)],[0,np.sin(t),np.cos(t)]]);H=rx(a['tilt'])@B
+  Y=nz(kn[0]-kn[3]);Z=wr-mid;Z=nz(Z-Y*(Z@Y));X=np.cross(Y,Z);B=np.stack([X,Y,Z]);c=np.mean([j(f'finger{i}-{k}.R'+t) for i in(o['arm'].get('round',(2,3,4,5))) for k,t in((1,''),(2,''),(3,''),(3,'>'))],0)
+  a=o['arm'];rx=lambda t:np.array([[1,0,0],[0,np.cos(t),-np.sin(t)],[0,np.sin(t),np.cos(t)]]);H=rx(a.get('tilt',0))@B
+  if 'palm' in a:# say which way the palm looks and where the first knuckle points
+    X=-nz(np.array(a['palm'],float));Y=np.array(a['idx'],float);Y=nz(Y-X*(Y@X));H=np.stack([X,Y,np.cross(X,Y)],1)@B
   f=nz(el-wr);f1=H@f;tg=nz(np.array(a['dir']));v=np.cross(f1,tg);k=f1@tg;K_=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);Fr=(np.eye(3)+K_+K_@K_/(1+k))@H;out=[]
   for p in parts:
     w=p.W[:,h]+p.W[:,e]+p.W[:,BI['shR']]*(np.linalg.norm(p.P-el,axis=1)<.34);keep=w>.55;Fk=p.F[keep[p.F].all(1)]
@@ -316,6 +318,7 @@ def forearm(name,o,parts,WJ,lo,L):
     u,i=np.unique(Fk,return_inverse=True);p.F=i.reshape(Fk.shape)
     for q in('P','uv','W','N','NH','cav','low','layout'):
       if hasattr(p,q):setattr(p,q,getattr(p,q)[u])
+    if p.name=='hand' and a.get('full'):p.slot=0;p.rough=.90
     p.P0,p.N0=p.P,p.N;hw=(p.W[:,h]/np.maximum(p.W[:,h]+p.W[:,e]+p.W[:,BI['shR']],1e-6))[:,None];hw=np.where(p.W[:,h:h+1]>.98,1,hw)
     Pw=(H@(wr-c));p.P=((H@(p.P-c).T).T)*hw+(Pw+(Fr@(p.P-wr).T).T)*(1-hw);eb=Pw+Fr@(el-wr);t=np.maximum((p.P-eb)@tg,0);p.P=p.P+tg*(t*1.9)[:,None];p.N=nz(((H@p.N.T).T)*hw+((Fr@p.N.T).T)*(1-hw));p.NH=nz(((H@p.NH.T).T)*hw+((Fr@p.NH.T).T)*(1-hw)) if hasattr(p,'NH') else p.N;p.W=np.zeros((len(p.P),17));p.W[:,0]=1;out.append(p)
   return assemble(name,o,out,[['r',None,[0,0,0],[0,0,0]]],L)

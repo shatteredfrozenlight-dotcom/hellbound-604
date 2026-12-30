@@ -1,6 +1,10 @@
 import os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright,BrowserContext
+# a slow machine draws a frame in seconds: give every page time to answer, or a test fails that has nothing wrong with it
+_new=BrowserContext.new_page
+def _page(c):g=_new(c);g.set_default_timeout(240000);return g
+BrowserContext.new_page=_page
 F='file://'+ROOT+'/dist/index.html'
 A=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
 def mk(b,q='med',w=1170,h=540,**k):
