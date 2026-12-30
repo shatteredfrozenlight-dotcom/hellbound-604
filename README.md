@@ -3,7 +3,7 @@
 # Hellbound 604
 
 An open-world zombie shooter set in Vancouver, for Android. A drug called Fold bent the city in half, and its dead still
-stand in the streets, doubled over, until something wakes them. You have a runic sword, five guns and a spectral polar bear.
+stand in the streets, doubled over, until something wakes them. You have a runic sword, eight guns and a spectral polar bear.
 
 **No ads. No accounts. No internet needed.** Play alone, or with friends nearby, phone to phone.
 
@@ -57,7 +57,7 @@ Then ten short chapters carry it on, over a hand-held radio, to Kilo's docks and
 - **A five-hit sword combo.** Every swing throws a wave of your aura, and the finisher splits the street open.
 - **The bear.** When your meter fills, he freezes everything in sight, then claws through it until it shatters.
 - **Champions**: Cinder, Howler, Boilerplate and Shepherd, each with a trick of its own.
-- **Five guns that behave like guns**: bullets drop, slow down and take time to arrive, and police vests stop 9 mm.
+- **Eight guns that behave like guns**: bullets drop, slow down and take time to arrive, and police vests stop 9 mm.
 
 ![The sword combo](docs/combo.jpg)
 
@@ -70,6 +70,9 @@ Then ten short chapters carry it on, over a hand-held radio, to Kilo's docks and
 | Submachine gun | 9 mm | 400 m/s | 2.9 kg | One shot per tap |
 | Sniper rifle | .338 | 900 m/s | 7.3 kg | Bolt action |
 | Service rifle | 5.56 | 920 m/s | 3.9 kg | Fully automatic |
+| Breacher 12 | 12 gauge, nine 00 pellets | 400 m/s | 4.6 kg | One shot per tap, ten-round box |
+| C1 battle rifle | 7.62 | 840 m/s | 4.9 kg | One shot per tap |
+| 40 mm launcher | High-explosive grenade | 62 m/s | 6 kg | Six in a turning drum |
 
 <details><summary>How the guns behave</summary>
 
@@ -78,12 +81,13 @@ Then ten short chapters carry it on, over a hand-held radio, to Kilo's docks and
 - A bullet loses energy in each body it goes through. The sniper rifle passes through several; 9 mm stops in the first.
 - Recoil climbs and partly settles. Heavy guns slow you down, take longer to raise and sway more.
 - Reload with a round still chambered and you carry one extra. Reload from empty and you also have to rack the action.
-  The shotgun loads one shell at a time, and you can fire mid-reload.
+  The pump shotgun and the launcher load one round at a time, and you can fire mid-reload.
+- Grenades fly in an arc and go off on the first thing they touch. They wreck cars, break windows and hurt you too if you stand close.
 - Head hits do three times the damage. Leg hits do less but leave them limping.
 
 Values are typical for each type of gun, and damage is tuned for a game.
 
-![The five guns](docs/guns.jpg)
+![The eight guns](docs/guns.jpg)
 
 </details>
 

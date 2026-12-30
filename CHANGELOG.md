@@ -1,5 +1,13 @@
 # What's new
 
+## 0.34.0
+- **A new hero.** Bigger, older and harder: full beard, hair swept back, claw scars over one eye. He wears a polar bear's hide over a plate carrier, armoured
+  forearms and a claw on a cord. His sword rides across his back when he has a gun in his hands.
+- **Breacher 12.** A semi-automatic 12 gauge with ten rounds in a box magazine.
+- **C1 battle rifle.** 7.62 semi-automatic, walnut and steel, with the scope of the service rifle. One shot, one body.
+- **40 mm launcher.** Six high-explosive grenades in a turning drum. Cars, windows and crowds do not survive it. Stand back.
+- Gun textures are only unpacked when you pick that gun up.
+
 ## 0.33.0
 - **First person rebuilt.** Guns sit closer and bigger, at a natural angle, through their own lens, so they no longer stretch into the distance.
 - **Five new guns.** Every one is modelled again from the ground up: cut slots and rails, screws, levers and pins, a real bolt behind the port, rounds in the
