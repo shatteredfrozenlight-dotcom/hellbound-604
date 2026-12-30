@@ -59,7 +59,7 @@ with sync_playwright() as p:
    for _ in range(n):
     for g in P:g.evaluate("__fb.P.inv=1e9");fr(g,2)
     P[0].wait_for_timeout(25)
-  P[1].evaluate("(()=>{const f=__fb;f.setGun('shotgun');f.P.wep=1;f.P.x+=2})()");rnd(30)
+  P[1].evaluate("(()=>{const f=__fb;f.setGun('shotgun');f.P.wep=1;f.P.x=152;f.P.z=144})()");P[0].evaluate("__fb.P.x=150;__fb.P.z=144");rnd(30)
   P[1].evaluate("__fb.P.sw=0;__fb.P.ammo=5;__fb.P.pitch=-1;__fb.shoot()");s=[0,0,0]
   for _ in range(12):
    P[0].wait_for_timeout(25);r=P[0].evaluate("(()=>{const f=__fb;f.P.inv=1e9;f.frame(.0167);const o=[...f.pl.values()][0];return[f.guns.n.live,o?.h.k.r||0,f.guns.n.holes]})()");s=[max(a,c) for a,c in zip(s,r)]

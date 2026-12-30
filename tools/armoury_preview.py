@@ -21,6 +21,6 @@ if __name__=='__main__':
  D=sys.argv[2] if len(sys.argv)>2 else '.'
  g=getattr(armoury,sys.argv[1])();n=load(g);print('TRIS',n)
  for i,(az,el) in enumerate(((180,12),(0,12),(118,24))):
-  studio(f'{D}/{sys.argv[1]}_{i}.png',az,el,(1500,600),20,1.0)
+  studio(f'{D}/{sys.argv[1]}_{i}.png',az,el,(1500,600),20,max(1.0,2.0 if sys.argv[1]=='pistol' else 1.25 if sys.argv[1] in('smg','rifle') else 1.05))
   for o in list(bpy.context.scene.objects):
    if o.type!='MESH':bpy.data.objects.remove(o)
