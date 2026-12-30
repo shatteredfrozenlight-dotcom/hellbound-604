@@ -91,14 +91,25 @@ BODY.path=`vec2 q=vPq;bool pz=q.y>50.;float nx=smoothstep(26.,6.,vd);vec2 id=pz?
   ${POOL('.90','.66')}
   c*=mix(1.,.56,gW);gR=mix(.80,.44,gW);
   if(vd<(uFine>.5?30.:12.)){float ld=lf*lf*.40;lay(c,lit(p,.43,ld,0.,7.6,.42),gW);if(uFine>.5&&vd<14.)lay(c,lit(p,2.3,.05,12.,4.,.085),gW);}`;
+// the seawall's own surface: smooth dark asphalt, a white line down the middle, walkers by the water and wheels on the land side.
+// vPq: metres along, and metres across from the middle, plus towards the sea
+BODY.way=`vec2 q=vPq;float sd_=1.;c=texture2D(uRC,p*.25).rgb;s=slC(texture2D(uRN,p*.25))*.8;float bike=step(q.y,-.05);c*=(1.15+.55*mc)*mix(vec3(1.55,1.50,1.42),vec3(.98,1.0,1.04),bike);gH=.4;if(ck.r>.02)c*=1.-.6*ck.r*smoothstep(26.,8.,vd)*step(.55,ba);
+  float wn=smoothstep(.30,.62,ck.a*.5+ba*.6);float ln=smoothstep(.075,.05,abs(q.y+.05))+smoothstep(.055,.035,abs(q.y+1.3))*step(fract(q.x/3.),.42)*.9;c=mix(c,q.y>-.6?vec3(.42,.42,.40):vec3(.46,.33,.07),clamp(ln,0.,1.)*wn*.85);
+  float e=q.y>0.?2.75-q.y:q.y+2.6;c=mix(c,vec3(.050,.066,.026)*(.6+.8*ck.a),smoothstep(.16,.02,e+(ck.a-.5)*.2)*.8);
+  ${POOL('.80','.60')}
+  c*=mix(1.,.50,gW);gR=mix(.78,.42,gW);
+  if(vd<(uFine>.5?30.:12.)){float ld=lf*lf*.35+.02;lay(c,lit(p,.43,ld,0.,7.6,.42),gW);if(uFine>.5&&vd<14.)lay(c,lit(p,2.9,.05,12.,4.,.085),gW);}`;
+// bare rock: grey-brown, cracked, ferns and moss where the rain sits
+BODY.cliff=`gn0=inverseTransformDirection(normalize(vNormal),viewMatrix);vec2 u=abs(gn0.x)>abs(gn0.z)?vFW.zy:vFW.xy;vec4 k2=texture2D(uCrk,u*.13);vec3 a=texture2D(uWC,u*.22).rgb,b=texture2D(uWC,u.yx*.71+.3).rgb;float st=fn(vec2(vFW.y*2.6+k2.a*3.,u.x*.35));c=mix(vec3(.155,.145,.130),vec3(.235,.215,.190),st)*(.45+1.7*a.g)*(.55+1.2*b.g);c*=1.-.55*k2.r;s=(vec2(fn(u*3.1),fn(u.yx*2.7+4.))-.5)*.9;gH=.5;
+  float ms=smoothstep(.42,.72,texture2D(uCrk,u*.06+.4).a+gn0.y*.45-.12);c=mix(c,vec3(.050,.070,.022)*(.5+1.2*ck.a),ms*.85);gW=damp*.7;c*=mix(1.,.58,gW);c=mix(c,vec3(.035,.045,.018)*(.6+ck.a),smoothstep(-.7,-1.2,vFW.y)*.85);gR=mix(.92,.5,gW);gMir=0.;`;
 // mown grass, whole right up to its edge
 BODY.lawn=BODY.turf.replace(/float e=[^;]*;if\([^;]*discard;/,'float e=2.4;');
-const PICS={road:{uRC:'roadC',uRN:'roadN',uWear:'wear',uDC:'dirtC',uDN:'dirtN'},walk:{uWC:'walkC',uWN:'walkN'},pave:{uBC:'brickC',uBN:'brickN'},turf:{uTC:'turfC',uTN:'turfN',uDC:'dirtC',uDN:'dirtN'},sand:{uSC:'sandC',uSN:'sandN',uSH:'sandH'},paint:{uRC:'roadC',uRN:'roadN',uWear:'wear'},back:{uDC:'dirtC'}};PICS.lot=PICS.road;PICS.lawn=PICS.turf;PICS.path={uWC:'concC',uWN:'concN'};
+const PICS={road:{uRC:'roadC',uRN:'roadN',uWear:'wear',uDC:'dirtC',uDN:'dirtN'},walk:{uWC:'walkC',uWN:'walkN'},pave:{uBC:'brickC',uBN:'brickN'},turf:{uTC:'turfC',uTN:'turfN',uDC:'dirtC',uDN:'dirtN'},sand:{uSC:'sandC',uSN:'sandN',uSH:'sandH'},paint:{uRC:'roadC',uRN:'roadN',uWear:'wear'},back:{uDC:'dirtC'}};PICS.lot=PICS.road;PICS.lawn=PICS.turf;PICS.path={uWC:'concC',uWN:'concN'};PICS.way={uRC:'roadC',uRN:'roadN'};PICS.cliff={uWC:'concC'};
 const DRIP='vec2 drip(vec2 p,float k){vec2 i=floor(p)+k,h=fract(sin(vec2(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3))))*43758.5),o=fract(p)-.5-(h-.5)*.5;float q=fract(uTm*(.8+h.y*.5)+h.x*7.),d=length(o),r=d-q*.40;return o/max(d,.01)*sin(r*70.)*smoothstep(.07,.0,abs(r))*(1.-q)*step(fract(h.x*13.7),uRn);}';
 // frosty comes first (world.js): it brings the place in the world, the noise and the ice. REF is the mirrored picture of the city
-export function ground(m,kind,REF){const f=m.onBeforeCompile,mir=kind!='back',px={};for(const k in PICS[kind])px[k]={value:GT[PICS[kind][k]]||CT[PICS[kind][k]]};m.customProgramCacheKey=()=>'gr_'+kind;
- m.onBeforeCompile=s=>{f(s);if(kind=='path')s.vertexShader=s.vertexShader.replace('varying vec3 vFW;','varying vec3 vFW;varying vec2 vPq;').replace('vFW=(modelMatrix*fw_).xyz;','vFW=(modelMatrix*fw_).xyz;vPq=uv;');Object.assign(s.uniforms,U,REF,px,pic({uCrk:GT.crack,uBits:GT.bits}));let F=s.fragmentShader;const sw=(a,b)=>{if(!F.includes(a))console.warn('ground patch missing',kind,a.slice(0,40));F=F.replace(a,()=>b)};
-  sw('varying vec3 vFW;',(kind=='path'?'varying vec2 vPq;':'')+'varying vec3 vFW;uniform sampler2D uR;uniform mat4 uRM;uniform float uRefl,uTm,uRn;'+[...new Set(Object.keys(px))].map(k=>`uniform sampler2D ${k};`).join('')+DRIP);
+export function ground(m,kind,REF){const f=m.onBeforeCompile,mir=kind!='back'&&kind!='cliff',px={};for(const k in PICS[kind])px[k]={value:GT[PICS[kind][k]]||CT[PICS[kind][k]]};m.customProgramCacheKey=()=>'gr_'+kind;
+ m.onBeforeCompile=s=>{f(s);if(kind=='path'||kind=='way')s.vertexShader=s.vertexShader.replace('varying vec3 vFW;','varying vec3 vFW;varying vec2 vPq;').replace('vFW=(modelMatrix*fw_).xyz;','vFW=(modelMatrix*fw_).xyz;vPq=uv;');Object.assign(s.uniforms,U,REF,px,pic({uCrk:GT.crack,uBits:GT.bits}));let F=s.fragmentShader;const sw=(a,b)=>{if(!F.includes(a))console.warn('ground patch missing',kind,a.slice(0,40));F=F.replace(a,()=>b)};
+  sw('varying vec3 vFW;',(kind=='path'||kind=='way'?'varying vec2 vPq;':'')+'varying vec3 vFW;uniform sampler2D uR;uniform mat4 uRM;uniform float uRefl,uTm,uRn;'+[...new Set(Object.keys(px))].map(k=>`uniform sampler2D ${k};`).join('')+DRIP);
   F=F.replace(/float fv\(vec2 p\)\{.*\n?/,q=>q+HEAD+'\n');if(!F.includes('float gR,gPud'))console.warn('ground head missing');
   sw('#include <map_fragment>',`{${TOP}${BODY[kind]} gN=normalize(gn0+vec3(-s.x,0.,-s.y)*(1.-gPud)*mix(1.,.6,gW));if(uRn>.01&&vd<14.&&gn0.y>.9){vec2 dr=(drip(p*2.1,1.)+drip(p.yx*3.1+4.,9.))*smoothstep(14.,6.,vd);gN=normalize(gN+vec3(dr.x,0.,dr.y)*mix(.10,.32,gPud));}diffuseColor.rgb=c;}`);
   sw('#include <color_fragment>','');
@@ -145,6 +156,7 @@ export function survey(d){const S=2,w=ceil(d.M0.w/S),h=ceil(d.M0.h/S),X0=d.M0.x0
  const seg=(M,x0,z0,x1,z1,r)=>{const dx=x1-x0,dz=z1-z0,l=dx*dx+dz*dz||1;for(let j=max(0,floor((min(z0,z1)-r-Z0)/S));j<=min(h-1,(max(z0,z1)+r-Z0)/S);j++)for(let i=max(0,floor((min(x0,x1)-r-X0)/S));i<=min(w-1,(max(x0,x1)+r-X0)/S);i++){const x=(i+.5)*S+X0,z=(j+.5)*S+Z0,t=max(0,min(1,((x-x0)*dx+(z-z0)*dz)/l)),q=hypot(x-x0-dx*t,z-z0-dz*t);if(q<M[j*w+i])M[j*w+i]=q}};
  const edges=(p,st,f)=>{let A=0;for(let i=0;i<p.length;i++){const[a,b]=p[i],[c,e]=p[(i+1)%p.length];A+=a*e-c*b}const s=A<0?-1:1;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],l=hypot(b[0]-a[0],b[1]-a[1]);if(l<.05)continue;const k=ceil(l/st),ox=(b[1]-a[1])/l*s,oz=-(b[0]-a[0])/l*s;for(let j=0;j<k;j++)f(a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k,a[0]+(b[0]-a[0])*(j+1)/k,a[1]+(b[1]-a[1])*(j+1)/k,ox,oz)}};
  for(const b of d.BL)for(let i=0;i<b.p.length;i++){const a=b.p[i],q=b.p[(i+1)%b.p.length];seg(K,a[0],a[1],q[0],q[1],9)}
+ if(d.bare){const Q=new Float32Array(n).fill(99);for(const l of d.bare)for(let i=2;i<l.length;i+=2)seg(Q,l[i-2].x,l[i-2].z,l[i].x,l[i].z,4);for(let k=0;k<n;k++)if(Q[k]<3.4)grass[k]=0}
  const shore=[];for(const[list,own]of[[d.land,1],[d.back,0]])for(const p of list)edges(p,8,(a,b,c,e,ox,oz)=>{const x=(a+c)/2,z=(b+e)/2;if(land(x+ox*2.2,z+oz*2.2))return;let bay=0;for(const q of[1.5,3,5]){const k=d.cell(x-ox*q,z-oz*q);if(k>1&&d.BL[k-2].k=='beach')bay=1}seg(bay?A:W,a,b,c,e,bay?40:26);shore.push([a,b,c,e,ox,oz,bay,own])});
  for(const p of d.turf)edges(p,3,(a,b,c,e,ox,oz)=>{if(!at(grass,(a+c)/2+ox*1.6,(b+e)/2+oz*1.6))seg(B,a,b,c,e,5)});
  for(const[x,z,r]of d.trees)for(let j=floor((z-r-Z0)/S);j<=(z+r-Z0)/S;j++)for(let i=floor((x-r-X0)/S);i<=(x+r-X0)/S;i++)if(i>=0&&j>=0&&i<w&&j<h){const q=1-hypot((i+.5)*S+X0-x,(j+.5)*S+Z0-z)/r;if(q>0)L[j*w+i]=1-(1-L[j*w+i])*(1-min(1,q*1.5))}

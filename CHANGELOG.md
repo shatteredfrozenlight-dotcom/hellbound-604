@@ -1,5 +1,13 @@
 # What's new
 
+## 0.32.0
+- **Stanley Park is real ground now.** Its true shoreline, forest, Stanley Park Drive, the causeway, Lost Lagoon, Second and Third Beach, and ten sights
+  to find: Siwash Rock, Prospect Point, Brockton Point lighthouse, the Nine O'Clock Gun, Lumberman's Arch and more.
+- **Walk the whole seawall.** One unbroken path of 6.8 km, from Coal Harbour round the park, past English Bay and Yaletown to Science World. Granite blocks
+  with weed at the tide line, a lane for walkers and one for bikes, benches, lamps and kilometre stones. The menu keeps count of how much you have walked.
+- **The gun fires.** Stand near it and see. It also goes off at nine at night, by your phone's clock.
+- **False Creek has its water back.** The old map had filled it in.
+
 ## 0.31.2
 - **Each city has its own buildings.** Richmond is stucco plazas and warehouses, Burnaby towers and walk-ups, Surrey strip malls, houses and new
   blocks, North Vancouver mid-rises, the Quay and the Shipyards. The old Hastings brick is gone from Richmond, Burnaby and Surrey.

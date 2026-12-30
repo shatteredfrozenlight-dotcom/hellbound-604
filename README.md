@@ -37,6 +37,8 @@ Then ten short chapters carry it on, over a hand-held radio, to Kilo's docks and
 
 ## The city
 
+- **Stanley Park and the whole seawall**: 6.8 km on foot along the real shoreline, from Coal Harbour round the park to Science World, with ten
+  sights to find
 - **Downtown Vancouver from real block outlines**: Gastown and the steam clock, Hastings, Canada Place, the Lions Gate
   Bridge and the North Shore mountains. SkyTrain stations are your fast travel.
 - **Four more cities on their real streets**, each with its own zombies and boss: Richmond around Bridgeport, Burnaby around Metrotown, Surrey around

@@ -106,6 +106,7 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `geo/osm.py`, `geo/cities.py` | Turn OpenStreetMap extracts of the other four cities into `src/cities.json`. `python3 geo/osm.py /tmp/osm *.osm`, then `python3 geo/cities.py /tmp/osm` |
 | `src/reload.js` | One description of a reload (hand, magazine, action, how the gun is held) used by the first-person hands, the body, and co-op players. |
 | `src/film.js`, `src/film.webm` | The opening film: the player with its subtitles, and the finished video. It was drawn in Blender with the game's own characters. The build copies it to `dist/`, and `apk.sh` packs it next to the page. Add `?dev&intro` to the address to see it while developing. |
+| `src/park.js` | Stanley Park and the seawall: granite, path, cliffs, forest, the sights. The land comes from `geo/park.py` as `src/park.json` |
 | `src/local.js` | What each of those cities is built of: houses, walk-ups, plazas, warehouses, malls, offices, and how their blocks are paved |
 | `src/rail.js` | The SkyTrain in those cities: track, columns, train, platforms and roof swept along the real line, and the street-level halls |
 | `src/suburbs.js` | Builds those cities from `src/cities.json`: buildings, parks, parking lots, bridges, landmarks, the North Shore ridge, boss gates |
@@ -174,6 +175,7 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 | `test/areas.py` | A bot clears each area and beats its boss |
 | `test/events.py` | Horde nights, party moments, and an area boss with three linked players |
 | `test/dead.py` | The dead as opponents: crowds, fair attacks, grabs, falls, crawling, climbing, champions, horde nights |
+| `test/seawall.py` | A bot walks all of the seawall, finds every sight, and the walk is remembered |
 | `test/locked.py` | The app asks for no storage permission, the page cannot reach the internet, and only the hand-run publish job may write to the repository |
 | `test/fuzz.py` | Hostile co-op messages and Wi-Fi noise cannot freeze, corrupt or script the game |
 | `test/story.py` | A bot plays all ten story chapters; failing, saving, old saves, replays, radio layout, three linked players, hostile messages. Name parts to run only those: `bot rules coop fuzz` |
