@@ -353,7 +353,7 @@ def _comb(name,r,o,D,flow,length,wd,rng,S=4,rest=.006,rise=.010,size=(420,170),k
   else:w=W(P)
   def pt(p,o,src,P_,N_,ao,L_,K):
     U0=p.at(np.array(p.uv[:,0]));V0=p.at(np.array(p.uv[:,1])).clip(0,1);c=np.floor(U0*20);x=(U0*20)%1;n1=K.fbm(np.stack([U0*20*6.5,V0*1.2,c*3.7],1),1.,2,0,7);n3=K.fbm(np.stack([U0*20*17.,V0*1.0,c*9.1],1),1.,2,0,17);n2=K.fbm(P_,30,2,0,8);s_=.6*n1+.4*n3;e=np.abs(x-.5)*2;a=sm(-.05,.07,s_-(.17+.40*V0**1.6+.20*e**3+.30*sm(.90,1.,V0)))*sm(-.02,.05,V0-.17*n3*(1-e*.4))
-    k=(.42+.95*n3)*(.50+.62*V0**.6)*(.80+.40*n2);g=np.zeros(len(P_)) if not grey else sm(.60,.74,K.fbm(np.stack([U0*20*9.,V0*.3,c*2.3],1),1.,2,0,31))*grey;base=K.hx(o['hairc'])*.30*o.get('hairg',2.4) if o.get('hairc')!='#ffffff' else np.ones(3,np.float32);cc=(k*(.55+.45*ao))[:,None]*(base*(1-g)[:,None]+np.array([1.9,1.9,1.95],np.float32)*g[:,None]);return np.concatenate([cc.clip(0,1),a[:,None]],1).astype(np.float32),(.30+.45*s_).astype(np.float32)
+    k=(.42+.95*n3)*(.50+.62*V0**.6)*(.80+.40*n2);g=np.zeros(len(P_)) if not grey else sm(.60,.74,K.fbm(np.stack([U0*20*9.,V0*.3,c*2.3],1),1.,2,0,31))*grey;base=K.hx(o['hairc'])*.30*o.get('hairg',2.4) if o.get('hairc')!='#ffffff' else np.full(3,.56,np.float32);cc=(k*(.55+.45*ao))[:,None]*(base*(1-g)[:,None]+np.array([1.15,1.15,1.2],np.float32)*g[:,None]);return np.concatenate([cc.clip(0,1),a[:,None]],1).astype(np.float32),(.30+.45*s_).astype(np.float32)
   print('     +',name,n,'locks',len(P),'v',len(F),'t');q=K.Part(name,P,F.astype(int),U,None,w,3,size,N=N,kind=kind,rough=.62,metal=0,paint=pt,col=np.ones(3),glow=0);q.roots=r;return q
 def _roots(hp,keep,n,rng,bias=None):
   N_=n;n=n*9;T=_tris(hp);A=hp.P[T];ct=A.mean(1);ar=np.linalg.norm(np.cross(A[:,1]-A[:,0],A[:,2]-A[:,0]),axis=1);k=np.maximum(keep(ct),np.maximum(keep(A[:,0]),np.maximum(keep(A[:,1]),keep(A[:,2]))))*ar
@@ -392,25 +392,25 @@ def pelt(c='#ece7db',seed=6,n=3000):
     import people as K,beast
     C=ctx(V,Vg,Nf,parts);D=C['D'];J=C['J'];ys=J['shL'][1];xs=abs(J['shL'][0]);z0=J['shL'][2];nk=J['head'];nz_=lambda p,f,s:K.fbm(p,f,3,0,s)
     def low(p):
-      b=sm(-.015,.060,p[:,2]-z0);ax=np.abs(p[:,0]);rg=.030*np.sin(p[:,0]*47+1.3)+.018*np.sin(p[:,0]*101);return ys-.075-.030*sm(xs-.02,xs+.05,ax)+b*(-.275+.85*np.clip(ax-.06,0,1)+rg)
+      b=sm(-.015,.060,p[:,2]-z0);ax=np.abs(p[:,0]);rg=.030*np.sin(p[:,0]*47+1.3)+.018*np.sin(p[:,0]*101);return ys-.075-.030*sm(xs-.02,xs+.05,ax)+b*(-.345+1.05*np.clip(ax-.05,0,1)+rg)
     def f(p):
       d=D(p);ax=np.abs(p[:,0]);b=sm(-.02,.04,p[:,2]-z0);neck=.094-np.hypot(p[:,0],(p[:,2]-nk[2]-.004)*.95);op=(.050+.30*np.clip(ys+.02-p[:,1],0,1))-ax;op=np.where(p[:,2]<z0-.01,op,-1);body=mx(mx(d-.058,-(d-.034)),mx(low(p)-p[:,1],mx(p[:,1]-ys-.090,neck)));return mx(mx(body,op),ax-xs-.120)
-    v,t,N=trim(*solid(f,[-.36,ys-.44,-.30],[.36,ys+.12,.34],.0085),5200);W=C['tree'].query(v,k=8);k=1/(W[0]+2e-3)**2;w=(C['w'][W[1]]*k[...,None]).sum(1);w/=w.sum(1,keepdims=True)
+    v,t,N=trim(*solid(f,[-.36,ys-.52,-.30],[.36,ys+.12,.34],.0085),5200);W=C['tree'].query(v,k=8);k=1/(W[0]+2e-3)**2;w=(C['w'][W[1]]*k[...,None]).sum(1);w/=w.sum(1,keepdims=True)
     # the hide rides on the chest more than on the arms, so a raised arm lifts it without tearing it
     for S in'LR':
       a=w[:,K.BI['el'+S]]+w[:,K.BI['h'+S]];w[:,K.BI['sh'+S]]+=a;w[:,K.BI['el'+S]]=w[:,K.BI['h'+S]]=0;m=w[:,K.BI['sh'+S]]*.42;w[:,K.BI['sh'+S]]-=m;w[:,K.BI['chest']]+=m
     m=w[:,K.BI['hips']];w[:,K.BI['spine']]+=m;w[:,K.BI['hips']]=0
     def tone(P):
-      n1=nz_(P,14,3);n2=nz_(P,46,5);q=np.repeat(K.hx(c)[None],len(P),0);q=K.mix(q,K.hx('#b9ab8e'),sm(.45,.78,n1)*.55);q=K.mix(q,K.hx('#7d7466'),sm(.10,.0,P[:,1]-low(P))*.45*n2);return(q*(1.02+.30*n2)[:,None]).clip(0,1).astype(np.float32)
+      n1=nz_(P,14,3);n2=nz_(P,46,5);q=np.repeat(K.hx(c)[None],len(P),0);q=K.mix(q,K.hx('#b9ab8e'),sm(.45,.78,n1)*.55);q=K.mix(q,K.hx('#5d5546'),sm(.16,.0,P[:,1]-low(P))*(.35+.55*n2));return(q*(.70+.26*n2)[:,None]).clip(0,1).astype(np.float32)
     out=[K.Part('pelt',v,t,np.stack([v[:,0],v[:,1]],1),None,w,0,(150,150),N=N,kind='gear',rough=.95,metal=0,paint=lambda p,o,src,P_,N_,ao,L,K:(np.concatenate([tone(P_)*.62*(.45+.55*ao)[:,None],np.ones((len(P_),1))],1).astype(np.float32),np.full(len(P_),.5,np.float32)),col=np.ones(3),glow=0)]
     import xatlas as X;vm,ix,uv=X.parametrize(v.astype(np.float32),t.astype(np.uint32),N.astype(np.float32));p0=out[0];p0.P=v[vm];p0.N=N[vm];p0.W=w[vm];p0.F=ix.astype(int);p0.uv=uv.astype(float)
-    rd=v*[1,0,1]-[0,0,nk[2]+.004];rd/=np.linalg.norm(rd,axis=1,keepdims=True)+1e-9;outer=((D(v)>.045)[t].mean(1)>.5)&(((N*rd).sum(1)>.12)|(N[:,1]>.55))[t].all(1);fl=lambda r,o:np.stack([np.sign(r[:,0])*.55*sm(.05,.2,np.abs(r[:,0])),-1.+0*r[:,0],.30*sm(-.02,.05,r[:,2]-z0)-.10],1);ed=lambda r:1.+.55*sm(.06,.0,r[:,1]-low(r));out.append(beast.fur('peltfur',v,N,tone(v),w,t[outer],n,.058,.034,fl,.36,seed,jit=.17,curl=.35,size=(420,150),lenf=ed))
+    rd=v*[1,0,1]-[0,0,nk[2]+.004];rd/=np.linalg.norm(rd,axis=1,keepdims=True)+1e-9;outer=((D(v)>.045)[t].mean(1)>.5)&((N*rd).sum(1)>.03)[t].all(1);fl=lambda r,o:np.stack([np.sign(r[:,0])*.55*sm(.05,.2,np.abs(r[:,0])),-1.+0*r[:,0],.30*sm(-.02,.05,r[:,2]-z0)-.10],1);ed=lambda r:1.+.55*sm(.06,.0,r[:,1]-low(r));out.append(beast.fur('peltfur',v,N,tone(v),w,t[outer],n,.058,.034,fl,.36,seed,jit=.17,curl=.35,size=(420,150),lenf=ed))
     # forepaws
     from functools import partial
     for s in(-1,1):
       cx=s*.108
       def paw(p,cx=cx):
-        d=D(p);q=np.stack([p[:,0],p[:,1],0*p[:,0]],1);bend=cx+(.012*np.sin((ys-p[:,1])*16))*np.sign(cx);w_=.026+.016*sm(ys-.165,ys-.215,p[:,1]);o=mx(np.abs(p[:,0]-bend)-w_,mx(ys-.262-p[:,1],p[:,1]-ys-.02));th=.030+.013*sm(ys-.165,ys-.215,p[:,1])*np.sqrt(np.clip(1-((p[:,0]-bend)/(w_+.004))**2,0,1))+.010;return mx(mx(o,mx(d-.040-th,-(d-.040))),p[:,2]-z0+.02)
+        d=D(p);q=np.stack([p[:,0],p[:,1],0*p[:,0]],1);bend=cx+(.012*np.sin((ys-p[:,1])*16))*np.sign(cx);w_=.026+.016*sm(ys-.165,ys-.215,p[:,1]);o=mx(np.abs(p[:,0]-bend)-w_,mx(ys-.262-p[:,1],p[:,1]-ys-.02));th=sm(ys+.03,ys-.05,p[:,1])*.034-.004+.013*sm(ys-.165,ys-.215,p[:,1])*np.sqrt(np.clip(1-((p[:,0]-bend)/(w_+.004))**2,0,1))+.010;return mx(mx(o,mx(d-.040-th,-(d-.040))),p[:,2]-z0+.02)
       a=part('paw'+('L' if s<0 else 'R'),paw,[min(cx-.06,cx+.06),ys-.28,-.34],[max(cx-.06,cx+.06),ys+.04,.0],.0060,900,c,C,(110,150),bone='chest',rough=.95,mats=lambda P,N,K,L:(tone(P)*.80,np.full(len(P),.5,np.float32)));out.append(a);out.append(beast.fur('pawfur'+str(s),a.P,a.N,tone(a.P),a.W,a.F[a.N[a.F].mean(1)[:,2]<.25],560,.036,.022,(0,-1.,-.12),.26,seed+3+s,jit=.14,size=(200,90)))
       def claws(p,cx=cx):
         o=np.full(len(p),9.)
