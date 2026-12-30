@@ -95,13 +95,15 @@ export class Dress{
       if(v==1)for(let j=j0;j<=fl;j++)rib('bar',b.y+j*ch-.02,.36,.20,mul(1.1,1.1,1.05));
       if(v==2)for(let i=0;i<=n;i++)post('fin',i*cw-len/2,.05,.24,[.04,.045,.05]);
       if(v==4)for(let j=j0;j<=fl;j++)rib('fin',b.y+j*ch+ys(.30),.10,.16,[.38,.39,.39])}
-     else for(let j=j0;j<=fl;j++)rib('bar',b.y+j*ch-.10,.20,.09,mul(.72,.69,.63));
+     else if(b.m!='sub')for(let j=j0;j<=fl;j++)rib('bar',b.y+j*ch-.10,.20,.09,mul(.72,.69,.63));
+     else if(b.sd%8==2)for(let j=j0;j<=fl;j++)rib('bar',b.y+j*ch-.02,.26,.07,mul(.55,.55,.54));
+     else if(b.sd%8==5)for(let i=0;i<=n;i++)post('fin',i*cw-len/2,.08,.12,[.20,.205,.21]);
      if(b.pl&&open&&!b.y&&len>9&&r()<.4){const[x,z]=P(len/2-1.4);add('met',x,.1,z,ry,1,1,1,[.36,.38,.38],.6)}}
     if(sh&&open){// along the shopfront: cloth over some doors, a lamp over the signs of others, light out of the lit ones
      const k=sh[a>0?0:a<0?1:e>0?2:3],W2=(a?b.d:b.w)+.24;if(k){const X0=k[0]*4,nn=k[2]*4,cw=W2/nn,oh=fh(f(f(b.sd*f(1.3))+2.5),f(f(b.sd*f(.7))+2.5));let kind=r();for(let i=0;i<nn;i++){const u=(i+.5)*cw-W2/2,id=X0+i,h=fh(f(f(id+f(b.sd*f(5.3)))+.5),f(f(b.sd*f(2.7))+.5)),lit=h[0]>=.40&&h[0]<.74;
        if(lit)add('lit',...(([x,z])=>[x,.17,z])(P(u,.14)),ry,cw*1.05,1,3.4,[[.60,.38,.18],[.66,.28,.14],[.50,.44,.34],[.62,.30,.40],[.44,.46,.42]][floor(h[1]*4.99)].map(x=>x*.62),.75);
-       const cl=D==2||D==6?0:D==7?.25:.42;if(D==2||D==6){if(i==floor(nn/2)&&(b.h>20||D==6))add('can',...(([x,z])=>[x,2.86,z])(P(u,.14)),ry,min(1.1,cw/4.8),1,1,[.12,.12,.125],1)}else if(r()<cl)add(kind<.55?'awn':'awnR',...(([x,z])=>[x,2.32,z])(P(u,.16)),ry,cw*.90,1,1,lin(CLO[D][floor(oh[0]*CLO[D].length)]),1);
-       else if(r()<.55)for(const e2 of[-1,0,1])add('lamp',...(([x,z])=>[x,3.44,z])(P(u+e2*cw*.28,.16)),ry,1,1,1,pc,.55);
+       const cl=D==2||D==6||D==5||D==7?0:.42;if(D==2||D==6){if(i==floor(nn/2)&&(b.h>20||D==6))add('can',...(([x,z])=>[x,2.86,z])(P(u,.14)),ry,min(1.1,cw/4.8),1,1,[.12,.12,.125],1)}else if(r()<cl)add(kind<.55?'awn':'awnR',...(([x,z])=>[x,2.32,z])(P(u,.16)),ry,cw*.90,1,1,lin(CLO[D][floor(oh[0]*CLO[D].length)]),1);
+       else if(D<5&&r()<.55)for(const e2 of[-1,0,1])add('lamp',...(([x,z])=>[x,3.44,z])(P(u+e2*cw*.28,.16)),ry,1,1,1,pc,.55);
        if(lit&&r()<.10&&b.h>8&&b.h<20)for(let j=0;j<floor((b.h-3.6)/3.27);j++)add('duct',...(([x,z])=>[x,3.72+j*3.27,z])(P(u+cw*.42,b.h>8&&!b.pl?.27:0)),ry,1,1,1,[.6,.6,.6],1)}}}}
    // a lit board on a low roof, side on to the street
    if(!b.y&&b.h>5&&b.h<14&&min(b.w,b.d)>7&&r()<(D==2?.0:D==7||D==5?.10:.055)){const ry=b.ry+(r()<.5?0:PI/2),g=6,y=b.h+1.2+g/2,p=5+floor(r()*3);for(const o of[0,PI])add('art',b.x+sin(ry+o)*.14,y,b.z+cos(ry+o)*.14,ry+o,g,g,1,[1,1,1],3,[p,1]);for(const e of[-2.2,0,2.2])add('fin',b.x+cos(ry)*e,b.h,b.z-sin(ry)*e,ry,.16,g+1.4,.16,[.07,.07,.075],2.4);this.boards=(this.boards||0)+1}}

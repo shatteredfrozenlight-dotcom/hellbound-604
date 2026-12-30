@@ -83,12 +83,22 @@ const BODY={
  // the far shores, seen across the water: yards, trees and roofs run together
  back:`float a=texture2D(uCrk,p*.031).a,b=texture2D(uCrk,p*.11).a;c=mix(vec3(.050,.056,.030),vec3(.085,.080,.074),smoothstep(.45,.6,a));c*=.6+.9*b;vec4 d=texture2D(uDC,p*.4);c*=mix(1.,d.g/.12,.6*nr);c=mix(c,vec3(.030,.040,.018),smoothstep(.55,.7,b+(a-.5)*.4)*.7);gW=damp*.5;c*=mix(1.,.6,gW);gR=mix(.92,.6,gW);gMir=0.;`};
 BODY.lot=BODY.road.replace('c*=.84+.34*mc;','c*=vColor.rgb*16.;c*=.70+.60*mc;').replace('k=-kd;','k=9.;');
-const PICS={road:{uRC:'roadC',uRN:'roadN',uWear:'wear',uDC:'dirtC',uDN:'dirtN'},walk:{uWC:'walkC',uWN:'walkN'},pave:{uBC:'brickC',uBN:'brickN'},turf:{uTC:'turfC',uTN:'turfN',uDC:'dirtC',uDN:'dirtN'},sand:{uSC:'sandC',uSN:'sandN',uSH:'sandH'},paint:{uRC:'roadC',uRN:'roadN',uWear:'wear'},back:{uDC:'dirtC'}};PICS.lot=PICS.road;
+// the suburbs' sidewalk: one plain strip of broomed concrete that follows its street, a joint every metre and a half, grass creeping over the edge.
+// vPq: metres along it, and -1 to 1 across; 100 and up is an open plaza poured in three metre squares
+BODY.path=`vec2 q=vPq;bool pz=q.y>50.;float nx=smoothstep(26.,6.,vd);vec2 id=pz?floor(q/3.):vec2(floor(q.x/1.5),7.);vec2 b1=fh(id+3.);c=texture2D(uWC,p*.25).rgb;s=slC(texture2D(uWN,p*.25))*.35;c=mix(vec3(.168,.163,.154),c*.95,.5)*(.93+.15*(b1.x-.5))*(.84+.30*mc);gH=.35;c*=1.+.07*sin(q.x*(pz?90.:140.))*nx*step(vd,9.);
+  vec2 f=pz?fract(q/3.)*3.:vec2(fract(q.x/1.5)*1.5,1.);float jt=pz?min(min(f.x,3.-f.x),min(f.y,3.-f.y)):min(f.x,1.5-f.x);c*=1.-.62*smoothstep(.026,.008,jt)*smoothstep(40.,10.,vd);float e=pz?1.:(1.-abs(q.y))*.85;c*=mix(.86,1.,smoothstep(.0,.09,e));if(ck.r>.02)c*=1.-.5*ck.r*smoothstep(24.,8.,vd)*step(.80,b1.y);
+  c=mix(c,vec3(.050,.068,.024)*(.6+.8*ck.a),smoothstep(.13,.02,e+(ck.a-.5)*.16)*.85);
+  ${POOL('.90','.66')}
+  c*=mix(1.,.56,gW);gR=mix(.80,.44,gW);
+  if(vd<(uFine>.5?30.:12.)){float ld=lf*lf*.40;lay(c,lit(p,.43,ld,0.,7.6,.42),gW);if(uFine>.5&&vd<14.)lay(c,lit(p,2.3,.05,12.,4.,.085),gW);}`;
+// mown grass, whole right up to its edge
+BODY.lawn=BODY.turf.replace(/float e=[^;]*;if\([^;]*discard;/,'float e=2.4;');
+const PICS={road:{uRC:'roadC',uRN:'roadN',uWear:'wear',uDC:'dirtC',uDN:'dirtN'},walk:{uWC:'walkC',uWN:'walkN'},pave:{uBC:'brickC',uBN:'brickN'},turf:{uTC:'turfC',uTN:'turfN',uDC:'dirtC',uDN:'dirtN'},sand:{uSC:'sandC',uSN:'sandN',uSH:'sandH'},paint:{uRC:'roadC',uRN:'roadN',uWear:'wear'},back:{uDC:'dirtC'}};PICS.lot=PICS.road;PICS.lawn=PICS.turf;PICS.path={uWC:'concC',uWN:'concN'};
 const DRIP='vec2 drip(vec2 p,float k){vec2 i=floor(p)+k,h=fract(sin(vec2(dot(i,vec2(127.1,311.7)),dot(i,vec2(269.5,183.3))))*43758.5),o=fract(p)-.5-(h-.5)*.5;float q=fract(uTm*(.8+h.y*.5)+h.x*7.),d=length(o),r=d-q*.40;return o/max(d,.01)*sin(r*70.)*smoothstep(.07,.0,abs(r))*(1.-q)*step(fract(h.x*13.7),uRn);}';
 // frosty comes first (world.js): it brings the place in the world, the noise and the ice. REF is the mirrored picture of the city
 export function ground(m,kind,REF){const f=m.onBeforeCompile,mir=kind!='back',px={};for(const k in PICS[kind])px[k]={value:GT[PICS[kind][k]]||CT[PICS[kind][k]]};m.customProgramCacheKey=()=>'gr_'+kind;
- m.onBeforeCompile=s=>{f(s);Object.assign(s.uniforms,U,REF,px,pic({uCrk:GT.crack,uBits:GT.bits}));let F=s.fragmentShader;const sw=(a,b)=>{if(!F.includes(a))console.warn('ground patch missing',kind,a.slice(0,40));F=F.replace(a,()=>b)};
-  sw('varying vec3 vFW;','varying vec3 vFW;uniform sampler2D uR;uniform mat4 uRM;uniform float uRefl,uTm,uRn;'+[...new Set(Object.keys(px))].map(k=>`uniform sampler2D ${k};`).join('')+DRIP);
+ m.onBeforeCompile=s=>{f(s);if(kind=='path')s.vertexShader=s.vertexShader.replace('varying vec3 vFW;','varying vec3 vFW;varying vec2 vPq;').replace('vFW=(modelMatrix*fw_).xyz;','vFW=(modelMatrix*fw_).xyz;vPq=uv;');Object.assign(s.uniforms,U,REF,px,pic({uCrk:GT.crack,uBits:GT.bits}));let F=s.fragmentShader;const sw=(a,b)=>{if(!F.includes(a))console.warn('ground patch missing',kind,a.slice(0,40));F=F.replace(a,()=>b)};
+  sw('varying vec3 vFW;',(kind=='path'?'varying vec2 vPq;':'')+'varying vec3 vFW;uniform sampler2D uR;uniform mat4 uRM;uniform float uRefl,uTm,uRn;'+[...new Set(Object.keys(px))].map(k=>`uniform sampler2D ${k};`).join('')+DRIP);
   F=F.replace(/float fv\(vec2 p\)\{.*\n?/,q=>q+HEAD+'\n');if(!F.includes('float gR,gPud'))console.warn('ground head missing');
   sw('#include <map_fragment>',`{${TOP}${BODY[kind]} gN=normalize(gn0+vec3(-s.x,0.,-s.y)*(1.-gPud)*mix(1.,.6,gW));if(uRn>.01&&vd<14.&&gn0.y>.9){vec2 dr=(drip(p*2.1,1.)+drip(p.yx*3.1+4.,9.))*smoothstep(14.,6.,vd);gN=normalize(gN+vec3(dr.x,0.,dr.y)*mix(.10,.32,gPud));}diffuseColor.rgb=c;}`);
   sw('#include <color_fragment>','');

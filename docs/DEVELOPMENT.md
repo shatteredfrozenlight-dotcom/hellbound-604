@@ -106,6 +106,7 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `geo/osm.py`, `geo/cities.py` | Turn OpenStreetMap extracts of the other four cities into `src/cities.json`. `python3 geo/osm.py /tmp/osm *.osm`, then `python3 geo/cities.py /tmp/osm` |
 | `src/reload.js` | One description of a reload (hand, magazine, action, how the gun is held) used by the first-person hands, the body, and co-op players. |
 | `src/film.js`, `src/film.webm` | The opening film: the player with its subtitles, and the finished video. It was drawn in Blender with the game's own characters. The build copies it to `dist/`, and `apk.sh` packs it next to the page. Add `?dev&intro` to the address to see it while developing. |
+| `src/local.js` | What each of those cities is built of: houses, walk-ups, plazas, warehouses, malls, offices, and how their blocks are paved |
 | `src/rail.js` | The SkyTrain in those cities: track, columns, train, platforms and roof swept along the real line, and the street-level halls |
 | `src/suburbs.js` | Builds those cities from `src/cities.json`: buildings, parks, parking lots, bridges, landmarks, the North Shore ridge, boss gates |
 | `geo/prep.py` | Turns city block outlines into `src/geo.json` |

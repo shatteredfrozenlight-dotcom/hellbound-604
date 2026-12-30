@@ -1,5 +1,11 @@
 # What's new
 
+## 0.31.2
+- **Each city has its own buildings.** Richmond is stucco plazas and warehouses, Burnaby towers and walk-ups, Surrey strip malls, houses and new
+  blocks, North Vancouver mid-rises, the Quay and the Shipyards. The old Hastings brick is gone from Richmond, Burnaby and Surrey.
+- **Real suburban sidewalks.** A plain concrete strip follows each street, with grass or asphalt beside it, instead of tiles from wall to wall.
+- Wooden hydro poles in Richmond, Surrey and upper Lonsdale. No more trolley wires, steam or water towers out there.
+
 ## 0.31.1
 - **SkyTrain rebuilt** in Richmond, Burnaby and Surrey. Track, train, platforms and roof now follow the same curve, the train looks like one, and
   the station halls under it are glass with the lights still on.

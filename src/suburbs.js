@@ -4,6 +4,7 @@ import * as T from 'three';
 import DATA from './cities.json';
 import {deckpark} from './marks.js';
 import {skytrain,hall} from './rail.js';
+import {local} from './local.js';
 const {sin,cos,abs,max,min,hypot,floor,PI}=Math;
 const pts=(a,k,X,Z)=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i]/k+X,a[i+1]/k+Z]);return o};
 const SH={Avenue:'Ave',Street:'St',Boulevard:'Blvd',Road:'Rd',Drive:'Dr',Highway:'Hwy',Crescent:'Cres',Place:'Pl',Court:'Ct',Extension:'Ext'};
@@ -18,22 +19,18 @@ export function cityPart(x,z){const c=CITY[regionAt(x,z)-1],u=x-c.x,v=z-c.z;retu
 export function suburbs(k){
  const{box,bld,cyl,cone,put,beam,at,add,flat,lcol,cellAt,isRoad,R,rnd,pick,fuv,neon,face,lamps,fires,inP,clear,detail,peak}=k;
  const NEON=[0,['TEA','NOODLES','KARAOKE','SEAFOOD','HOTEL'],['ARCADE','CINEMA','BUBBLE TEA','DEALS','KTV'],['PAWN','TIRES','PIZZA','GYM','CASH','BINGO'],['ALE','SUSHI','YOGA','KAYAKS','BREWERY']],NC=['#ff3b3b','#ff9a2e','#ff4fb0','#5fe3ff','#ffd04a','#7dffb0'];
- const run=()=>{for(const c of CITY){const NV=c.n=='northvan';let signs=0,cars=0;
+ const k2={...k,shed};const run=()=>{for(const c of CITY){const NV=c.n=='northvan';let signs=0,cars=0;
   // which way a building looks: the side with a road closest to it
   const front=(x,z,w,d,ry)=>{let b=null,bd=16;for(const[a,q]of[[0,1],[0,-1],[1,0],[-1,0]]){const nx=a*cos(ry)+q*sin(ry),nz=-a*sin(ry)+q*cos(ry),h=(a?w:d)/2;for(let t=2;t<bd;t+=1)if(isRoad(x+nx*(h+t),z+nz*(h+t))){bd=t;b=[a,q,nx,nz,h];break}}return b};
   c.h.forEach(([lx,lz,w,d,ry,h0,use,name],n)=>{const x=lx+c.x,z=lz+c.z;if(clear(x,z,max(w,d)/2-2))if(hypot(x-c.gate[0],z-c.gate[1])<max(w,d)/2+4)return;
-   const fl=max(1,Math.round(h0/3.25)),h=h0<22?max(fl*3.25,use=='h'?6.5:4.2)+(n%7)*.03:h0,big=w*d>900;
+   const h=h0;
    at(x,z,ry,()=>{
-    if(use=='h'){const s=pick(['#dfe6e2','#e9dcc8','#cfd9e2','#d8c9b6','#b9c4bb','#e6e2da']);bld('brick',0,0,w,min(h,6.5),d,s,0,{plain:1,clean:1});const g=new T.CylinderGeometry(.01,1,2.6,4);g.rotateY(PI/4);g.scale(w*.80,1,d*.80);g.translate(0,min(h,6.5)+1.5,0);put('flat',g,pick(['#4f4a47','#5a4a40','#3f4448','#6b5a4c']));return}
     if(use=='i'&&c.rail.length&&hypot(x-c.arr[0],z-c.arr[1])<40&&min(w,d)<17){hall({box,lcol},w,d);return}
-    if(use=='i'){if((/Parkade/.test(name)||h>9)&&min(w,d)<15){bld('office',0,0,w,h,d,'#d8d4cc',0,{plain:1});return}if(/Parkade/.test(name)||h>9){deckpark({box},w,h,d,n);lcol(0,0,w,d,h)}else{box('cont',0,0,0,w,h,d,pick(['#b9beb8','#9fb0b8','#c9c2b2','#8f9a9c']),0,1,(f,l)=>[0,0,max(1,Math.round(l/4)),1]);box('flat',0,h,0,w+.3,.3,d+.3,'#7c7f80');shed(w,h,d,n);lcol(0,0,w,d,h)}return}
-    if(use=='a'){if(h>26){const t=pick(['#fff','#e8f6f2','#eaf2f8','#dff0ea','#efe6da']);bld(NV&&n%3?'apt':n%4?'glass':'apt',0,0,w,h,d,t,0,{plain:0,balc:w>d?[[0,1],[0,-1]]:[[1,0],[-1,0]]})}else bld(NV?pick(['apt','brick','apt']):pick(['apt','apt','brick']),0,0,w,h,d,pick(['#f4efe6','#dfe3e2','#f3d9c4','#d5dde0','#c9b8a6','#e6d6c6']),0,{plain:1,balc:h>8&&min(w,d)>7&&n%2?[[0,1],[0,-1]]:null});return}
-    if(use=='o'){bld(h>14?'glass':'office',0,0,w,h,d,pick(['#fff','#eee6da','#dde3e6']),0,{plain:w*d>500&&n%2,clean:big});return}
-    if(big){bld('office',0,0,w,h,d,pick(['#efe9dd','#e4ddd0','#e9e6e0']),0,{clean:1});return}
-    bld(h>9.8?pick(['brick','office']):pick(['brick','brick','office']),0,0,w,h,d,pick(['#fff','#ecd3c0','#d2beb0','#e0d8cc','#c9c9c4','#dfe3e2']))});
+    if(use=='i'&&(/Parkade/.test(name)||h0>9&&NV)&&min(w,d)>=15){deckpark({box},w,h0,d,n);lcol(0,0,w,d,h0);return}
+    local(k2,c,{x,z,w,d,h0,use,name:name||'',n,front:()=>front(x,z,w,d,ry)})});
    if((use=='r'||use=='x')&&min(w,d)>6&&signs<9&&n%3==0){const f=front(x,z,w,d,ry);if(f){signs++;const[a,q,nx,nz,hh]=f,s=(a?d:w)*.34;neon(NEON[c.i][signs%NEON[c.i].length],NC[(n+signs)%6],x+nx*(hh+.95)+nz*s,min(h-1,6.4),z+nz*(hh+.95)-nx*s,Math.atan2(nx,nz)+PI/2)}}});
   // beyond the edge of the playable streets
-  for(const[lx,lz,w,d,ry,h,use]of c.far)box(h>26?'glass':use=='i'?'cont':use=='h'?'brick':n2(lx)?'apt':'office',lx+c.x,-.1,lz+c.z,w,h,d,'#fff',ry,1,fuv(h>26?30:9,'office'));
+  let fn=0;for(const[lx,lz,w,d,ry,h,use]of c.far)k.sd((h>26?1:use=='i'?1:use=='h'?6:use=='a'?n2(lx)*2:5)+8*(1+fn++%29)),box(h>26?'glass':'sub',lx+c.x,-.1,lz+c.z,w,h,d,use=='h'?['#e6e2d6','#d4dcde','#d8cbb6'][fn%3]:'#f2ede2',ry,1,fuv(h>26?30:9,'sub'));
   // lawns and asphalt between the buildings
   for(const[kd,p]of c.fill){put(kd?'lot':'turf',flat(p,.17,null,.2),kd?'#4d4f52':'#4a5636');if(kd)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[x,z]of p){x0=min(x0,x);x1=max(x1,x);z0=min(z0,z);z1=max(z1,z)}for(let i=0,m=min(26,(x1-x0)*(z1-z0)/230);i<m;i++){const x=R(x0,x1),z=R(z0,z1);if(!inP(p,x,z)||k.solid(x,z,2.4)||clear(x,z,3)||c.lot.some(l=>inP(l,x,z)))continue;add(rnd()<(NV?.6:.25)?'fir':'tree',x,z,rnd()*6,R(.8,1.4)).b=k.col(x,z,.6,.6,7)}}
   // parks
@@ -48,7 +45,7 @@ export function suburbs(k){
   detail(1);{const l=c.land,n=l.length;let A=0;for(let i=0;i<n;i++){const p=l[i],q=l[(i+1)%n];A+=p[0]*q[1]-q[0]*p[1]}const sg=A>0?1:-1;for(let i=0;i<n;i++){const p=l[i],q=l[(i+1)%n],L=hypot(q[0]-p[0],q[1]-p[1]),tx=(q[0]-p[0])/L,tz=(q[1]-p[1])/L,ox=tz*sg,oz=-tx*sg;for(let t=1.8;t<L-1;t+=3.7){const x=p[0]+tx*t,z=p[1]+tz*t;if(!c.back.some(b=>inP(b,x+ox*5,z+oz*5)))continue;const j=R(-.07,.07),ry=-Math.atan2(tz,tx)+j;box('flat',x-ox*.5,0,z-oz*.5,3.5,.32,.62,'#b9b7b0',ry);box('flat',x-ox*.5,.32,z-oz*.5,3.5,.55,.3,'#c4c2bb',ry);if(rnd()<.10){box('flat',x-ox*.5,.87,z-oz*.5,1.5,.42,.06,'#e0701c',ry);box('glow',x-ox*.5,1.3,z-oz*.5,.16,.16,.16,'#ffb02e',ry,1.4)}}}}detail(0);
   gate(c);LM[c.n](c)}};
  // a warehouse needs a way in: roll-up doors, a side door, a stripe and vents
- function shed(w,h,d,n){const H=min(h-.6,3.6),C=['#8d3b2c','#2f5c86','#5c6a62','#b98a2e'][n%4];for(const[l,o,r]of[[w,d/2,0],[d,w/2,1]])for(const e of[-1,1]){const p=(m,t,y,a,b,c,k,q=.06)=>r?box(m,e*(o+q/2),y,t,q,b,a,c,0,k):box(m,t,y,e*(o+q/2),a,b,q,c,0,k);p('flat',0,0,l,.5,'#7d7e7a',1);if(l<5)continue;const m=max(1,floor(l/8.5));for(let i=0;i<m;i++){const t=(i+.5)*l/m-l/2;p('metal',t,0,3.7,H+.2,'#3a3f43',1,.08);for(let y=0;y<H-.1;y+=.45)p('metal',t,y+.03,3.3,.40,C,1,y%.9<.4?.13:.11);if(l/m>7.4){p('metal',t+3,0,1.05,2.2,'#4a4f53',1,.1);p('glow',t+3,2.45,.5,.14,'#ffd9a0',1.1,.2)}}if(h>5.4)p('metal',0,h-.75,l*.96,.35,C,1)}for(let i=0;i<min(4,w*d/90);i++)box('metal',(i%2-.5)*w*.45,h+.3,(floor(i/2)-.5)*d*.4,1.1,.8,1.1,'#9aa0a2')}
+ function shed(w,h,d,n,low=0){const H=min(h-.6,3.6),C=['#8d3b2c','#2f5c86','#5c6a62','#b98a2e'][n%4];for(const[l,o,r]of[[w,d/2,0],[d,w/2,1]])for(const e of[-1,1]){const p=(m,t,y,a,b,c,k,q=.06)=>r?box(m,e*(o+q/2),y,t,q,b,a,c,0,k):box(m,t,y,e*(o+q/2),a,b,q,c,0,k);if(!low)p('flat',0,0,l,.5,'#7d7e7a',1);if(l<5)continue;const m=max(1,floor(l/8.5));for(let i=0;i<m;i++){const t=(i+.5)*l/m-l/2;p('metal',t,0,3.7,H+.2,'#3a3f43',1,.08);for(let y=0;y<H-.1;y+=.45)p('metal',t,y+.03,3.3,.40,C,1,y%.9<.4?.13:.11);if(l/m>7.4){p('metal',t+3,0,1.05,2.2,'#4a4f53',1,.1);p('glow',t+3,2.45,.5,.14,'#ffd9a0',1.1,.2)}}if(h>5.4&&!low)p('metal',0,h-.75,l*.96,.35,C,1)}for(let i=0;i<min(4,w*d/90);i++)box('metal',(i%2-.5)*w*.45,h+.3,(floor(i/2)-.5)*d*.4,1.1,.8,1.1,'#9aa0a2')}
  // the North Shore mountains: one long, broken ridge with forest below, rock above and snow on what faces up
  function ridge(X,Z){const nx=120,nz=26,W=1250,D=330,hs=(a,b)=>{const s=sin(a*127.1+b*311.7)*43758.5453;return s-floor(s)},vn=(x,z)=>{const a=floor(x),b=floor(z),u=x-a,v=z-b,s=u*u*(3-2*u),t=v*v*(3-2*v);return(hs(a,b)*(1-s)+hs(a+1,b)*s)*(1-t)+(hs(a,b+1)*(1-s)+hs(a+1,b+1)*s)*t},rid=(x,z)=>{let o=0,a=.55,f=1;for(let i=0;i<4;i++){const q=1-abs(vn(x*f+i*7.3,z*f+i*3.1)*2-1);o+=q*q*a;a*=.5;f*=2.07}return o};
   const H=(x,z)=>{const u=x/W+.5,v=z/D,e=min(1,u*5)*min(1,(1-u)*5),s=Math.sin(min(1,v*1.25)*PI*.62)/.97;return e*s*(38+104*rid(x*.0085+3,z*.0085)+26*vn(x*.004+9,2))-3},P=[],V=(i,j)=>{const q=(j%2)*.5,x=((i+q)/nx-.5)*W,z=j/nz*D;return[x,H(x,z),z]};
