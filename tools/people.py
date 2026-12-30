@@ -256,10 +256,10 @@ def make(name,o):
       _,wd=np.unique(np.round(P,4),axis=0,return_inverse=True);wd=wd.reshape(-1);q=wd[FV];e=np.sort(np.stack([q,np.roll(q,-1,1)],2).reshape(-1,2),1);e=e[e[:,0]!=e[:,1]];ue,ct=np.unique(e,axis=0,return_counts=True);hb=np.unique(ue[ct==1]);share=len(hb)/max(1,len(np.unique(q)));print('     hair',n,'open edge %.2f'%share);kw['hem']=P[np.isin(wd,hb)] if share<.45 else None
     if 'tex' in kw:tx=f'{MD}/proxies/{kind}/{n}/textures/'+kw.pop('tex')
     parts.append(Part(n,P2,F2,U2,tx,W2,slot,size,N=normals(P2,F2,vi),kind=k,**kw))
-  prop('eyes','Low-Poly','eye',4,(96,96),rough=.12,tex=o.get('eyes','blue_eye.png'))
+  prop('eyes','Low-Poly','eye',4,o.get('eyesz',(96,96)),rough=.12,tex=o.get('eyes','blue_eye.png'))
   if o.get('teeth',1):prop('teeth','Teeth_Base','teeth',0,(110,110),rough=.3 if o.get('dead',1)<=0 else .7)
   if o.get('brow'):prop('eyebrows',o['brow'],'brow',0,(130,60),rough=.8)
-  if o.get('lash'):prop('eyelashes',o['lash'],'brow',0,(80,40),rough=.8)
+  if o.get('lash'):prop('eyelashes',o['lash'],'brow',3 if o.get('lived') else 0,(80,40),rough=.8)
   if o.get('hair'):prop('hair',o['hair'],'hair',3,o.get('hairsz',(300,300)),rough=o.get('hairrough',.70))
   for f in o.get('extra',[]):parts+=f(V,Vg,Nf,parts)
   bones,WJ=skeleton(Vg)
@@ -279,6 +279,7 @@ def make(name,o):
   for p in parts:
     p.P=p.P-[0,lo,0]
     if getattr(p,'hem',None) is not None:p.hem=p.hem-[0,lo,0]
+    if getattr(p,'roots',None) is not None:p.roots=p.roots-[0,lo,0]
   bones[0][2][1]=round(bones[0][2][1]-lo,5);WJ={k:v-[0,lo,0] for k,v in WJ.items()}
   for p in parts:
     if p.kind=='hair':k=sm(WJ['head'][1]+.06,WJ['head'][1]-.1,p.P[:,1])*.8;p.W=p.W*(1-k)[:,None];p.W[:,BI['hair']]+=k
@@ -423,7 +424,9 @@ def assemble(name,o,parts,bones,L):
   def enc(T):
     u,inv=np.unique(T,return_inverse=True);T=inv.reshape(-1,3);assert len(u)<65536,(name,'too many vertices',len(u));P_=PV[u];ext=float(np.abs(P_).max());w=WV[u];o4=np.argsort(-w,1)[:,:4];w4=np.take_along_axis(w,o4,1);w4/=w4.sum(1,keepdims=True);q=np.round(w4*255).astype(int);q[:,0]+=255-q.sum(1);b=lambda x:base64.b64encode(np.ascontiguousarray(x).tobytes()).decode()
     return dict(n=len(u),ext=ext,p=b(np.round(P_/ext*32767).astype('<i2')),nr=b(np.round(NV[u]*127).astype(np.int8)),t=b(np.round(uv[u].clip(0,1)*65535).astype('<u2')),a=b(np.round(aux[u]*255).astype(np.uint8)),**(dict(c=b(np.round(VC[u].clip(0,1)*255).astype(np.uint8))) if tint else {}),si=b(o4.astype(np.uint8)),sw=b(q.astype(np.uint8)),i=b(T.astype('<u2'))),len(u),len(T)
-  near,a,b_=enc(simp(o.get('near',12500)));fig.update(near);c=d=0
+  nt=o.get('near',12500);T_=simp(nt)
+  while len(np.unique(T_))>65400:nt=int(nt*.985);T_=simp(nt)# 16-bit indices
+  near,a,b_=enc(T_);fig.update(near);c=d=0
   if o.get('far',2600):fig['far'],c,d=enc(simp(o.get('far',2600)))
   print('   near',a,'v',b_,'t  far',c,'v',d,'t   map %d KB  relief %d KB'%(len(fig['map'])*.75/1e3,len(fig['hgt'])*.75/1e3));return fig
 if __name__=='__main__':

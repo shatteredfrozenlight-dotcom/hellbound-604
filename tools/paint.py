@@ -42,7 +42,7 @@ def creases(P,L,K,s,age=1.):
   return np.clip(np.maximum.reduce(f)*(.12+.88*br),0,1)*fr,hol*fr
 def scalp(c,p,o,P,L,K):
   if p.name=='head' and L.get('beardtree') is not None:# the skin under a beard is in its shade
-    k=K.sm(.0105,.0035,L['beardtree'].query(P)[0]);c=K.mix(c,K.hx(o['browc'])*.55,k*.80)
+    ds=L['beardtree'].query(P)[0];st=K.fbm(P,(900,190,900),2,0,64);k=np.clip(K.sm(.0100,.0020,ds)*1.35-K.sm(.35,.72,st)*.55*K.sm(.001,.006,ds),0,1);c=K.mix(c,K.hx(o['browc'])*.50,k*.86)
   if p.name!='head' or L.get('hairtree') is None:return c
   d=L['hairtree'].query(P)[0];bk=P[:,2]-L['eyeL'][2];st=K.fbm(P,(620,130,620),2,0,63)
   # hair does not stop at a line: it thins to stubble over a couple of centimetres
@@ -78,10 +78,12 @@ def skin(p,o,src,P,N,ao,L,K):
   red=np.clip((c[:,0]-c[:,1])*2.6-.28,0,1);E=[L['eyeL'],L['eyeR']];de=np.minimum(np.linalg.norm((P-E[0])*[1,1.15,.8],axis=1),np.linalg.norm((P-E[1])*[1,1.15,.8],axis=1));M=L['mouth'];dm=np.linalg.norm((P-M)*[.72,1.3,.8],axis=1);lip=K.sm(.030,.018,dm)*np.clip(red*1.5,0,1)
   c*=(1+(fine-.5)*.10+(mo-.5)*.16-po*.05)[:,None]
   if D<=0:# alive
-    h=.5+(h-.5)*.38
+    h=.5+(h-.5)*(.38 if not o.get('lived') else .25)
     c=K.mix(c,c*np.array([1.10,.86,.82],np.float32),K.sm(.5,.8,mo)*.35);c=shade(c,ao,.9,(.95,.62,.52))
     if p.name=='head':
-      fx=np.abs(P[:,0]);ey_=L['eyeL'][1];exx=abs(L['eyeL'][0]);nose=np.exp(-((P[:,0]/.017)**2+((P[:,1]-(ey_-.036))/.017)**2))*K.sm(.0,-.03,P[:,2]-L['eyeL'][2]);chk=np.exp(-(((fx-.045)/.022)**2+((P[:,1]-(ey_-.036))/.020)**2));ear=K.sm(.070,.080,fx);c=K.mix(c,c*np.array([1.08,.72,.68],np.float32),np.clip(nose*.8+chk*.6+ear*.7,0,1)*(.55+.6*mo));c=K.mix(c,c*np.array([.80,.78,.86],np.float32),np.exp(-(((fx-exx)/.020)**2+((P[:,1]-(ey_-.016))/.009)**2))*.7);fk,_=K.cells(P,260,s+97);c=K.mix(c,c*np.array([.70,.56,.46],np.float32),K.sm(.20,.10,fk)*np.clip(chk+nose,0,1)*.45);c=K.mix(c,lum(c)[:,None]*np.array([1.05,.99,.95],np.float32),np.full(len(P),.18,np.float32));h=h+(l0-l1)*1.2-po*.05
+      fx=np.abs(P[:,0]);ey_=L['eyeL'][1];exx=abs(L['eyeL'][0]);nose=np.exp(-((P[:,0]/.017)**2+((P[:,1]-(ey_-.036))/.017)**2))*K.sm(.0,-.03,P[:,2]-L['eyeL'][2]);chk=np.exp(-(((fx-.045)/.022)**2+((P[:,1]-(ey_-.036))/.020)**2));ear=K.sm(.070,.080,fx);c=K.mix(c,c*np.array([1.08,.72,.68],np.float32),np.clip(nose*.8+chk*.6+ear*.7,0,1)*(.55+.6*mo)*(1 if not o.get('lived') else .62));c=K.mix(c,c*np.array([.80,.78,.86],np.float32),np.exp(-(((fx-exx)/.020)**2+((P[:,1]-(ey_-.016))/.009)**2))*.7);fk,_=K.cells(P,260,s+97);c=K.mix(c,c*np.array([.70,.56,.46],np.float32),K.sm(.20,.10,fk)*np.clip(chk+nose,0,1)*.45);c=K.mix(c,lum(c)[:,None]*np.array([1.05,.99,.95],np.float32),np.full(len(P),.18,np.float32));h=h+(l0-l1)*1.2-po*.05
+    if o.get('lived') and p.name=='head':# a face that has been outdoors for years: lines where it moves, thin skin round the eyes, blood under some of it and not the rest
+      cz,hol=creases(P,L,K,s);lv=o['lived']*.72;h=.5+(h-.5)*.55;bk=K.sm(.085,.115,P[:,2]-L['eyeL'][2])*K.sm(.035,.012,fx)*K.sm(-.03,-.05,P[:,1]-ey_);nm=np.median(c[(P[:,1]<ey_-.05)],0) if (P[:,1]<ey_-.05).any() else c.mean(0);c=K.mix(c,np.repeat(nm[None],len(P),0)*(.94+.12*mo)[:,None],bk*.85);c=K.mix(c,c*np.array([.66,.50,.46],np.float32),np.clip(cz*lv,0,1)*.62);c=K.mix(c,c*np.array([.80,.72,.72],np.float32),hol*.30*lv);h=h-cz*lv*.13;y=P[:,1]-ey_;fh=K.sm(.018,.034,y);c=c*K.mix(np.ones(3,np.float32),np.array([1.02,.995,.93],np.float32),fh);lid=np.exp(-(((fx-exx)/.017)**2+((y-.007)/.006)**2));c=K.mix(c,c*np.array([.86,.70,.70],np.float32),lid*.55);v2=K.fbm(P,(75,75,75),3,1,s+140);c=K.mix(c,c*np.array([1.07,.80,.78],np.float32),K.sm(.80,.95,v2)*np.clip(chk+nose,0,1)*.45);sp_,_=K.cells(P,115,s+141);c=K.mix(c,c*np.array([.72,.55,.46],np.float32),K.sm(.13,.05,sp_)*.40)
     tn=np.array(o.get('tone',(1,1,1)),np.float32);c=c*tn
     if o.get('scar') and p.name=='head':# claw marks through the left brow and down the cheek
       x=P[:,0]*np.sign(L['eyeL'][0]);y=P[:,1]-L['eyeL'][1];ex=abs(L['eyeL'][0])
@@ -92,7 +94,7 @@ def skin(p,o,src,P,N,ao,L,K):
       h=h+j*dt*.05
     if p.name=='hand':c,h=hands(c,h,P,N,L,K,0)
     if p.name=='hand' and 'glove' in o:c,h=o['glove'](c,h,P,N,ao,L,K,o)
-    if p.name=='head' and L.get('browtree') is not None and 'browc' in o:d=L['browtree'].query(P)[0];hs=K.fbm(P,(900,420,900),3,1,61);c=K.mix(c,K.hx(o['browc'])*.8,K.sm(.0055,.0015,d)*K.sm(.35,.75,hs)*.85)
+    if p.name=='head' and L.get('browtree') is not None and 'browc' in o:d=L['browtree'].query(P)[0];hs=K.fbm(P,(900,420,900),3,1,61);c=K.mix(c,K.hx(o['browc'])*.8,K.sm(.0055,.0015,d)*K.sm(.35,.75,hs)*(.85 if not o.get('lived') else .42))
     c=scalp(c,p,o,P,L,K);return np.concatenate([c,np.ones((len(P),1),np.float32)],1),h
   # drained of blood: pull the colour out, then put sickness in
   l=lum(c);pal=[K.hx(x) for x in o.get('pal',('#9aa38c','#a89f86','#7f8f94'))];q=K.fbm(P,9,3,0,s+8);g=K.mix(np.broadcast_to(pal[0],c.shape)*1.1,pal[1]*1.1,K.sm(.42,.62,q));g=K.mix(g,pal[2],K.sm(.5,.72,K.fbm(P,13,3,0,s+10)));k=.80*D;c=K.mix(c,g*(.30+l*1.22)[:,None],np.full(len(P),k,np.float32))
@@ -151,6 +153,9 @@ def eye(p,o,src,P,N,ao,L,K):
   s=np.where(P[:,0]<0,0,1);E=np.stack([L['eyeL'],L['eyeR']])[s];d=P-E;r=np.linalg.norm(d,axis=1).mean()+1e-6;g=np.array(o.get('gaze',(0,0)),np.float32);r2=np.hypot(d[:,0]/r-g[0],d[:,1]/r-g[1]);fr=d[:,2]<0;c=src[:,:3].copy()
   if o.get('dead',1)>0:
     v=K.fbm(P,(260,260,260),3,1,5);sc=K.mix(np.array([.70,.66,.50],np.float32)[None].repeat(len(P),0),np.array([.50,.08,.06],np.float32),K.sm(.72,.9,v)*.8);ir=K.sm(.46,.40,r2);pu=K.sm(.17,.12,r2);ic=K.hx(o.get('iris','#c9d6a2'));an=np.arctan2(d[:,1],d[:,0]);c=K.mix(sc,ic*(.65+.35*np.sin(an*23)*.5+.2)[:,None],ir);c=K.mix(c,np.array([.30,.33,.26],np.float32),pu*o.get('pupil',.7));c=K.mix(c,c*.3,K.sm(.33,.45,r2)*K.sm(.52,.45,r2)*.8);c=c*(.35+.65*ao)[:,None]
+  elif 'iris2' in o:# painted at full size: a dark ring, fibres running in to the pupil, a little rust round it, and whites that are not white
+    a=np.arctan2(d[:,1]/r-g[1],d[:,0]/r-g[0]);ix,iy=np.cos(a),np.sin(a);A_=np.stack([ix,iy,s*3.+0*ix],1);f1=K.fbm(np.stack([ix*13,iy*13,r2*2.2+s*7],1),1.,3,0,5);f2=K.fbm(np.stack([ix*34,iy*34,r2*3+s*7],1),1.,2,0,6);R0=.435;u=r2/R0;lo_,mi,hi_=[K.hx(x) for x in o['iris2']];ic=K.mix(np.repeat(mi[None],len(P),0),lo_,K.sm(.62,1.0,u));ic=ic*(.62+.50*f1+.42*(f2-.4))[:,None];ic=K.mix(ic,hi_*(.7+.6*f2)[:,None],K.sm(.66,.42,u+.22*(f1-.5))*.60);ic=K.mix(ic,lo_*.35,np.exp(-((u-.97)/.085)**2)*.85);ic=K.mix(ic,np.full(3,.012,np.float32),K.sm(.405,.355,u+.02*(f1-.5)))
+    ve=K.fbm(P,(330,520,330),3,1,15);cn=np.clip(np.abs(d[:,0]/r)*1.25-.45,0,1);w=np.repeat(np.array([[.74,.69,.64]],np.float32),len(P),0);w=K.mix(w,np.array([.66,.40,.34],np.float32),np.clip(cn*.55+K.sm(.84,.96,ve)*(.20+.5*cn),0,1));c=K.mix(w,ic,K.sm(1.04,.965,u));lid=K.sm(.02,.42,d[:,1]/r);c=c*(.40+.60*ao)[:,None]*(1-.52*lid)[:,None]*(1-.22*K.sm(-.30,-.5,d[:,1]/r))[:,None]
   else:c=c*(.45+.55*ao)[:,None]
   return np.concatenate([c.clip(0,1),np.ones((len(P),1),np.float32)],1),np.full(len(P),.5,np.float32)
 def teeth(p,o,src,P,N,ao,L,K):
