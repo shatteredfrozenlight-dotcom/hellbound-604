@@ -19,8 +19,12 @@ export const GUNS={
  shotgun:{name:'Pump shotgun',dmg:19,rpm:72,mag:7,res:35,v0:400,m:.0035,kd:.0105,kg:3.6,acc:.021,hip:.018,rec:.038,zero:25,pel:9,shell:.55,stop:400,push:.9,fov:56,loud:38,note:'12 gauge, nine 00 pellets a shell. Deadly close, weak past 30 m. Loads one shell at a time.'},
  smg:{name:'Submachine gun',dmg:42,rpm:520,mag:30,res:120,v0:400,m:.008,kd:.0032,kg:2.9,acc:.0024,hip:.017,rec:.0095,zero:50,pel:1,rl:2.3,re:2.8,stop:480,fov:46,loud:26,note:'9 mm, 400 m/s, semi-auto. Barely kicks. Police vests stop it.'},
  sniper:{name:'Sniper rifle',dmg:340,rpm:46,mag:5,res:30,v0:900,m:.0162,kd:.0006,kg:7.3,acc:.00025,hip:.06,rec:.042,zero:100,pel:1,rl:3,re:3.6,stop:1400,push:2,ap:1,fov:13,scope:1,loud:54,note:'.338 bolt action, 900 m/s. Passes through several bodies. Heavy and slow to bring up.'},
- rifle:{name:'Service rifle',dmg:62,rpm:700,mag:30,res:150,v0:920,m:.004,kd:.0012,kg:3.9,acc:.0012,hip:.02,rec:.014,zero:100,pel:1,rl:2.5,re:3,stop:1100,ap:1,auto:1,scope:2,fov:24,loud:44,note:'5.56, 920 m/s, fully automatic. Punches through vests. Climbs if you hold it down.'}};
-export const GORD=['pistol','shotgun','smg','sniper','rifle'];
+ rifle:{name:'Service rifle',dmg:62,rpm:700,mag:30,res:150,v0:920,m:.004,kd:.0012,kg:3.9,acc:.0012,hip:.02,rec:.014,zero:100,pel:1,rl:2.5,re:3,stop:1100,ap:1,auto:1,scope:2,fov:24,loud:44,note:'5.56, 920 m/s, fully automatic. Punches through vests. Climbs if you hold it down.'},
+ auto12:{name:'Breacher 12',snr:.93,dmg:17,rpm:270,mag:10,res:40,v0:400,m:.0035,kd:.0105,kg:4.6,acc:.026,hip:.02,rec:.034,zero:25,pel:9,stop:400,push:.75,fov:50,loud:40,big:1,rl:2.6,re:3.2,note:'12 gauge, semi-auto, ten in a box magazine. As fast as you can pull the trigger. Kicks hard and empties quickly.'},
+ battle:{name:'C1 battle rifle',snr:.78,dmg:128,rpm:330,mag:20,res:80,v0:840,m:.0095,kd:.00085,kg:4.9,acc:.0009,hip:.026,rec:.030,zero:100,pel:1,rl:2.6,re:3.2,stop:900,push:1.3,ap:1,scope:2,fov:24,loud:50,gib:1,note:'7.62, 840 m/s, semi-auto. One shot, one body, and often the one behind it.'},
+ // blast: how far it reaches in metres, the damage at the middle, how big it looks
+ launcher:{name:'40 mm launcher',dmg:0,rpm:110,mag:6,res:12,v0:62,m:.23,kd:.0012,kg:6,acc:.004,hip:.018,rec:.05,zero:20,pel:1,shell:.62,stop:9999,fov:52,loud:46,big:1,nade:1,fix:1,blast:[6.8,330,.95],note:'Six high-explosive grenades in a turning drum. They drop as they fly. Cars, windows and crowds do not survive it. Neither do you, up close.'}};
+export const GORD=['pistol','shotgun','auto12','smg','rifle','battle','sniper','launcher'];
 export const GMOD={
  ext:{name:'Extended mag',note:'+50% magazine.',mag:1.5},
  hollow:{name:'Hollow point',note:'+25% damage. Stops in the first body, worse against vests.',dmg:1.25,hp:1},

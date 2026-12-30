@@ -121,7 +121,7 @@ export class Score{
   if(k=='meet'){n('boom',0,.95,0);n('brs',40,.7,0,1.2);n('brs',41,.62,0,1.2);n('scr',0,.3,0,2);n('taiko',0,.8,.34);n('taiko',0,.6,.62)}}
  // step back for a moment: to is how far, hold how long
  duck(to,hold,at=0){const now=this.ac?.currentTime+at;if(!(now>=0))return;if(now<this.dk&&to>=this.dl&&now+hold<this.dk+.05)return;if(now<this.dk)to=min(to,this.dl);this.dl=to;this.dk=max(this.dk,now+hold);const p=this.dg.gain;p.cancelScheduledValues(now);p.setTargetAtTime(to,now,.035);p.setTargetAtTime(1,this.dk,.28)}
- heard(k,v){if(!this.ac||v<.3||this.mode=='bear'&&!/^(boom|slam)$/.test(k))return;if(/^(pistol|smg|rifle)$/.test(k))this.duck(.68,.14);else if(/^(shotgun|sniper)$/.test(k))this.duck(.52,.3);else if(/^(boom|slam|kroar|roar|nova|thunder|diva|coon|pig|speech)$/.test(k))this.duck(.5,.7);else if(k=='siren')this.duck(.4,1.6);else if(k=='hurt')this.duck(.7,.2);else if(k=='snap'&&v>.6)this.duck(.75,.3)}
+ heard(k,v){if(!this.ac||v<.3||this.mode=='bear'&&!/^(boom|slam)$/.test(k))return;if(/^(pistol|smg|rifle)$/.test(k))this.duck(.68,.14);else if(/^(shotgun|sniper|auto12|battle|launcher)$/.test(k))this.duck(.52,.3);else if(/^(boom|slam|kroar|roar|nova|thunder|diva|coon|pig|speech)$/.test(k))this.duck(.5,.7);else if(k=='siren')this.duck(.4,1.6);else if(k=='hurt')this.duck(.7,.2);else if(k=='snap'&&v>.6)this.duck(.75,.3)}
  voice(sec,at=0){this.duck(.36,sec+.1,at)}
  // ---------- volumes. Old saves have one volume: it stays the volume of everything but the music
  top(){const o=this.c.opt;return max(o.vol,o.mus)}

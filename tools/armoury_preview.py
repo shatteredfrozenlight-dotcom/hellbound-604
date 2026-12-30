@@ -2,7 +2,7 @@
 import sys,os,math,numpy as np;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy,mathutils
 from gunkit import *;import armoury
-CO=dict(alloy=(.055,.06,.066,.45,.6),dark=(.03,.033,.036,.38,.8),steel=(.12,.13,.14,.32,.9),bright=(.55,.56,.58,.22,1),black=(.004,.004,.004,.9,0),brass=(.6,.38,.12,.28,1),copper=(.5,.2,.1,.3,1),poly=(.022,.024,.026,.6,0),grip=(.014,.015,.016,.85,0),green=(.055,.068,.038,.6,0),tan=(.3,.22,.13,.6,0),rub=(.01,.01,.011,.9,0),red=(.45,.02,.01,.4,0),optic=(.035,.038,.04,.55,.3),glow=(.3,.8,.5,.3,0))
+CO=dict(alloy=(.055,.06,.066,.45,.6),dark=(.03,.033,.036,.38,.8),steel=(.12,.13,.14,.32,.9),bright=(.55,.56,.58,.22,1),black=(.004,.004,.004,.9,0),brass=(.6,.38,.12,.28,1),copper=(.5,.2,.1,.3,1),poly=(.022,.024,.026,.6,0),grip=(.014,.015,.016,.85,0),green=(.055,.068,.038,.6,0),tan=(.3,.22,.13,.6,0),rub=(.01,.01,.011,.9,0),red=(.45,.02,.01,.4,0),optic=(.035,.038,.04,.55,.3),wood=(.17,.075,.030,.42,0),gold=(.55,.36,.10,.35,.8),glow=(.3,.8,.5,.3,0))
 def load(g):
  n=0;bpy.ops.wm.read_factory_settings(use_empty=True)
  for i,(p,mat,m,k) in enumerate(g.P):

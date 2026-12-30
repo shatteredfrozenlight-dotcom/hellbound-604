@@ -14,6 +14,9 @@ export const FEEL={
  pistol: {back:.034,rise:.17,roll:.05,w:27,z:.52,per:.085,star:.115,tongue:[.30,.050],li:7,smoke:2,heat:.16,life:.045,brass:[.0049,.019],out:0},
  smg:    {back:.020,rise:.042,roll:.022,w:36,z:.6,per:.085,star:.095,tongue:[.27,.045],li:6,smoke:1,heat:.10,life:.040,brass:[.0049,.019],out:0},
  rifle:  {back:.030,rise:.050,roll:.028,w:33,z:.55,per:.085,star:.130,tongue:[.46,.055],jets:5,li:9.5,smoke:2,heat:.10,life:.045,brass:[.0048,.045],neck:1,out:0},
+ auto12: {back:.080,rise:.205,roll:.075,w:21,z:.5,per:.13,star:.28,tongue:[.95,.17],fan:3,li:25,smoke:4,heat:.36,life:.062,brass:[.0102,.064],hull:1,out:.1,big:1},
+ battle: {back:.058,rise:.118,roll:.045,w:24,z:.52,per:.095,star:.20,tongue:[.66,.080],jets:5,li:18,smoke:3,heat:.24,life:.052,brass:[.0060,.051],neck:1,out:0},
+ launcher:{back:.120,rise:.235,roll:.06,w:13.5,z:.52,per:.42,star:.13,tongue:[.34,.15],li:10,smoke:7,heat:.2,life:.06,out:0,big:1,tube:1},
  shotgun:{back:.105,rise:.30,roll:.07,w:15,z:.46,per:.83,star:.29,tongue:[1.05,.17],fan:3,li:27,smoke:7,heat:.7,life:.075,brass:[.0102,.064],hull:1,out:.44,big:1},
  sniper: {back:.125,rise:.235,roll:.06,w:12.5,z:.5,per:1.3,star:.25,tongue:[.80,.10],brake:.62,li:29,smoke:6,heat:.8,life:.075,brass:[.0074,.068],neck:1,out:.42,big:1,trail:1}};
 // what each surface gives up. dust and tint are colours in light terms; hole: which picture in the atlas, or none
@@ -185,7 +188,7 @@ export class GunFX{
   const k=Math.round((P.kick||0)*9);if(k!=this.xk){this.xk=k;c.cross.style.setProperty('--k',k+'px')}}
  // slide, bolt and pump, seen from outside
  action(h){const q=h.k,p=h.gun.userData.parts,M=h.gun.userData.move;if(!q.on&&!q.was)return;q.was=q.on;const s=q.on?q.sl||0:0;if(q.cyc>0||!q.on){if(p.slide&&M.slide&&q.cyc>0)p.slide.position.z=s*M.slide;if(p.bolt&&M.bolt&&q.cyc>0)p.bolt.position.z=s*M.bolt}if(p.pump)p.pump.position.z=s*(M.pump||0)}
- eject(e){const c=this.c,K=FEEL[e.k],fp=!e.h&&!c.tpv();if(!e.h&&(c.P.wep!=1||c.gun()!=e.k))return;const G=e.h?e.h.gun:fp?c.vm().gw:c.me.gun;if(e.h&&!e.h.root.visible)return;G.updateWorldMatrix(true,false);const o=this.cl[this.li=(this.li+1)%this.cn];o.p.set(...G.userData.ej).applyMatrix4(G.matrixWorld);v2.setFromMatrixColumn(G.matrixWorld,0).normalize();v3.setFromMatrixColumn(G.matrixWorld,2).normalize();const s=rr(1.5,2.4);o.v.copy(v2).multiplyScalar(s).addScaledVector(v3,rr(.1,.7));o.v.y+=rr(1.3,2.1);if(!e.h){o.v.x+=c.P.vx||0;o.v.z+=c.P.vz||0}o.l=K.big?9:6;o.k=K;o.a=Math.atan2(v3.x,v3.z);o.b=PI/2;o.w=rr(14,26)*(R()<.5?-1:1);o.n=0;o.z=0;o.sc=fp?cl(c.vm().o.scale.x,.2,1):1;
+ eject(e){if(!FEEL[e.k].brass)return;const c=this.c,K=FEEL[e.k],fp=!e.h&&!c.tpv();if(!e.h&&(c.P.wep!=1||c.gun()!=e.k))return;const G=e.h?e.h.gun:fp?c.vm().gw:c.me.gun;if(e.h&&!e.h.root.visible)return;G.updateWorldMatrix(true,false);const o=this.cl[this.li=(this.li+1)%this.cn];o.p.set(...G.userData.ej).applyMatrix4(G.matrixWorld);v2.setFromMatrixColumn(G.matrixWorld,0).normalize();v3.setFromMatrixColumn(G.matrixWorld,2).normalize();const s=rr(1.5,2.4);o.v.copy(v2).multiplyScalar(s).addScaledVector(v3,rr(.1,.7));o.v.y+=rr(1.3,2.1);if(!e.h){o.v.x+=c.P.vx||0;o.v.z+=c.P.vz||0}o.l=K.big?9:6;o.k=K;o.a=Math.atan2(v3.x,v3.z);o.b=PI/2;o.w=rr(14,26)*(R()<.5?-1:1);o.n=0;o.z=0;o.sc=fp?cl(c.vm().o.scale.x,.2,1):1;
   if(K.big){this.puff(o.p,v2.x*.5,.35,v2.z*.5,.02,.16,.6,[.5,.5,.5],.3)}}
  // the bones were just posed, so this is laid on top and forgotten again next frame
  react(dt){const U=this.rs??=new Set();U.clear();for(const r of this.re){if(r.t>.6)continue;r.t+=dt;const z=r.z;if(!z||z.rig!==r.rig||z.fz>0||r.t>.6||this.c.Zs.get(z.id)!==z){r.t=9;r.z=r.rig=null;continue}const f=hyp(z.x-this.c.cam.position.x,z.z-this.c.cam.position.z);if(f>38)continue;

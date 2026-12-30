@@ -41,6 +41,8 @@ def creases(P,L,K,s,age=1.):
   hol=np.maximum(K.sm(.026,.004,np.hypot((x-.043),(y-(my+.022))*.7)),K.sm(.020,.004,np.hypot(x-(ex+.030),(y-ey-.020)*.8))*.7)
   return np.clip(np.maximum.reduce(f)*(.12+.88*br),0,1)*fr,hol*fr
 def scalp(c,p,o,P,L,K):
+  if p.name=='head' and L.get('beardtree') is not None:# the skin under a beard is in its shade
+    k=K.sm(.0105,.0035,L['beardtree'].query(P)[0]);c=K.mix(c,K.hx(o['browc'])*.55,k*.80)
   if p.name!='head' or L.get('hairtree') is None:return c
   d=L['hairtree'].query(P)[0];bk=P[:,2]-L['eyeL'][2];st=K.fbm(P,(620,130,620),2,0,63)
   # hair does not stop at a line: it thins to stubble over a couple of centimetres
@@ -81,6 +83,10 @@ def skin(p,o,src,P,N,ao,L,K):
     if p.name=='head':
       fx=np.abs(P[:,0]);ey_=L['eyeL'][1];exx=abs(L['eyeL'][0]);nose=np.exp(-((P[:,0]/.017)**2+((P[:,1]-(ey_-.036))/.017)**2))*K.sm(.0,-.03,P[:,2]-L['eyeL'][2]);chk=np.exp(-(((fx-.045)/.022)**2+((P[:,1]-(ey_-.036))/.020)**2));ear=K.sm(.070,.080,fx);c=K.mix(c,c*np.array([1.08,.72,.68],np.float32),np.clip(nose*.8+chk*.6+ear*.7,0,1)*(.55+.6*mo));c=K.mix(c,c*np.array([.80,.78,.86],np.float32),np.exp(-(((fx-exx)/.020)**2+((P[:,1]-(ey_-.016))/.009)**2))*.7);fk,_=K.cells(P,260,s+97);c=K.mix(c,c*np.array([.70,.56,.46],np.float32),K.sm(.20,.10,fk)*np.clip(chk+nose,0,1)*.45);c=K.mix(c,lum(c)[:,None]*np.array([1.05,.99,.95],np.float32),np.full(len(P),.18,np.float32));h=h+(l0-l1)*1.2-po*.05
     tn=np.array(o.get('tone',(1,1,1)),np.float32);c=c*tn
+    if o.get('scar') and p.name=='head':# claw marks through the left brow and down the cheek
+      x=P[:,0]*np.sign(L['eyeL'][0]);y=P[:,1]-L['eyeL'][1];ex=abs(L['eyeL'][0])
+      for dx,t0,t1,w in((-.004,.040,-.030,1.),(.009,.032,-.040,.8)):
+        u=x-(ex+dx+.16*(y*-1));k=np.exp(-(u/.0013)**2)*K.sm(t0,t0-.012,y)*K.sm(t1,t1+.014,y)*(np.abs(y+.002)>.008)*(P[:,2]<L['eyeL'][2]+.04)*w;c=K.mix(c,np.array([.62,.40,.34],np.float32),k*.75);h=h-k*.30
     if o.get('stubble') and p.name=='head':
       j=K.sm(.004,.030,L['eyeL'][1]-.030-P[:,1]+np.clip(P[:,2]-L['eyeL'][2]-.055,0,1)*.9)*K.sm(.02,-.02,P[:,2]-L['eyeL'][2]-.095)*K.sm(-.155,-.12,P[:,1]-L['eyeL'][1]);j=np.maximum(j*K.sm(.012,.026,dm)*K.sm(.0,.02,L['eyeL'][1]-.03-P[:,1]+np.abs(P[:,0])*.35),0);d,_=K.cells(P,900,s+40);dt=K.sm(.52,.3,d);c=K.mix(c,np.array(o['stubble'],np.float32),j*(.14+.42*dt)*(.75+.5*mo))
       h=h+j*dt*.05

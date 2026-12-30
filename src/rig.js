@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {reloadAt,gunParts,shellMesh} from './reload.js';
+import {reloadAt,gunParts,shellMesh,byShell} from './reload.js';
 import {play,CLIP,GRIP,ALL,LEGS,HIPS,ARMS,TORSO,UPPER,SINK} from './moves.js';
 import {FIG,geo,skinTex} from './figs.js';
 import {Walker,Limp,cap,calm,clipFeet,pin} from './gait.js';
@@ -40,7 +40,7 @@ export function hero(load){const aura=AURAS[load.aura]||'#6cc8ff',mat=manMat('he
   const c=O.c,S=(o,v,z)=>o.rotation.set(mix(v[0],.35,c),mix(v[1],0,c),mix(v[2],z,c));S(B.shR,rs,.95);S(B.shL,ls,-.95);R(B.elR,mix(re,.75,c));R(B.elL,mix(le,.75,c));if(w>.1&&s.wep==0&&!O.swing&&!(O.hk>.5)){B.shL.rotation.x=mix(ls[0],-a*.8,w*(1-c));B.shL.rotation.y*=1-w}hold.rotation.set(...hr);
   // both hands on whatever he is holding: the right places the weapon, the left finds its own grip on it
   {const r=s.wep==1&&s.rel?reloadAt(s.rel.u,gun.userData,s.rel.g,s.rel.e):null;if(r)O.rl=O.rl||{},Object.assign(O.rl,r,{h:[...r.h]});O.rk=mix(O.rk||0,r?1:0,ex(r?22:14));if(s.wep==1)gunParts(gun.userData,s.rel?.g,r,s.rel&&s.rel.e&&s.rel.u<.82||s.lock);
-   if(s.rel?.g=='shotgun'&&!O.sh){O.sh=shellMesh();gun.add(O.sh)}if(O.sh){O.sh.visible=!!r&&r.shell>0;if(r)O.sh.position.set(r.h[0],r.h[1]+.012,r.h[2])}}
+   if(byShell(s.rel?.g)&&!O.sh){O.sh=shellMesh(s.rel.g);gun.add(O.sh)}if(O.sh){O.sh.visible=!!r&&r.shell>0;if(r)O.sh.position.set(r.h[0],r.h[1]+.012,r.h[2])}}
   if(s.wep==1&&O.k.on){B.spine.rotation.x+=O.k.r*.24;B.chest.rotation.y-=O.k.r*.16;B.head.rotation.x-=O.k.r*.16}
   {const busy=O.swing||O.c>.05||O.d>.05;O.hk=mix(O.hk||0,busy?0:s.wep==1?1:1-(O.arm||0),ex(busy?30:11));const k=O.hk;if(k>.01){const gunny=s.wep==1,long=gunny&&gun.userData.len>.3,X=B.hips.rotation.x+B.spine.rotation.x+B.chest.rotation.x;
    if(gunny){const tw=long?.34:.10;B.hips.rotation.y-=tw*k;B.chest.rotation.y-=tw*.3*k;B.head.rotation.y+=tw*1.2*k;B.head.rotation.z-=(long?.13:.03)*k;B.head.rotation.x-=.05*k}else{B.hips.rotation.y+=.26*k*(1-w);B.chest.rotation.y+=.16*k*(1-w);B.head.rotation.y-=.40*k*(1-w);B.head.rotation.x-=.05*k}

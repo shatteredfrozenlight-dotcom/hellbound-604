@@ -30,9 +30,9 @@ def lum(k):
  i=cv2.imread(f).astype(np.float32).mean(2)/255;i=i/cv2.GaussianBlur(cv2.copyMakeBorder(i,200,200,200,200,cv2.BORDER_WRAP),(0,0),60)[200:-200,200:-200];return np.clip(i,.4,1.8)[...,None]
 # what each named material is made of: colour, roughness, metal, how it wears, how it is textured
 MT=dict(steel=('#5a6066',.36,.95,.6,'b'),dark=('#2b2f33',.44,.86,1.0,'m'),alloy=('#3a3f45',.52,.55,1.0,'a'),bright=('#a3a9ae',.25,1.,.3,'b'),black=('#08090a',.85,.1,.0,'a'),brass=('#c29242',.27,1.,.3,'b'),copper=('#a85f38',.30,1.,.3,'b'),
- poly=('#26292c',.60,.0,.30,'p'),grip=('#1b1d20',.82,.0,.22,'g'),green=('#4a5339',.58,.0,.55,'c'),tan=('#8f7a57',.58,.0,.55,'c'),rub=('#17181a',.88,.0,.1,'r'),red=('#a5201a',.42,.0,.25,'s'),optic=('#2d3033',.62,.25,.85,'a'))
+ poly=('#26292c',.60,.0,.30,'p'),grip=('#1b1d20',.82,.0,.22,'g'),green=('#4a5339',.58,.0,.55,'c'),tan=('#8f7a57',.58,.0,.55,'c'),rub=('#17181a',.88,.0,.1,'r'),red=('#a5201a',.42,.0,.25,'s'),optic=('#2d3033',.62,.25,.85,'a'),wood=('#6a4124',.46,.0,.45,'w'),gold=('#b08a3a',.38,.75,.4,'a'))
 INK=dict(w=(.62,.63,.60),r=(.60,.05,.03),k=(.05,.05,.05))
-LEAF=dict(rifle=(.0915,.0125,.0110),sniper=(-.2900,-.0060,.0190),smg=(.1050,.0270,.0085),shotgun=(-.2250,.0370,.0200),pistol=(.0920,.0290,.0056))# forward, up, size
+LEAF=dict(rifle=(.0915,.0125,.0110),sniper=(-.2900,-.0060,.0190),smg=(.1050,.0270,.0085),shotgun=(-.2250,.0370,.0200),pistol=(.0920,.0290,.0056),auto12=(-.0300,.0430,.0100),battle=(-.2600,.0120,.0260),launcher=(.2130,.0480,.0140))# forward, up, size
 def leafpic():
  L=[(0,-22),(4,-14),(9,-17),(7,-6),(13,-12),(15,-8),(21,-9),(18,-2),(21,0),(10,9),(11,13),(1.2,11),(1.2,21)];im=np.zeros((256,256),np.uint8);cv2.fillPoly(im,[np.int32(np.array(L+[(-x,y) for x,y in L[::-1]])*5+128)],255,cv2.LINE_AA);return im
 def scratches(n=2048,k=520):
@@ -113,6 +113,8 @@ def gun(kind,n=2048):
     f=2*np.pi/.0019;ax_=np.abs(N[k,0])>np.abs(N[k,2]);a=np.where(ax_,P[k,2],P[k,0]);b=P[k,1];d_=np.clip(np.sin((a+b)*f)*np.sin((a-b)*f)*1.7,-.5,1);hgt[k]+=d_*1.5;C*=(.70+.42*np.clip(d_+.3,0,1))[:,None]
    elif ty=='p':hgt[k]+=(gn[k]-.5)*.55
    elif ty=='r':hgt[k]+=(vn3(P[k],1700,9)-.5)*.8
+   elif ty=='w':# oiled walnut: long dark grain, rubbed pale on the corners and dark where hands have been
+    q_=P[k]*np.array([1.,1.,.045]);g1=fbm(q_+fbm(P[k],9,2,21)[:,None]*.004,520,4,22);g2=fbm(q_,1900,2,23);ln=sm(.52,.70,g1);C=C*(1.18-.62*ln+(g2-.5)*.34)[:,None]*np.array([1.,.94,.86])**(1-ln)[:,None];hd=sm(.52,.70,oil[k]);C=C*(1-.30*hd)[:,None];ro[k]=np.clip(ro[k]-.10*hd+.12*ln,.24,.9);hgt[k]+=-ln*.30+(g2-.5)*.18
    elif ty=='s':hgt[k]+=np.sin(P[k,1]*0)*0;C*=(.88+.24*nb[k])[:,None]
   col[k]=C
  # markings, cut in and filled with paint, on both sides
@@ -144,6 +146,6 @@ def turn(a,dy,s=1):
  c,q=np.cos(a),np.sin(a);R=np.array([[c,0,q],[0,1,0],[-q,0,c]]);return lambda P,N:((P@R.T)*s+[0,dy,0],N@R.T)
 ALL=dict(katana=lambda:model('antique_katana_01',turn(np.pi/2,.105,1.10)),axe=lambda:model('wooden_axe_02',turn(np.pi/2,.10,1.32)))
 if __name__=='__main__':
- want=sys.argv[1:] or ['pistol','shotgun','smg','sniper','rifle','katana','axe'];D=json.load(open(OUT)) if os.path.exists(OUT) else {}
+ want=sys.argv[1:] or ['pistol','shotgun','smg','sniper','rifle','auto12','battle','launcher','katana','axe'];D=json.load(open(OUT)) if os.path.exists(OUT) else {}
  for w in want:D[w]=ALL[w]() if w in ALL else gun(w);json.dump(D,open(OUT,'w'),separators=(',',':'))
  print('%.2f MB'%(os.path.getsize(OUT)/1e6))

@@ -374,7 +374,7 @@ def assemble(name,o,parts,bones,L):
   rgb=np.zeros((len(t),4),np.float32);hgt=np.full(len(t),.5,np.float32)
   import paint
   offs=np.cumsum([0]+[len(p.P) for p in parts])
-  hp=[p.P for p in parts if p.kind=='hair'];L['hairtree']=cKDTree(np.concatenate(hp)) if hp else None;bp=[p.P for p in parts if p.name.startswith('eyebrow')];L['browtree']=cKDTree(np.concatenate(bp)) if bp else None
+  hp=[p.P for p in parts if p.kind=='hair']+[p.roots for p in parts if getattr(p,'name','')=='mane'];L['hairtree']=cKDTree(np.concatenate(hp)) if hp else None;bq=[p.roots for p in parts if p.name=='beard'];L['beardtree']=cKDTree(bq[0]) if bq else None;bp=[p.P for p in parts if p.name.startswith('eyebrow')];L['browtree']=cKDTree(np.concatenate(bp)) if bp else None
   for i,p in enumerate(parts):
     m=np.nonzero(part==i)[0]
     if not len(m):continue
