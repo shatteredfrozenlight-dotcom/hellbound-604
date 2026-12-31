@@ -12,7 +12,7 @@ const dye=(h,k)=>new T.Color(h).multiplyScalar(k),pick=(L,x)=>L[Math.floor(fr(x)
 // i: the figure's number. Returns what manMat needs
 export function look(k,i){const b=BASE[k];if(!b)return null;const a=pick(TOP,i*.6180+.13*k.charCodeAt(1)),l=pick(LEG,i*.4142+.21*k.charCodeAt(1)),h=k=='wB'?fr(i*.37)<.5:0,suit=k=='wA',p=fr(i*.7321+.4),n=suit?(p<.4?4:0):k=='wB'?0:p<.18?1:p<.40?2:p<.55?3:0;
  const c=suit?pick(['#3a3f46','#2a3040','#4a4238','#2b2c30','#51565c'],i*.6180):a;
- return{plain:h?0:.86,cloth:h?'#f2e6e0':dye(c,b[0]),leg:dye(suit?c:l,b[1]),hair:pick(HAIR,i*.7549),pat:[n,n==4?34:n==1?9:n==2?7:1,1.27,n==4?.35:n==3?.9:.62],patC:dye(n==4?'#8d929a':pick(TOP,i*.2718+.5),b[0]*(n==1?1.25:1))}}
+ return{plain:h?0:.86,cloth:h?'#f2e6e0':dye(c,b[0]),leg:dye(suit?c:l,b[1]),hair:pick(HAIR,i*.7549),pat:[n,n==4?34:n==1?9:n==2?7:1,1.27,!n?0:n==4?.35:n==3?.9:.62],patC:dye(n==4?'#8d929a':pick(TOP,i*.2718+.5),b[0]*(n==1?1.25:1))}}
 // ---- things worn
 const tint=(g,c,f)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,a=new Float32Array(n*3),k=new T.Color(c);for(let i=0;i<n;i++){const s=f?f(g.attributes.position,i):1;a.set([k.r*s,k.g*s,k.b*s],i*3)}g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g};
 const bend=(g,f)=>{const p=g.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){f(v.fromBufferAttribute(p,i));p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g};

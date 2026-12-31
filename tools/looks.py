@@ -229,3 +229,11 @@ def solidpart(name,P,N,F,C,rough,metal,bone,size=(60,60),uv=None,slot=0,grain=.1
   if uv is None:q_=P[:,:2]-P[:,:2].min(0);uv=.02+.96*q_/(q_.max()+1e-9)
   def pt(p,o,s_,P_,N_,ao,L,K):c=np.stack([p.at(C[:,j].astype(np.float32)) for j in range(3)],1);n=K.fbm(P_,70,3,0,361);return np.concatenate([(c*(1-grain+2*grain*n)[:,None]*(.5+.5*ao)[:,None]).clip(0,1),np.ones((len(P_),1),np.float32)],1).astype(np.float32),(.5+3*grain*(n-.5)).astype(np.float32)
   q=K.Part(name,P,np.asarray(F).astype(int),uv,None,W,slot,size,N=N,kind='gear',rough=rough,metal=metal,paint=pt,col=np.ones(3),glow=0);q.cv=C;return q
+
+def fringe(n=170,seed=15):
+  """fine loose hairs along the edge of a library haircut, so that it does not stop in a line"""
+  def g(V,Vg,Nf,parts):
+    rng=np.random.default_rng(seed);h=[p for p in parts if p.kind=='hair'][0];E,above,pick=_head(parts,V,Vg,'short04');tc=cKDTree(h.P);r,o=pick(rng,n,lambda r,_:(lambda d:sm(.003,.006,d)*sm(.016,.010,d))(tc.query(r+E)[0])*(r[:,1]>.0)*(r[:,2]<.09));L=rng.uniform(.016,.040,n);p=r+o*.001;Q=[p];M=[o]
+    for i in range(1,3):f=np.stack([.35*np.sign(p[:,0])+rng.normal(0,.3,n),.15+rng.normal(0,.4,n),.8+0*L],1);p=p+unit(f)*(L/2)[:,None];p,nn=above(p,.004+.004*i);Q.append(p);M.append(nn)
+    return[G._ribbons('hairline',np.stack(Q,1),np.stack(M,1),rng.uniform(.0030,.0055,n)[:,None]*np.array([.8,1,.5])[None],np.ones(n,int),(rng.normal(.55,.08,n)[:,None]*np.array([.8,1,1.1])[None])[:,:,None]*np.ones(3),HD,(160,70),rag=.3,seed=77)]
+  return g

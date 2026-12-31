@@ -226,7 +226,10 @@ def make(name,o):
     if 'above' in q:k=P[FV][:,:,1].mean(1)-y0>q['above'];FV=FV[k];FT=FT[k];dv=dv&(G(V)[:,1]-y0>q['above']+.03)
     N=normals(P,FV);
     NH=cav=None;nt0=len(FV)*4
-    if not sh and 'fedora' not in q['n']:P,W,UV,FV,FT,N,NH,cav=hang(q['n'],P,W,UV,FV,FT,G(V),y0,q)
+    raw=o.get('raw') and not sh and 'fedora' not in q['n'] and 'puff' not in q and not q.get('hold')
+    if raw:# as it was modelled, every fold where the tailor put it, eased off the skin
+      P,W,UV,FV,FT=subdivide(P,W,UV,FV,FT);_,wd_=np.unique(np.round(P,5),axis=0,return_inverse=True);N=normals(P,FV,wd_.reshape(-1));P=P+N*q.get('ease',.005)
+    elif not sh and 'fedora' not in q['n']:P,W,UV,FV,FT,N,NH,cav=hang(q['n'],P,W,UV,FV,FT,G(V),y0,q)
     P=P-N*(np.clip((P[:,1]-y0-.085)*30,0,1)*.011)[:,None] if sh else P
     if q.get('neck'):# an open neckline: a soft V over the collarbones, the cloth edge laid along it
       GV=G(V);jl=joint(GV,'upperarm01.L','head');vy=lambda x:jl[1]-.052+1.35*np.sqrt(x*x+.0012)-.047;fr=lambda p:p[:,2]<jl[2]+.045;up=lambda p:fr(p)&(p[:,1]>vy(p[:,0]))
@@ -264,6 +267,12 @@ def make(name,o):
   if o.get('brow'):prop('eyebrows',o['brow'],'brow',0,(130,60),rough=.8)
   if o.get('lash'):prop('eyelashes',o['lash'],'brow',3 if o.get('lived') or o.get('fair') else 0,(80,40),rough=.8)
   if o.get('hair'):prop('hair',o['hair'],'hair',3,o.get('hairsz',(300,300)),rough=o.get('hairrough',.70))
+  if o.get('raw'):
+    import looks
+    for p in parts:
+      if p.kind=='cloth':p.fold=looks.folds(p.tex);p.rough=max(p.rough,.93) if o.get('dead',1)>0 else p.rough
+      if p.kind=='hair':# a cap of hair that never sinks into the skull
+        E_,above,_=looks._head(parts,V,Vg,o['hair']);r=p.P-E_;w=sm(-.07,-.02,r[:,1])*sm(.19,.15,r[:,2]);q_,_=above(p.P,0);d=((p.P-q_)*p.N).sum(1);up,_=above(p.P,np.maximum(d,.0045));k=(sm(.03,.015,np.abs(d))*w)[:,None];p.P=p.P*(1-k)+up*k
   for f in o.get('extra',[]):parts+=f(V,Vg,Nf,parts)
   bones,WJ=skeleton(Vg)
   if o.get('boss'):# an animal's head on the shoulders, with a jaw that moves

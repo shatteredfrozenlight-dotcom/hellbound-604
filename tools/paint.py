@@ -131,6 +131,8 @@ def cloth(p,o,src,P,N,ao,L,K):
   if 'split' in q:# different colour below the belt
     t2=q['split'];lo=p.at(p.low)>.5;c2=recolor(c,t2,K);c=recolor(c,q,K);c[lo]=c2[lo]
   else:c=recolor(c,q,K)
+  if getattr(p,'fold',None) is not None:# the modelled folds, as height and as the dirt that sits in them
+    fh=K.sample(p.fold,np.stack([p.at(p.uv[:,0]),p.at(p.uv[:,1])],1))[:,0];h=.5+(fh-.5)*1.25+(l0-l1)*.8;c=c*(.58+.84*fh)[:,None]
   L['low_']=p.at(p.low)
   if 'paint' in q:c,h=q['paint'](c,h,P,N,L,K)
   n=K.fbm(P,14,4,0,s);n2=K.fbm(P,60,4,0,s+1);fo=K.fbm(P,(16,42,16),3,1,s+2);c*=(.90+.22*n2)[:,None];h+=(fo-.6)*(0 if L.get('draped') else .10)+(n2-.5)*.05
