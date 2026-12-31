@@ -1,5 +1,20 @@
 # What's new
 
+## 0.39.1
+A bug hunt: the whole story played through on a new save, and every line of the co-op read again.
+- **Kilo shows up for whoever still needs him**, even if the friend you play with has already beaten him.
+- **A friend who arrives in the middle of a boss fight no longer starts it again.**
+- If your friends leave while you are on the ground, you can get back up.
+- A lab a friend had already destroyed can be finished when you play alone again.
+- Bosses keep their colours after a trip to the title screen, and everyone in the fight sees the same boss.
+- The 40 mm launcher now hurts lab tanks, vans and stalls.
+- A rematch with Kilo starts at full health, with his jacket on.
+- The spirit cub keeps out of your face in first person.
+- Big titles move out of the way when there is something to choose.
+- No more snowcaps hanging in the sky over North Vancouver.
+- Clair has more hair, and more of it around her face.
+- Smaller fixes: people you saved no longer freeze in the street, changing guns in the menu cancels a reload, long sessions with friends coming and going use less memory, and saving a clip on older phones no longer says it failed.
+
 ## 0.39.0
 - **Kilo is rebuilt from nothing.** A silverback crime boss in a torn white pinstripe suit with black lapels, a heavy gold chain with his own K on it, gold cuffs, rings, a gold tooth and a cigar.
 - **At half health he tears the jacket off.** It goes in pieces, and what is under it is all fur, muscle and glowing scars.

@@ -36,7 +36,7 @@ export class Mesh{
   this.pend.delete(key);this.wire(o.id,e.pc,e.ch);await e.pc.setRemoteDescription(o.desc)}
  wire(id,pc,ch){const l={pc,ch,up:false};const open=()=>{if(l.up)return;l.up=true;this.pend.delete('a'+id);const old=this.links.get(id);this.links.set(id,l);if(old&&old!=l)old.pc.close();this.hello&&this.hello();this.changed()};
   ch.onopen=open;if(ch.readyState=='open')open();
-  const drop=()=>{if(this.links.get(id)==l){this.links.delete(id);this.changed()}};
+  const drop=()=>{pc.close();if(this.links.get(id)==l){this.links.delete(id);this.changed()}};
   ch.onclose=drop;pc.onconnectionstatechange=()=>{if(/failed|closed/.test(pc.connectionState))drop()};
   ch.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}try{this.recv(m,id)}catch{/* a broken message must never stop the game */}}}
  raw(m,skip){const s=JSON.stringify(m);for(const [id,l] of this.links)if(!(skip&&skip(id))&&l.ch.readyState=='open'&&l.ch.bufferedAmount<4e5)try{l.ch.send(s)}catch{}}

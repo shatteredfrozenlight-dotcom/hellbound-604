@@ -170,7 +170,7 @@ def beard(n=900,long=1.55,seed=5,size=(420,300)):
 def tie(strands=1,seed=9):
   """the library's ponytail, its hairline brought down and lifted clear of the skin, softened with fine hairs and two loose strands"""
   def g(V,Vg,Nf,parts):
-    rng=np.random.default_rng(seed);h=[p for p in parts if p.kind=='hair'][0];E,above,_=_head(parts,V,Vg,'ponytail01');r=h.P-E;hd=sm(-.06,-.02,r[:,1])*sm(.175,.150,r[:,2]);fr=sm(.085,.02,r[:,2])*sm(.02,.05,r[:,1]);P=h.P.copy();P[:,1]-=.012*fr;P[:,2]-=.005*fr;q,_=above(P,0);d=np.linalg.norm(P-q,axis=1)*np.sign(((P-q)*h.N).sum(1));want=.0028+.008*sm(.02,.09,r[:,2])*sm(.03,.08,r[:,1]);u,_=above(P,np.maximum(d,want));k=(sm(.035,.02,d)*hd)[:,None];h.P=P*(1-k)+u*k
+    rng=np.random.default_rng(seed);h=[p for p in parts if p.kind=='hair'][0];E,above,_=_head(parts,V,Vg,'ponytail01');r=h.P-E;hd=sm(-.06,-.02,r[:,1])*sm(.175,.150,r[:,2]);fr=sm(.085,.02,r[:,2])*sm(.02,.05,r[:,1]);P=h.P.copy();P[:,1]-=.012*fr;P[:,2]-=.005*fr;q,_=above(P,0);d=np.linalg.norm(P-q,axis=1)*np.sign(((P-q)*h.N).sum(1));want=.0030+.010*sm(.02,.09,r[:,2])*sm(.03,.08,r[:,1])+.0125*sm(.060,.098,r[:,1])*sm(.115,.045,r[:,2])+.0045*sm(.045,.065,np.abs(r[:,0]))*sm(.015,.05,r[:,1]);u,_=above(P,np.maximum(d,want));k=(sm(.035,.02,d)*hd)[:,None];h.P=P*(1-k)+u*k
     import people as K
     _,J=K.skeleton(Vg);b=(sm(J['head'][1]+.06,J['head'][1]-.1,h.P[:,1])*.8)[:,None];h.W=h.W*(1-b);h.W[:,K.BI['hair']]+=b[:,0];h.kind='lock';h.metal=1;h.rough=.6;h.relief=.6
     def pt(p,o,c,P_,N_,ao,L,K):
@@ -183,7 +183,7 @@ def tie(strands=1,seed=9):
     from scipy.interpolate import CubicSpline as CS
     Qs=[];hw=[]
     for s in(-1,1):
-      for (bx,by,bz,ln,bow),c in(((.053,.056,.034,.165,.026),11),):
+      for (bx,by,bz,ln,bow),c in(((.053,.056,.034,.175,.026),24),((.044,.068,.022,.118,.036),13)):
         ph=rng.uniform(0,6)
         for _ in range(c):
           j=rng.normal(0,1,3)*[1,.5,1];e=rng.uniform(.80,1.06);v=np.linspace(0,1,7);K0=np.stack([bx+bow*np.sin(np.minimum(v*2.2,1)*1.57)*(1-.75*np.clip(v-.45,0,1)**1.2/.55**1.2)+.0045*np.sin(v*8.5+ph)*v,by-ln*e*v-.006*v**2,bz-.018*np.sin(v*1.9)+.004*np.cos(v*8.5+ph)*v],1)*[s,1,1]+E+j*(.0021-.0008*v)[:,None];Qs.append(CS(v,K0)(np.linspace(0,1,12)));hw.append(rng.uniform(.0024,.0036))

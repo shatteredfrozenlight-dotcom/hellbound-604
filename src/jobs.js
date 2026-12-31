@@ -20,13 +20,13 @@ export class Jobs{
   if(k=='rescue')j.n=7;if(k=='hold')j.n=35;if(k!='hold'){j.sv={x:j.x,z:j.z,yaw:Math.random()*6,ph:0,v:0,hp:100,id:900001+(Math.random()*400|0)*2,t:0,say:3}}
   this.j=j;this.last=k;c.toast(JOBS[k].go,3800);c.snd('pick');return true}
  end(win){const j=this.j,c=this.c;if(!j)return;this.ring.visible=false;this.next=win?70+Math.random()*50:55;this.j=null;const s=j.sv;if(win){c.gain(Math.round(j.xp*(1+.12*c.pl())));c.snd('level');c.toast(j.k=='hold'?'The block is yours':'They made it. Nice work',3200);c.drop(c.P.x+1.2,c.P.z);c.drop(c.P.x-1.2,c.P.z);c.did('job');if(s){const w=JOBS[j.k].win;c.float(s.x,s.z,w[Math.random()*w.length|0])}}
-  if(s?.rig){const r=s.rig;setTimeout(()=>{if(r.stick)r.stick.visible=true;c.pool.put(r)},win?2600:0);if(win)this.bye={r,s,t:2.6}}}
+  if(s?.rig){const r=s.rig;if(win)this.bye={r,s,t:2.6};else{if(r.stick)r.stick.visible=true;c.pool.put(r)}}}
  goal(){const j=this.j;if(!j)return null;return j.k=='escort'&&j.st?{x:j.to.x,z:j.to.z,n:j.to.n,c:'#ffd23c',job:1}:{x:j.x,z:j.z,n:JOBS[j.k].t,c:'#ffd23c',job:1}}
  text(){const j=this.j;return j&&(j.k=='escort'?j.st?JOBS.escort.o(j.to.n+' station'):JOBS.escort.t:j.k=='hold'?j.st?JOBS.hold.o(Math.ceil(j.n)):JOBS.hold.t:j.st?JOBS.rescue.o(j.n):JOBS.rescue.t)}
  // someone put down a zombie at x,z
  kill(x,z){const j=this.j;if(j?.k=='rescue'&&j.st&&h2(x,z,j.x,j.z)<26&&--j.n<=0)this.end(true)}
  wave(n,r0=9,r1=20){this.c.wave(this.j.x,this.j.z,n,r0,r1)}
- update(dt){const c=this.c,P=c.P;if(this.bye&&(this.bye.t-=dt)<=0)this.bye=null;
+ update(dt){const c=this.c,P=c.P;if(this.bye&&(this.bye.t-=dt)<=0){const r=this.bye.r;this.bye=null;if(r.stick)r.stick.visible=true;c.pool.put(r)}
   if(this.j?!c.alive()||c.W3.placeAt(P.x,P.z)!=c.W3.placeAt(this.j.x,this.j.z):!c.free()){if(this.j)this.end(false);this.next=Math.max(this.next,25);return}
   if(!this.j){if((this.next-=dt)<=0){this.next=12;this.start()}return}
   const j=this.j,s=j.sv,d=h2(P.x,P.z,j.x,j.z);if((j.t-=dt)<=0){c.toast(s?'You were too late':'The block is lost',2800);this.end(false);return}

@@ -91,16 +91,17 @@ export class Powers{
  // a small one of its own mind. It stays near, and it does not like the dead
  cubTick(dt,who,on){const c=this.c,seen=new Set();for(const w of who){if(!(w.m&2))continue;seen.add(w.id);let b=this.cubs.get(w.id);
    if(b&&b.el!=isEarth(this.col(w.o))){c.scene.remove(b.b.root);b.b.mat.dispose();b=null}
-   if(!b){b={b:helper(this.col(w.o),'low'),el:isEarth(this.col(w.o)),x:w.x+1,z:w.z+1,yaw:0,v:0,cd:0,at:9,left:0,op:0};b.b.root.scale.setScalar(b.el?.25:.36);b.b.root.rotation.order='YXZ';c.scene.add(b.b.root);this.cubs.set(w.id,b)}
+   if(!b){b={b:helper(this.col(w.o),'low'),el:isEarth(this.col(w.o)),x:w.x+1,z:w.z+1,yaw:0,v:0,cd:0,at:9,left:0,op:0};b.b.root.scale.setScalar(b.el?.25:.30);b.b.root.rotation.order='YXZ';c.scene.add(b.b.root);this.cubs.set(w.id,b)}
    if(hyp(b.x-w.x,b.z-w.z)>24){b.x=w.x-Math.sin(w.yaw+2.4)*1.6;b.z=w.z-Math.cos(w.yaw+2.4)*1.6;b.op=0}
-   b.cd-=dt;b.at+=dt;b.op=Math.min(1,b.op+dt*2);let tx=w.x-Math.sin(w.yaw+.95)*2.5,tz=w.z-Math.cos(w.yaw+.95)*2.5,near=1.0,foe=null;
+   b.cd-=dt;b.at+=dt;b.op=Math.min(1,b.op+dt*2);// seen through your own eyes he keeps further off, or he is all you see
+   const eye=w.mine&&!c.opt?.tp,ca=eye?.62:.95,cd_=eye?4.6:2.5;let tx=w.x-Math.sin(w.yaw+ca)*cd_,tz=w.z-Math.cos(w.yaw+ca)*cd_,near=1.0,foe=null;
    if(!w.down)for(const q of this.foes(b.x,b.z,9))if(hyp(q.x-w.x,q.z-w.z)<12&&c.sees(q,b)){foe=q;break}
    if(foe){tx=foe.x;tz=foe.z;near=1.15+(foe.type==3?1.7:foe.type==2?.4:0)}
    const dx=tx-b.x,dz=tz-b.z,d=hyp(dx,dz)||1;let sp=0;if(d>near)sp=foe?8.5:Math.min(9.5,(d-near)*3.2);b.v+=(sp-b.v)*ex(9,dt);if(b.at>.32){b.x+=dx/d*b.v*dt;b.z+=dz/d*b.v*dt;const p={x:b.x,z:b.z};c.W3.collide(p,.35,0,0);b.x=p.x;b.z=p.z}
    if(d>.5)b.yaw+=angD(b.yaw,Math.atan2(-dx,-dz))*ex(foe?14:6,dt);
    if(foe&&d<near+.55&&b.cd<=0){b.cd=.85;b.at=0;b.left^=1;b.h=foe.id;c.snd('swing',b.x,b.z,.7)}
    if(b.h&&b.at>.2){const q=c.Zs.get(b.h);b.h=0;if(q&&!q.die){c.fx.spark(q.x,1,q.z,10,this.col(w.o),4,.45);c.motes.add(q.x,1,q.z,this.col(w.o),6,.5);if(w.mine&&on){const l=hyp(q.x-b.x,q.z-b.z)||1;this.hit(q,46,.42,(q.x-b.x)/l*6,(q.z-b.z)/l*6)}}}
-   b.ph=(b.ph||0)+dt*(2+b.v*1.5);const run=cl(b.v/6),r=b.b.root;r.position.set(b.x,c.gY(b.x,b.z)+Math.abs(Math.sin(b.ph))*.20*run,b.z);r.rotation.set(-.42*run+(b.at<.4?-.25*Math.sin(b.at/.4*PI):0),b.yaw,Math.sin(b.ph)*.07*run);b.b.set({op:.9*b.op*cl((hyp(c.cam.position.x-b.x,c.cam.position.z-b.z)-1.1)/1.2),rise:1,roar:b.at<.4?.7:0,t:this.t,run,ph:b.ph,...(b.at<.45?{claw:cl(b.at/.38),left:b.left}:{})})}
+   b.ph=(b.ph||0)+dt*(2+b.v*1.5);const run=cl(b.v/6),r=b.b.root;r.position.set(b.x,c.gY(b.x,b.z)+Math.abs(Math.sin(b.ph))*.20*run,b.z);r.rotation.set(-.42*run+(b.at<.4?-.25*Math.sin(b.at/.4*PI):0),b.yaw,Math.sin(b.ph)*.07*run);b.b.set({op:.9*b.op*cl((hyp(c.cam.position.x-b.x,c.cam.position.z-b.z)-(eye?1.9:1.1))/(eye?1.5:1.2)),rise:1,roar:b.at<.4?.7:0,t:this.t,run,ph:b.ph,...(b.at<.45?{claw:cl(b.at/.38),left:b.left}:{})})}
   for(const[k,b]of this.cubs)if(!seen.has(k)){c.scene.remove(b.b.root);b.b.mat.dispose();this.cubs.delete(k)}}
  // her blades are leaves
  dress(){const e=isEarth(this.col());if(e==!!this.lb)return;this.lb=e;this.ice_??=[this.blades.geometry,this.blades.material];const[g,m]=e?this.leaf_??=leafBlade():this.ice_;this.blades.geometry=g;this.blades.material=m}

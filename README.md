@@ -23,7 +23,7 @@ in a very good suit.
    the developer. That is normal for apps outside the Play Store.
 3. Updates install over the top and keep your progress.
 
-This page describes the newest version of the game, 0.39.0. The download can be a little behind it: [What's new](CHANGELOG.md) lists what arrived when.
+This page describes the newest version of the game, 0.39.1. The download can be a little behind it: [What's new](CHANGELOG.md) lists what arrived when.
 
 **Content:** violence, blood and gore, and dark jokes. Gore can be turned off in Settings.
 
