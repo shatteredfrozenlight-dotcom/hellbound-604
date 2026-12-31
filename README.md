@@ -3,7 +3,8 @@
 # Hellbound 604
 
 An open-world zombie shooter set in Vancouver, for Android. A drug called Fold bent the city in half, and its dead still
-stand in the streets, doubled over, until something wakes them. You have a runic sword, eight guns and a spectral polar bear.
+stand in the streets, doubled over, until something wakes them. You have a runic sword, eight guns and a spectral polar bear. The ape who sold it is waiting at the docks
+in a very good suit.
 
 **No ads. No accounts. No internet needed.** Play alone, or with friends nearby, phone to phone.
 
@@ -22,6 +23,8 @@ stand in the streets, doubled over, until something wakes them. You have a runic
    the developer. That is normal for apps outside the Play Store.
 3. Updates install over the top and keep your progress.
 
+This page describes the newest version of the game, 0.39.0. The download can be a little behind it: [What's new](CHANGELOG.md) lists what arrived when.
+
 **Content:** violence, blood and gore, and dark jokes. Gore can be turned off in Settings.
 
 **Privacy:** the game collects nothing and never contacts the internet. Its network permissions are only for finding other
@@ -35,6 +38,17 @@ plays the first time you enter the city.
 
 Then ten short chapters carry it on, over a hand-held radio, to Kilo's docks and the walk home. Follow the pale marker, or ignore it and roam.
 
+## Who you are
+
+![The Bear and Clair, in the game](docs/fighters.jpg)
+
+| | Element | What sets them apart |
+|---|---|---|
+| **The Bear** | Ice | Freezes the dead, then breaks them. A polar bear answers when his meter fills |
+| **Clair** | Earth | A gardener from Stanley Park. Roots, leaves and wind, and a wolf called Ash who heals friends beside her. She comes into the story in chapter four, and you can play as her once Kilo is beaten |
+
+Hair, jacket and aura colours are yours to change.
+
 ## The city
 
 - **Stanley Park and the whole seawall**: 6.8 km on foot along the real shoreline, from Coal Harbour round the park to Science World, with ten
@@ -47,6 +61,7 @@ Then ten short chapters carry it on, over a hand-held radio, to Kilo's docks and
 - **Clips**: tap the camera button to save the last 10 seconds to your gallery, with sound.
 - **Levels that mean something**: nine times on the way up you choose a spirit power, from a bear cub that fights beside you to pillars of northern
   light, and three more abilities open as you climb. At level 50 the Great Bear strikes with you.
+- **Eighteen missions** around the five cities, and an ending worth walking home for
 - **50 levels**, five drug labs to destroy, and Kilo, the ape who started it all, waiting at the docks behind a gate that opens at level 25.
 - **First or third person**, switched with one button.
 
@@ -95,7 +110,7 @@ Values are typical for each type of gun, and damage is tuned for a game.
 
 ## The dead
 
-![Zombies up close, and the four regional types](docs/regional.jpg)
+![The dead, close up](docs/dead.jpg)
 
 | Who | Where | What to know |
 |---|---|---|
@@ -113,7 +128,9 @@ Each boss area adds its own kind. Beat its boss and a few start turning up downt
 | Surrey | Stinkers from Lowball's dumpsters | Standing close makes you choke, and they leave a gas cloud when they die. Freeze them first and there is no gas |
 | North Vancouver | Frostbitten skiers | Your cold does nothing to them, and their hits slow you down |
 
-![The districts](docs/districts.jpg)
+![The dead of Richmond, Burnaby, Surrey and North Vancouver](docs/regional.jpg)
+
+![The districts of downtown](docs/districts.jpg)
 
 <details><summary>Show the gore</summary>
 
@@ -130,11 +147,9 @@ There is no money. Each group of the dead (Folded, Office, Public) rates you fro
 - **A group that loves you** follows you and fights the others, marked in green. Shoot one and they turn on you.
 - Two groups can never love you at once, and if one fully loves you, the other two hate you.
 
-![The Folded fighting on the player's side](docs/influence.jpg)
-
 ## Bosses
 
-![The bosses](docs/bosses.jpg)
+![The four city bosses](docs/bosses.jpg)
 
 Ride there from any SkyTrain station or the City tab, clear two waves, then meet the boss. Beating one earns a permanent
 upgrade and weakens Kilo. The levels are suggestions; only Kilo's gate is locked.
@@ -148,12 +163,21 @@ upgrade and weakens Kilo. The levels are suggestions; only Kilo's gate is locked
 
 ![The four fights](docs/areas.jpg)
 
+### Kilo
+
+![Kilo with and without his jacket, and the fight at the docks](docs/kilo.jpg)
+
+A silverback crime boss, and the reason for all of this. His gate opens at level 25. He starts the fight in white pinstripes with a cigar. At half health
+the jacket comes off, and he stops being polite.
+
+### Downtown events
+
 In between, downtown swings from **Horde Nights**, when everything wakes at once, to **Low Gravity**, **Big Heads**,
 **Disco Dead** and **Power Play**.
 
 ## Co-op
 
-![Two players seeing each other on Water Street](docs/coop.jpg)
+![The Bear and Clair on two phones, on Water Street](docs/coop.jpg)
 
 Get on the same Wi-Fi or one phone's hotspot and open the game. Phones find each other by themselves and you appear in each
 other's city. If one of you leaves for a boss, the others are asked whether to come along.

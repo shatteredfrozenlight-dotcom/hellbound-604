@@ -66,7 +66,7 @@ project with its own key must also change the fingerprint in `.github/pack.sh`.
 | `src/main.js` | Game loop, player, combat, levels, menus, HUD, sound |
 | `src/data.js` | All the numbers: weapons, combo steps, abilities, upgrades, enemies |
 | `src/clip.js` | The 10-second clip recorder: rolling video and sound store, MP4 on tap |
-| `src/guns.js` | Puts the five firearms together: moving parts, glass, what glows |
+| `src/guns.js` | Puts the eight firearms together: moving parts, glass, what glows |
 | `tools/armoury.py`, `tools/gunkit.py` | The guns' shapes: real solids cut and bevelled with Blender (`bpy`) and `manifold3d`. `tools/armoury_preview.py <name>` draws one |
 | `src/optics.js` | Coated glass for the sights, and what you see when you look through it |
 | `src/actors.js` | Blades, the bear, ice, shards, tracers and the blade trail |
@@ -185,4 +185,4 @@ The tests drive the real game in headless Chromium. They need Python and `pip in
 | `test/codes.py` | Pairing two phones by pasted codes |
 | `test/coop.py` | Three linked players, shared labs and boss, host leaving |
 | `test/touch.py` | Touch movement and SkyTrain travel |
-| `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py`, `test/bosses.py`, `test/gore.py`, `test/influence.py`, `test/specials.py`, `test/market.py`, `test/banner.py` | Pictures of the models and the README images |
+| `test/readme.py`, `test/guns.py`, `test/figures.py`, `test/renders.py`, `test/scenes.py`, `test/bosses.py`, `test/gore.py`, `test/influence.py`, `test/specials.py`, `test/market.py`, `test/banner.py` | Pictures of the models and the README images |
