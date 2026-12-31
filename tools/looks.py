@@ -3,7 +3,7 @@ modelled, recoloured here, with hair laid on as ribbons of painted strands"""
 import numpy as np,cv2,os,functools
 from scipy.spatial import cKDTree
 import gear as G
-sm=G.sm;clip=np.clip
+sm=G.sm;clip=np.clip;FINE=0# set by the Blender preview: more facets, and the paint worked out for each corner
 unit=lambda a:a/(np.linalg.norm(a,axis=-1,keepdims=True)+1e-9)
 @functools.lru_cache(None)
 def folds(tx):
@@ -23,7 +23,7 @@ def garment(name,src,pick,off,col,slot=0,rough=.8,size=(400,400),fit=None,cut=No
     if cut:k=cut(P[FV].mean(1),J);FV,FT=FV[k],FT[k]
     if hem:# cut level, the edge laid along the line
       s_,yc=hem;yc=J[yc[0]][1]+yc[1];bd=np.abs(P[:,0])<(.245 if s_>0 else 9);k=(((P[FV][:,:,1]-yc)*s_>0)|~bd[FV]).any(1);FV,FT=FV[k],FT[k];P=P.copy();P[:,1]=np.where(bd,np.maximum(P[:,1],yc) if s_>0 else np.minimum(P[:,1],yc),P[:,1])
-    if sub:P,W,UV,FV,FT=K.subdivide(P,W,UV,FV,FT)
+    for _ in range((1 if sub else 0)+FINE):P,W,UV,FV,FT=K.subdivide(P,W,UV,FV,FT)
     used=np.unique(FV);_,wd=np.unique(np.round(P,5),axis=0,return_inverse=True);wd=wd.reshape(-1);m=wd.max()+1
     import scipy.sparse as sp;e=np.concatenate([wd[FV[:,[i,(i+1)%4]]] for i in range(4)]);e=np.concatenate([e,e[:,::-1]]);A=(sp.coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(m,m)).tocsr()>0).astype(float);dg=np.maximum(np.asarray(A.sum(1)).ravel(),1)[:,None];X=np.zeros((m,3));X[wd]=P
     for k_ in(.5,-.52,.5,-.52):X=X+k_*((A@X)/dg-X)# round the facets off without shrinking it
@@ -36,7 +36,9 @@ def garment(name,src,pick,off,col,slot=0,rough=.8,size=(400,400),fit=None,cut=No
     P2,W2,U2,F2,vi=K.explode(P,W,FV,FT,UV);N2=K.normals(P2,F2,wd[vi]);hf=folds(tx)
     def pt(p,o,s_,P_,N_,ao,L,K):
       uv=np.stack([p.at(p.uv[:,0]),p.at(p.uv[:,1])],1);l=s_[:,0]*.3+s_[:,1]*.5+s_[:,2]*.2;h=K.sample(hf,uv)[:,0] if hf is not None else clip(.5+(l-l.mean())*.8,0,1);c,x=col(P_,l,h,L['J'],K);ao_=.42+.58*ao;return np.concatenate([(c*ao_[:,None]).clip(0,1),np.ones((len(P_),1),np.float32)],1).astype(np.float32),clip(h+x,0,1).astype(np.float32)
-    q=K.Part(name,P2,F2,U2,tx,W2,slot,size,N=N2,kind='gear',rough=rough,metal=metal,paint=pt,col=np.ones(3),glow=0);q.relief=relief;print('     +',name,len(P2),'v');return[q]
+    q=K.Part(name,P2,F2,U2,tx,W2,slot,size,N=N2,kind='gear',rough=rough,metal=metal,paint=pt,col=np.ones(3),glow=0);q.relief=relief
+    if FINE:im=cv2.imread(tx)[...,::-1].astype(np.float32)/255;a=np.clip((np.stack([1-U2[:,1],U2[:,0]],1)%1.0001*np.array(im.shape[:2])).astype(int),0,np.array(im.shape[:2])-1);l=im[a[:,0],a[:,1]]@np.array([.3,.5,.2],np.float32);q.cv=col(P2.astype(np.float32),l,np.full(len(P2),.5,np.float32),J,K)[0]
+    print('     +',name,len(P2),'v');return[q]
   return g
 # ---------------------------------------------------------------- what they are made of
 def leather(lo,hi):
@@ -191,3 +193,39 @@ def tie(strands=1,seed=9):
     for i in range(nT):a=i*2.39996;rr=np.sqrt((i+.5)/nT);ph=np.round(a)*1.3;wd=(.010+.024*np.sin(np.clip(v*1.15+.08,0,1)*np.pi)**.8)*rr;L_=rng.uniform(.95,1.22);q=CS(v,ax_)(np.clip(v*min(L_,1),0,1));q[:,1]-=np.maximum(L_-1,0)*(y0-y1)*v**2;q=q+np.stack([np.cos(a)*wd,0*v,np.sin(a)*wd*.8+.006*v],1)+np.stack([np.sin(v*9+ph),0*v,np.cos(v*9+ph)],1)*(.0075*v)[:,None];Qs.append(q)
     Q=np.stack(Qs);cn=np.repeat(CS(v,ax_)(v)[None],nT,0);M=unit(Q-cn+np.array([0,.004,.004]));wt=lambda P:(lambda w_,k:(w_.__setitem__((slice(None),K.BI['head']),1-k),w_.__setitem__((slice(None),K.BI['hair']),k),w_)[2])(np.zeros((len(P),17)),sm(J['head'][1]+.07,J['head'][1]-.06,P[:,1])*.85);out.append(G._ribbons('tail',Q,M,rng.uniform(.0075,.0115,nT)[:,None]*(.55+.45*sm(0,.15,v))[None]*(1-.6*v**2.5)[None],(rng.random(nT)<.25).astype(int),tn(nT,m,1.18)*(1+.10*v)[None,:,None],wt,(300,420),seed=47));return out
   return g
+
+# ---------------------------------------------------------------- the bosses' tailoring
+def suit(cloth,shirt,tie,tie2=None):
+  """a two-piece suit: the library paints shirt, tie and cloth in one sheet, told apart by how bright they are. cloth(P,n,K)->rgb"""
+  def c(P,l,h,J,K):
+    n=K.fbm(P,40,4,0,341);q=cloth(P,n,K)*(.70+.35*h+.22*(n-.5))[:,None];col=(P[:,1]>J['hips'][1])&(np.abs(P[:,0])<.17)&(P[:,2]<J['shL'][2]);sh=sm(.55,.66,l);t=sm(.27,.33,l)*(1-sh)*col;u=K.hx(tie)*np.ones((len(P),1),np.float32)
+    if tie2:u=K.mix(u,K.hx(tie2)*np.ones((len(P),1),np.float32),sm(-.2,.2,np.sin((P[:,1]+P[:,0]*.8)*210)))
+    q=K.mix(q.astype(np.float32),u.astype(np.float32),t.astype(np.float32));return K.mix(q,(K.hx(shirt)*(.85+.25*h)[:,None]).astype(np.float32),sh.astype(np.float32)),(n-.5)*.14
+  return c
+velvet=lambda a,b:lambda P,n,K:K.mix(K.hx(a)*np.ones((len(P),1),np.float32),K.hx(b)*np.ones((len(P),1),np.float32),K.fbm(P,11,4,0,342))
+def plaid(P,n,K):
+  u=P[:,0]+P[:,2]*.6;v=P[:,1];b=lambda x,f,w,o=0:sm(w,w*.6,np.abs(((x*f+o)%1)-.5));q=K.hx('#c98f1e')*np.ones((len(P),1),np.float32);q=K.mix(q,K.hx('#5e2f14')*np.ones((len(P),1),np.float32),(np.maximum(b(u,11,.20),b(v,11,.20))*.45+b(u,11,.20)*b(v,11,.20)*.35).astype(np.float32));q=K.mix(q,K.hx('#0e6f6b')*np.ones((len(P),1),np.float32),(np.maximum(b(u,11,.035,.5),b(v,11,.035,.5))*.9).astype(np.float32));return q
+def pinstripe(a,b):return lambda P,n,K:K.mix(K.hx(a)*np.ones((len(P),1),np.float32),K.hx(b)*np.ones((len(P),1),np.float32),(.55*sm(.06,.03,np.abs(((P[:,0]*1.+P[:,2]*.35)*34%1)-.5))).astype(np.float32))
+def sequin(c0,c1):
+  def c(P,l,h,J,K):
+    q=P*np.array([1,1.12,1]);cd,i=K.cells(q,130,351);n=(np.sin(np.floor(q[:,0]*130)*12.9+np.floor(q[:,1]*130)*78.2+np.floor(q[:,2]*130)*37.7)*43758.5)%1;v=K.mix(K.hx(c0)*np.ones((len(P),1),np.float32),K.hx(c1)*np.ones((len(P),1),np.float32),(n**3).astype(np.float32));return (v*(.62+.45*h+.35*(n-.4))[:,None]).astype(np.float32),(n-.5)*.30-.12*sm(.004,.0,cd*0+np.abs(((q[:,1]*130)%1)-.0)*.01)
+  return c
+def links(x=.185,drop=.205,c='#d9a03c',n=46,R=.0115,r=.0042,med=None):
+  """a chunky chain round the neck, over whatever is worn"""
+  def g(V,Vg,Nf,parts):
+    import people as K
+    _,J=K.skeleton(Vg);E=np.mean([p.P.mean(0) for p in parts if p.kind=='eye'],0);top=J['shL'][1];w=G.Wrap([p for p in parts if p.name in('jacket','shirt','collar','suit')],('gear',));P=[];N=[];F=[];o=0;a,b=10,6;s=(1+2*FINE*0)
+    f=w.P;fr=f[f[:,2]<J['shL'][2]]
+    for i in range(n):
+      u=(i/(n-1)-.5)*2;px=x*np.sin(u*1.45);py=top+.055-drop*(1-abs(u)**2);k=(np.abs(fr[:,0]-px)<.03)&(np.abs(fr[:,1]-py)<.03);pz=(np.percentile(fr[k][:,2],4) if k.sum()>3 else E[2]-.12+.10*abs(u))-.010;P0=np.array([px,py,pz])
+      if i and len(P)>0:pz=.5*pz+.5*lz;P0[2]=pz
+      lz=pz;t=np.array([np.cos(u*1.45)*x,2*drop*u,0]);t/=np.linalg.norm(t)+1e-9;up=np.array([0,0,-1.]) if i%2 else np.cross(t,[0,0,-1.]);sd=np.cross(up,t);A=np.repeat(np.arange(a),b)/a*6.2832;B=np.tile(np.arange(b),a)/b*6.2832;d=t*np.cos(A)[:,None]*1.25+sd*np.sin(A)[:,None];q=P0+d*R+(unit(d)*np.cos(B)[:,None]+up*np.sin(B)[:,None])*r;P.append(q);N.append(unit(d)*np.cos(B)[:,None]+up*np.sin(B)[:,None]);F+=[[o+i_*b+j,o+((i_+1)%a)*b+j,o+((i_+1)%a)*b+(j+1)%b] for i_ in range(a) for j in range(b)]+[[o+i_*b+j,o+((i_+1)%a)*b+(j+1)%b,o+i_*b+(j+1)%b] for i_ in range(a) for j in range(b)];o+=a*b
+    P=np.concatenate(P);N=np.concatenate(N);F=np.array(F);fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);F=F if (fn*N[F[:,0]]).sum()>0 else F[:,::-1];return[solidpart('chainlinks',P,N,F,np.repeat(np.clip(np.array([K.hx(c)])*(1. if FINE else 1.3),0,1),len(P),0),.22,.95,'chest')]
+  return g
+def solidpart(name,P,N,F,C,rough,metal,bone,size=(60,60),uv=None,slot=0,grain=.10):
+  """a mesh with a colour for each corner, as a part"""
+  import people as K
+  W=np.zeros((len(P),17));bone=4 if bone=='jaw' else K.BI[bone];W[:,bone]=1
+  if uv is None:q_=P[:,:2]-P[:,:2].min(0);uv=.02+.96*q_/(q_.max()+1e-9)
+  def pt(p,o,s_,P_,N_,ao,L,K):c=np.stack([p.at(C[:,j].astype(np.float32)) for j in range(3)],1);n=K.fbm(P_,70,3,0,361);return np.concatenate([(c*(1-grain+2*grain*n)[:,None]*(.5+.5*ao)[:,None]).clip(0,1),np.ones((len(P_),1),np.float32)],1).astype(np.float32),(.5+3*grain*(n-.5)).astype(np.float32)
+  q=K.Part(name,P,np.asarray(F).astype(int),uv,None,W,slot,size,N=N,kind='gear',rough=rough,metal=metal,paint=pt,col=np.ones(3),glow=0);q.cv=C;return q

@@ -277,6 +277,7 @@ def make(name,o):
     lg=beast.legacy(b['id'],b['id'],xf,Wh,b.get('size',(620,560)),b.get('tone'),skinlike=b.get('leather'));parts.append(lg);bones[4]=['jaw','head',[0,round(.03*k+b.get('at',(0,0,0))[1],4),round(-.05*k,4)],[0,0,0]]
     if b.get('fur'):
       P,N,c,fu=lg.raw;Fk=lg.F[fu[lg.F].all(1)];P2=xf(P);cx=xf(np.array([[0,1.80,-.02]]))[0];parts.append(beast.fur('headfur',P2,N,c,lg.W,Fk,flow=lambda r,oo:np.stack([(r[:,0]-cx[0])*2.2,-.55+0*r[:,0],np.where(r[:,2]<cx[2]-.05,.9,.45)],1)+oo*.1,**b['fur']))
+  if o.get('beast'):import heads;parts,jv=heads.wear(o['beast'],parts,WJ);bones[4]=['jaw','head',jv,[0,0,0]]
   # hair hangs from its own bone below the ears
   lo=min(p.P[:,1].min() for p in parts)
   for p in parts:

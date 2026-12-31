@@ -1,5 +1,8 @@
 # What's new
 
+## 0.38.0
+- **The four city bosses are rebuilt.** Sculpted heads with short fur in place of the old paper tufts, mouths that open, and proper tailoring: Chairman Fabulous in pink sequins and star shades, Baron Burgundy in velvet with gold on his antlers, Lowball in a loud plaid jacket, Comrade Porkington in pinstripes with a cigar.
+
 ## 0.37.0
 - **The Bear has a new face and new clothes.** A real beard, hair swept back, a black leather jacket, a grey tee and jeans. The bear hide is gone.
 - **Clair has a new look too**: a chestnut ponytail, a fitted moss green leather jacket, a vine tattoo, gold leaves and ripped jeans. Black leather is in the menu.
