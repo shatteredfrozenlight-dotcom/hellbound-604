@@ -72,6 +72,7 @@ def bare(her):
         y=p.P[:,1];ax=np.abs(p.P[:,0]);hy=J['hips'][1];arm=p.W[:,[K.BI[b+S] for b in('sh','el','h') for S in'LR']].sum(1);hid=(y<hy+.02)|((ax>.14)&(arm>.45))|(arm>.8) if her else (y<E[1]-.30)|((ax>.11)&(y<E[1]-.19));k=~hid[p.F].all(1);p.F=p.F[k]
       if p.name=='hand':# the forearm is inside the sleeve
         w=np.minimum(np.linalg.norm(p.P-J['hL'],axis=1),np.linalg.norm(p.P-J['hR'],axis=1));e=np.minimum(np.linalg.norm(p.P-J['elL'],axis=1),np.linalg.norm(p.P-J['elR'],axis=1));p.F=p.F[~((w>.060)&(e<.24)&(p.W[:,[K.BI['hL'],K.BI['hR']]].sum(1)<.5))[p.F].all(1)]
+      if p.name=='head':p.F=p.F[~(np.abs(p.P[:,0])>.17)[p.F].any(1)]# the body model counts one elbow as part of the head
       if p.name=='foot':p.F=p.F[:0+1]
     return[]
   return g
