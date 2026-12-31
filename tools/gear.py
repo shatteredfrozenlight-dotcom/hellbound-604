@@ -333,7 +333,7 @@ def cuffs(c='#191a1d'):
   return g
 # ---------------------------------------------------------------- the Bear: hair combed by hand, a beard, and what he took from the north
 def _tris(p):return np.concatenate([p.F[:,[0,1,2]],p.F[:,[0,2,3]]]) if p.F.shape[1]==4 else p.F
-def _comb(name,r,o,D,flow,length,wd,rng,S=4,rest=.006,rise=.010,size=(420,170),kind='lock',grey=0,fall=0,bone=('head',),W=None,look=None,hairs=30,hw_=.021,vary=None):
+def _comb(name,r,o,D,flow,length,wd,rng,S=4,rest=.006,rise=.010,size=(420,170),kind='lock',grey=0,fall=0,bone=('head',),W=None,look=None,hairs=30,hw_=.021,vary=None,relief=1.):
   """locks of hair that start at r and are combed along flow(p,u). They lie a given height off whatever is under them, so they follow the skull,
   the jaw and the neck instead of sticking out"""
   import people as K
@@ -362,7 +362,7 @@ def _comb(name,r,o,D,flow,length,wd,rng,S=4,rest=.006,rise=.010,size=(420,170),k
     # shade between the hairs near the root, so skin never shows through a full head of it
     e=np.abs(x-.5)*2;fill=.9*sm(.46,.20,V0+.30*K.fbm(np.stack([U0*160,V0*2,c*3.7],1),1.,2,0,7))*sm(.95,.45,e+.5*(K.fbm(np.stack([U0*90,V0*1.5,c*2.1],1),1.,2,0,9)-.5))*sm(.0,.05,V0)*(c<5);al=np.maximum(al,fill)
     k=lit*(.58+.42*V0**.7)*(.80+.40*K.fbm(P_,30,2,0,8));base=K.hx(o['hairc'])*.30*o.get('hairg',2.4) if o.get('hairc')!='#ffffff' else np.full(3,.86,np.float32);cc=(k*(.80+.20*ao))[:,None]*(base*(1-gr)[:,None]+np.array([1.05,1.05,1.08],np.float32)*gr[:,None]);return np.concatenate([cc.clip(0,1),al[:,None]],1).astype(np.float32),(.25+ht).astype(np.float32)
-  print('     +',name,n,'locks',len(P),'v',len(F),'t');q=K.Part(name,P,F.astype(int),U,None,w,3,size,N=N,kind=kind,rough=.62,metal=1,paint=pt,col=np.ones(3),glow=0);q.roots=r;return q
+  print('     +',name,n,'locks',len(P),'v',len(F),'t');q=K.Part(name,P,F.astype(int),U,None,w,3,size,N=N,kind=kind,rough=.62,metal=1,paint=pt,col=np.ones(3),glow=0);q.roots=r;q.relief=relief;return q
 def _roots(hp,keep,n,rng,bias=None):
   N_=n;n=n*9;T=_tris(hp);A=hp.P[T];ct=A.mean(1);ar=np.linalg.norm(np.cross(A[:,1]-A[:,0],A[:,2]-A[:,0]),axis=1);k=np.maximum(keep(ct),np.maximum(keep(A[:,0]),np.maximum(keep(A[:,1]),keep(A[:,2]))))*ar
   if bias is not None:k=k*bias(ct)
@@ -395,17 +395,17 @@ def beard(n=2300,seed=9):
     def flow(p,u):f=np.stack([np.where(mo,np.sign(x)*(.80-.35*u)+jx*.6,-x*4.0*u+jx),np.where(mo,-.70-.7*u,-1.),np.where(mo,-.12,-.22*chin+.16*(1-chin)+jz)],1);return f/np.linalg.norm(f,axis=1,keepdims=True)
     L=np.where(mo,.0175,.0125+.026*chin+.010*sm(.0,-.03,y))*(.65+.65*rng.random(n))*(1-.35*nr);return[_comb('beard',r,o,D,flow,L,np.where(mo,.0034,.0046)*(1-.25*nr),rng,3,np.where(mo,.0036,.0042)-.0018*nr,.0045,(360,150),fall=.7,grey=.07,look=(rng.random(n)<nr*1.2).astype(int),hairs=26,hw_=.025)]
   return g
-def brows(n=230,seed=12):
+def brows(n=230,seed=12,size=(200,70),hw=.040,thick=1.,relief=1.):
   """eyebrows hair by hair along the brow, up at the nose and out toward the temple"""
   def g(V,Vg,Nf,parts):
     rng=np.random.default_rng(seed);C=ctx(V,Vg,Nf,parts);E=(C['eL']+C['eR'])/2;bp=[p for p in parts if p.name.startswith('eyebrow')][0];hp=[p for p in parts if p.name=='head'][0];parts.remove(bp);D=Wrap([hp]);B=bp.P-E;R_=[];O_=[]
     from scipy.spatial import cKDTree
     ht=cKDTree(hp.P)
     for s in(-1,1):
-      q=B[B[:,0]*s>0];ax=np.abs(q[:,0]);lo,hi=ax.min(),ax.max();m=n//2;t=rng.beta(1.05,1.25,m);X=np.linspace(lo,hi,13);mid=np.array([[(lambda w:(w*q[:,k]).sum()/w.sum())(np.exp(-((ax-v)/.004)**2)+1e-9) for k in(1,2)] for v in X]);px=lo+.002+(hi-lo-.007)*t;wd=.0037*np.sqrt(np.clip(1-t*.86,0,1))*np.clip(.55+t*3,0,1);cy=np.interp(px,X,mid[:,0]);cz=np.interp(px,X,mid[:,1]);p=np.stack([s*px,cy+rng.uniform(-1,1,m)*wd*.75,cz],1)+E;j=ht.query(p)[1];nn=hp.N[j];p=p-nn*D(p)[:,None];R_.append(p);O_.append(nn)
+      q=B[B[:,0]*s>0];ax=np.abs(q[:,0]);lo,hi=ax.min(),ax.max();m=n//2;t=rng.beta(1.05,1.25,m);X=np.linspace(lo,hi,13);mid=np.array([[(lambda w:(w*q[:,k]).sum()/w.sum())(np.exp(-((ax-v)/.004)**2)+1e-9) for k in(1,2)] for v in X]);px=lo+.002+(hi-lo-.007)*t;wd=.0037*thick*np.sqrt(np.clip(1-t*.86,0,1))*np.clip(.55+t*3,0,1);cy=np.interp(px,X,mid[:,0]);cz=np.interp(px,X,mid[:,1]);p=np.stack([s*px,cy+rng.uniform(-1,1,m)*wd*.75,cz],1)+E;j=ht.query(p)[1];nn=hp.N[j];p=p-nn*D(p)[:,None];R_.append(p);O_.append(nn)
     r=np.concatenate(R_);o=np.concatenate(O_);n_=len(r);x=np.abs(r[:,0]-E[0]);t=np.clip((x-.012)/.045,0,1);up=1.15*np.clip(1-t*2.4,0,1)-.22*t
     flow=lambda p,u:(lambda f:f/np.linalg.norm(f,axis=1,keepdims=True))(np.stack([np.sign(r[:,0])*(.35+1.1*t),up*(1-.5*u)+rng.normal(0,.05,n_),.25*t],1))
-    return[_comb('eyebrows_c',r,o,D,flow,(.0088-.002*t)*(.75+.5*rng.random(n_)),.0021,rng,2,.0034,.0010,(200,70),look=np.ones(n_,int)*(rng.random(n_)<.75),hairs=12,hw_=.040)]
+    return[_comb('eyebrows_c',r,o,D,flow,(.0088-.002*t)*(.75+.5*rng.random(n_)),.0021,rng,2,.0034,.0010,size,look=np.ones(n_,int)*(rng.random(n_)<.75),hairs=12,hw_=hw,relief=relief)]
   return g
 def _front(C,D,x,y,off,zs=-1):
   """the point on the dressed front of the body at x, y, standing off it"""
@@ -481,4 +481,201 @@ def pendant():
     f=lambda p:smin(cap(p,a,b,.0066,.0056),cap(p,b,e,.0056,.0007),.005);bd=lambda p:mn(cap(p,a+[0,.004,0],a+[0,-.004,0],.0078),mn(cap(p,Q[12]+[0,0,-.002],Q[12]+[-.004,.003,-.002],.0050),cap(p,Q[14]+[0,0,-.002],Q[14]+[.004,.003,-.002],.0050)))
     lo,hi=np.min(Q,0)-.03,np.max(Q,0)+.03;lo[1]-=.05;lo[2]-=.02
     return[part('cord',cord,lo,hi,.0026,700,'#120e0b',C,(70,50),bone='chest',rough=.8),part('capclaw',bd,c0-.03,c0+.03,.0020,420,'#8d959b',C,(50,50),bone='chest',rough=.3,metal=.8),part('claw',f,c0-[.04,.075,.03],c0+[.04,.03,.03],.0020,520,'#efe6d0',C,(60,60),bone='chest',rough=.25,glow=.62)]
+  return g
+
+# ---------------------------------------------------------------- Rowan: a gardener's braids, a wrap, old gold and feathers
+def _sleeves(at=.30):
+  """marks everything below a line on the upper arm as the second colour (figs.js slot 2.4), so sleeves are dyed apart from the bodice"""
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);J=C['J']
+    for p in parts:
+      if p.kind!='cloth':continue
+      v=np.full(len(p.P),p.slot/4.)
+      for S in'LR':
+        a,b=J['sh'+S],J['el'+S];t=((p.P-a)@(b-a))/((b-a)@(b-a));arm=(np.abs(p.P[:,0])>abs(a[0])+.012)&(p.P[:,1]>J['hips'][1]-.02);v[arm&(t>at)]=.6
+      p.slotv=v
+    return[]
+  return g
+def wrapbands(c='#1d4633',trimc='#b98a3c',w=.034):
+  """the two edges of a wrap top, crossing on the breastbone"""
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=C['D'];J=C['J'];yt=J['shL'][1]+.070;yb=J['hips'][1]+.075;out=[]
+    for s in(1,-1):
+      def l(p,s=s):k=(p[:,1]-yb)/(yt-yb);return (p[:,0]*s-(-.115+.225*k+.030*np.sin(k*np.pi)))*.88
+      def f(p,l=l,s=s):d=D(p);e=.0030 if s>0 else 0;q=l(p);return mx(mx(d-.0072-e-.0016*np.sin(q*210+1.),-(d-.0006)),mx(np.abs(q)-w,mx(p[:,2]-.02,mx(p[:,1]-yt-.03,yb-.03-p[:,1]))))
+      def m(P,N,K,L,l=l):
+        q=l(P);fo=K.fbm(np.stack([q*46,P[:,1]*5,P[:,2]*5],1),1.,3,0,211);n=K.fbm(P,240,2,0,212);col=K.hx(c)*(.62+.62*fo+.16*n)[:,None];e=np.abs(np.abs(q)-w+.0065);t=sm(.0050,.0038,e);kn=np.sin(P[:,1]*620+np.sign(q)*q*620)*.5+.5;col=K.mix(col.astype(np.float32),K.hx(trimc)*(.45+.75*kn)[:,None],t);return col.astype(np.float32),(.42+.35*(fo-.5)+t*(.16+.22*kn)).astype(np.float32)
+      out.append(part('wrap'+('A' if s>0 else 'B'),f,[-.24,yb-.05,-.30],[.24,yt+.05,.05],.0052,1500,c,C,(150,280),rough=.62,mats=m))
+    return out
+  return g
+def goldbelt(c='#a87a34',y=.055,w=.030):
+  """a wide belt of old gold: a row of worked plates between two cords, and a boss at the front"""
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=C['D'];yc=C['J']['hips'][1]+y;tl=lambda p:p[:,1]-yc+p[:,2]*.10;an=lambda p:np.arctan2(p[:,0],-p[:,2])
+    def f(p):
+      d=D(p);t=tl(p);o=mx(mx(d-.0125,-(d+.004)),np.abs(t)-w)
+      for q in(-1,1):o=smin(o,np.hypot(t-q*(w-.002),d-.0125)-.0042,.002)
+      return o
+    def m(P,N,K,L):
+      t=tl(P);a=an(P)*.135;u=((a/.034+.5)%1-.5)*.034;n=K.fbm(P,60,4,1,221);n2=K.fbm(P,230,3,0,222);r=np.hypot(u,t);ring=sm(.0018,.0006,np.abs(r-.0105))+sm(.0018,.0006,np.abs(r-.0050));kn=sm(.0016,.0005,np.abs(np.abs(u*.9)-np.abs(t)*.8))*(r>.012);bar=sm(.0016,.0008,np.abs(np.abs(u)-.0166));cord=(np.abs(t)>w-.007);tw=np.sin((a+t)*1500)*.5+.5;H=np.where(cord,.40+.4*tw,.50+.30*np.clip(ring+kn,0,1)-.45*bar);dk=np.clip(.55*(1-np.clip(ring+kn+cord,0,1))+.8*bar,0,1);col=K.hx(c)*(.80+.30*n2)[:,None];col=K.mix(col,K.hx('#3a2712')*(.7+.6*n)[:,None],dk*.72);return col.astype(np.float32),H.astype(np.float32)
+    q=D.P;k=(np.abs(q[:,0])<.03)&(np.abs(q[:,1]-yc)<.02);zf=q[k][:,2].min()
+    def bs(p):r=np.hypot(p[:,0],p[:,1]-yc);z=p[:,2]-zf+.012;return mn(ell(p,[0,yc,zf-.012],[.030,.030,.013]),np.hypot(r-.034,z)-.0055)
+    def bm(P,N,K,L):r=np.hypot(P[:,0],P[:,1]-yc);a=np.arctan2(P[:,0],P[:,1]-yc);q_=np.sin(a*8+r*260)*.5+.5;H=np.where((r>.012)&(r<.028),.35+.4*q_,.6);col=K.hx(c)*(.62+.55*H)[:,None]*1.12;return col.astype(np.float32),H.astype(np.float32)
+    return[part('gbelt',f,[-.27,yc-.075,-.27],[.27,yc+.075,.27],.0050,1900,c,C,(420,90),rough=.34,metal=.85,mats=m),part('boss',bs,[-.05,yc-.05,zf-.04],[.05,yc+.05,zf+.01],.0030,520,c,C,(60,60),bone='hips',rough=.28,metal=.9,mats=bm)]
+  return g
+def skirt(c='#1c4231',trimc='#b98a3c',lining='#5a1420'):
+  """a split riding skirt: two sheets, open before and behind, that go with the legs"""
+  def g(V,Vg,Nf,parts):
+    import people as K
+    C=ctx(V,Vg,Nf,parts);D=C['D'];J=C['J'];yh=J['hips'][1]+.066;yk=J['knL'][1]+.075;H=yh-yk;zc=J['hips'][2]+.004;q=D.P;q=q[np.abs(q[:,0])<.27];na,nt=44,22;P=[];U=[];F=[];nn=[]
+    def half(y):b=q[np.abs(q[:,1]-y)<.018];b=b[np.abs(b[:,0])<np.percentile(np.abs(b[:,0]),97)] if y>yh-.02 else b;return np.abs(b[:,0]).max(),np.abs(b[:,2]-zc).max()
+    w0=half(yh);w1=half(J['thL'][1]+.01)
+    for s in(-1,1):
+      o=len(P)
+      for i in range(nt+1):
+        t=i/nt;y=yh-t*H;e=sm(0,.30,t);a=w0[0]*(1-e)+(w1[0]+.010)*e+.075*max(t-.2,0);b=w0[1]*(1-e)+(w1[1]+.010)*e+.070*max(t-.2,0)
+        # how far open it is before and behind
+        g0=np.arcsin(min(.95,(.012+.105*t**1.2)/a));g1=np.pi-np.arcsin(min(.95,(.004+.060*t)/a))
+        for k in range(na+1):
+          u=k/na;th=g0+(g1-g0)*u;fo=(.003+.017*t)*np.sin(u*34+1.6*np.sin(t*4+u*3)+s)+.006*t*np.sin(u*71+s);rr=1+fo/(a+b)*2;P.append([s*np.sin(th)*a*rr,y+.035*t*np.cos(th)**2*(1 if u<.5 else .3),zc-np.cos(th)*b*rr]);U.append([u*.5+(s>0)*.5*1.0,1-t]);nn.append([s*np.sin(th),.12,-np.cos(th)])
+      for i in range(nt):
+        for k in range(na):A=o+i*(na+1)+k;B=A+na+1;F+=[[A,A+1,B+1],[A,B+1,B]] if s>0 else[[A,B+1,A+1],[A,B,B+1]]
+    P=np.array(P);U=np.array(U);F=np.array(F);o_=np.array(nn);o_/=np.linalg.norm(o_,axis=1,keepdims=True)
+    for _ in range(14):d=D(P);P=P+o_*(np.clip(.013-d,0,.012)*(U[:,1]<.93)+np.clip(.0045-d,-.006,.006)*(U[:,1]>=.93))[:,None]*np.array([1,0,1])
+    G=P.reshape(2,nt+1,na+1,3)
+    for _ in range(2):G[:,1:-1]=G[:,1:-1]*.5+(G[:,:-2]+G[:,2:])*.25
+    P=G.reshape(-1,3);fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);N=np.zeros_like(P)
+    for c_ in range(3):np.add.at(N,F[:,c_],fn)
+    N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9
+    if (N*o_).sum()<0:N=-N;F=F[:,::-1]
+    def pt(p,o,src,P_,N_,ao,L,K):
+      u=p.at(p.uv[:,0]);t=1-p.at(p.uv[:,1]);u=(u*2)%1;e=mn((1-t)*H,mn(u,1-u)*.42*(1+.4*t));n=K.fbm(np.stack([u*30,t*2.2,P_[:,0]*3],1),1.,3,0,231);n2=K.fbm(P_,220,2,0,232);ed=(1-t)*H<mn(u,1-u)*.42*(1+.4*t);v=np.where(ed,u*.42,t*H);cr=np.sin(u*34+1.6*np.sin(t*4+u*3)+np.sign(P_[:,0]));col=K.hx(c)*((.62+.60*n+.18*n2)*(1+.20*cr))[:,None];b_=sm(.024,.0225,e)*sm(.0045,.006,e);w_=(e-.0142)/.0075;kn=np.maximum(sm(.34,.1,np.abs(np.sin(v*140)-w_)),sm(.34,.1,np.abs(np.sin(v*140+3.14)-w_)));ln=sm(.0018,.0009,np.abs(e-.024))+sm(.0018,.0009,np.abs(e-.0042));g_=np.clip(b_*kn+ln,0,1);col=K.mix(col.astype(np.float32),K.hx(lining)*(.7+.5*n)[:,None],b_*.85);col=K.mix(col,K.hx(trimc)*(.8+.4*n2)[:,None],g_*.95);col=paint.shade(col.astype(np.float32),ao,.8,(.6,.6,.7));return np.concatenate([col.clip(0,1),np.ones((len(P_),1),np.float32)],1).astype(np.float32),(.45+.25*g_+(n-.5)*.25).astype(np.float32)
+    t=np.clip((yh-P[:,1])/H,0,1);s=sm(-.05,.05,P[:,0]);k=sm(.04,.55,t)*.92;W=np.zeros((len(P),17));W[:,K.BI['hips']]=1-k;W[:,K.BI['thL']]=k*(1-s);W[:,K.BI['thR']]=k*s;print('     + skirt',len(P),'v');return[K.Part('skirt',P,F,U,None,W,0,(560,260),N=N,kind='gear',rough=.74,metal=0,paint=pt,col=np.ones(3),glow=0)]
+  return g
+def bib(c='#b3853a',n=3):
+  """a collar necklace: three worked bands on the breastbone and a row of drops under them"""
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=C['D'];J=C['J'];ys=J['shL'][1];cy=ys+.085
+    pol=lambda p:(np.hypot(p[:,0]*.96,p[:,1]-cy),np.arctan2(p[:,0],cy-p[:,1]))
+    def f(p):
+      r,a=pol(p);d=D(p);fr=p[:,2]-J['head'][2]+.01;o=np.full(len(p),9.);ok=np.abs(a)-1.42
+      for i in range(n):R=.088+.0165*i;o=mn(o,mx(np.hypot(r-R,(d-.006)*.9)-(.0066-.0006*i),(np.abs(a)-1.42+.16*i)*R))
+      # drops, longest in the middle
+      da=.155;k=np.clip(np.round(a/da),-5,5);aa=(a-k*da)*r;L_=.030-.0036*np.abs(k)+.012*(k==0);o=mn(o,mx(np.hypot(aa,(d-.0055))-.0024,np.abs(r-.121-L_*.5)-L_*.5));o=mn(o,np.sqrt(aa**2+(d-.006)**2*1.2+((r-.121-L_)*.75)**2)-(.0052+.003*(k==0)));return mx(o,fr)
+    def m(P,N,K,L):r,a=pol(P);n2=K.fbm(P,230,3,0,241);b=(r<.128);kn=np.sin(a*r*760+np.sin((r-.088)/.0165*6.283)*1.5)*.5+.5;gap=sm(.0030,.0012,np.abs(((r-.088)/.0165+.5)%1-0)*.0165)*b;H=np.where(b,.38+.42*kn,.55);col=K.hx(c)*(.55+.60*H+.2*n2)[:,None];col=K.mix(col,K.hx('#33210e'),np.clip(gap+.35*(kn<.25)*b,0,1)*.8);return col.astype(np.float32),H.astype(np.float32)
+    return[part('bib',f,[-.16,cy-.19,-.26],[.16,cy+.03,J['head'][2]+.01],.0030,3600,c,C,(230,170),bone='chest',rough=.30,metal=.9,mats=m)]
+  return g
+def armring(c='#a87a34',at=.32):
+  """a twisted gold ring round each upper arm, where the bodice ends and the sleeve begins"""
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=C['D'];out=[]
+    for S in'LR':
+      a,b=C['J']['sh'+S],C['J']['el'+S];Ln=np.linalg.norm(b-a);u=(b-a)/Ln;z=np.array([0,0,-1.]);z=z-u*(z@u);z/=np.linalg.norm(z);x=np.cross(u,z);c0=Ln*at
+      def q(p,a=a,u=u,z=z,x=x):r=p-a;return r@u,np.arctan2(r@x,r@z),np.linalg.norm(r-(r@u)[:,None]*u,axis=1)
+      def f(p,q=q):t,an,r=q(p);d=D(p);o=np.full(len(p),9.);[None for _ in()];o=mn(np.hypot(t-c0+.008,d-.006)-.0062,np.hypot(t-c0-.008,d-.006)-.0062);return mx(mn(o,mx(np.abs(t-c0)-.009,mx(d-.0075,-(d-.0002)))),r-.105)
+      def m(P,N,K,L,q=q):t,an,r=q(P);tw=np.sin(an*34+(t-c0)*900)*.5+.5;H=.35+.45*tw;return(K.hx(c)*(.50+.62*tw)[:,None]).astype(np.float32),H.astype(np.float32)
+      m0=a+u*c0;out.append(part('ring'+S,f,m0-.12,m0+.12,.0038,900,c,C,(130,40),bone='sh'+S,rough=.30,metal=.9,mats=m))
+    return out
+  return g
+def goldcuff(c='#a87a34'):
+  """worked gold vambraces with a vine running up them"""
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=C['D'];out=[]
+    for S in'LR':
+      e,h=C['J']['el'+S],C['J']['h'+S];u=(e-h)/np.linalg.norm(e-h);z=np.array([0,0,-1.]);z=z-u*(z@u);z/=np.linalg.norm(z);x=np.cross(u,z)
+      def q(p,h=h,u=u,z=z,x=x):r=p-h;return r@u,np.arctan2(r@x,r@z),np.linalg.norm(r-(r@u)[:,None]*u,axis=1)
+      def f(p,q=q):
+        t,a,r=q(p);d=D(p);o=mx(mx(d-.0075,-(d-.0008)),np.abs(t-.120)-.046)
+        for y in(.074,.166):o=mn(o,np.hypot(t-y,d-.0062)-.0056)
+        return mx(o,r-.085)
+      def m(P,N,K,L,q=q):
+        t,a,r=q(P);n=K.fbm(P,60,4,1,251);v=np.abs(a*.040-.010*np.sin((t-.12)*95));vine=sm(.0026,.0012,v);u_=((t*36)%1-.5)/36;sd=np.sign(np.sin(t*36*np.pi));lf=np.hypot((a*.040-.010*np.sin((t-.12)*95)-sd*.0095)/.0085,u_/.0065);leaf=sm(1.05,.85,lf);rim=(np.abs(t-.12)>.041);tw=np.sin(a*26+t*700)*.5+.5;H=np.where(rim,.40+.4*tw,.42+.36*np.maximum(vine,leaf));dk=np.where(rim,.5*(1-tw),1-np.maximum(vine,leaf));col=K.mix((K.hx(c)*(.9+.3*n)[:,None]).astype(np.float32),K.hx('#3c2913')*(.8+.5*n)[:,None],dk*.66);return col.astype(np.float32),H.astype(np.float32)
+      out.append(part('vamb'+S,f,np.minimum(h,h+u*.18)-.08,np.maximum(h,h+u*.18)+.08,.0036,1700,c,C,(210,170),bone='el'+S,rough=.32,metal=.88,mats=m))
+    return out
+  return g
+def _feather(p,o,src,P,N,ao,L,K):
+  """one feather to a card, four kinds: a quill, barbs raked back from it, a few of them parted, a round tip"""
+  u=p.at(p.uv[:,0])*4;v=p.at(p.uv[:,1]).clip(0,1);k=np.floor(u).clip(0,3);x=(u-k-.5)*2.08;k=k.astype(int);lean=np.array([.10,-.12,.05,-.04])[k];x=x-lean*v*v;ax=np.abs(x);w=.80*np.clip(v/.16,0,1)**.6*np.sqrt(np.clip(1-((v-.42)/.58).clip(0,1)**3.2,0,1))+.03;b=v-ax*.34;ph=b*np.array([92,80,100,86])[k];ba=np.sin(ph*6.283)*.5+.5;spl=np.sin(b*np.array([11,14,9,12])[k]*6.283+k*2.)+.6*np.sin(b*31+k);a=(ax<w*(1-.42*np.clip(spl-.95,0,1)*(ax/np.maximum(w,.01)>.25)))*1.;a=np.where((v<.14)&(ax<.10),1,a);q=sm(.075,.03,ax);sh=.42+.30*ba+.22*sm(.2,.9,ax/np.maximum(w,.01));c=np.repeat(sh[:,None],3,1)*np.array([.86,1.,.94]);irid=sm(.25,.8,ax/np.maximum(w,.01))*sm(.2,.8,v);c=c+irid[:,None]*np.array([.0,.26,.20])*(.5+.5*ba)[:,None];c=c*(1-q)[:,None]+q[:,None]*.30;return np.concatenate([c.clip(0,1),a[:,None]],1).astype(np.float32),(.4+.25*ba+.25*q).astype(np.float32)
+def mantle(seed=8,n=1500):
+  """black-green feathers lapped over both shoulders and across the back of the neck, open at the front"""
+  def g(V,Vg,Nf,parts):
+    import people as K,beast,xatlas as X
+    C=ctx(V,Vg,Nf,parts);D=C['D'];J=C['J'];ys=J['shL'][1];xs=abs(J['shL'][0]);z0=J['shL'][2];nk=J['head']
+    def low(p):b=sm(-.02,.06,p[:,2]-z0);ax=np.abs(p[:,0]);return ys-.060-.030*sm(xs-.03,xs+.04,ax)-b*(.075-.10*ax)
+    def f(p):
+      d=D(p);ax=np.abs(p[:,0]);neck=.082-np.hypot(p[:,0],(p[:,2]-nk[2]-.004)*.95);op=np.where(p[:,2]<z0-.005,.118+.10*np.clip(ys+.05-p[:,1],0,1)-ax,-1);return mx(mx(mx(d-.022,-(d-.006)),mx(low(p)-p[:,1],mx(p[:,1]-ys-.075,neck))),mx(op,ax-xs-.080))
+    v,t,N=trim(*solid(f,[-.36,ys-.22,-.26],[.36,ys+.11,.28],.0080),3600);W=C['tree'].query(v,k=8);k=1/(W[0]+2e-3)**2;w=(C['w'][W[1]]*k[...,None]).sum(1);w/=w.sum(1,keepdims=True)
+    for S in'LR':
+      a=w[:,K.BI['el'+S]]+w[:,K.BI['h'+S]];w[:,K.BI['sh'+S]]+=a;w[:,K.BI['el'+S]]=w[:,K.BI['h'+S]]=0;m=w[:,K.BI['sh'+S]]*.40;w[:,K.BI['sh'+S]]-=m;w[:,K.BI['chest']]+=m
+    def tone(P):
+      n1=K.fbm(P,30,3,0,seed);n2=K.fbm(P,75,2,0,seed+1);q=np.repeat(np.array([[.10,.13,.12]],np.float32),len(P),0);q=K.mix(q,np.array([.11,.31,.22],np.float32),sm(.48,.66,n1)*.8);q=K.mix(q,np.array([.26,.10,.14],np.float32),sm(.55,.72,n2)*.6);return q.astype(np.float32)
+    vm,ix,uv=X.parametrize(v.astype(np.float32),t.astype(np.uint32),N.astype(np.float32));base=K.Part('mantle',v[vm],ix.astype(int),uv.astype(float),None,w[vm],0,(110,110),N=N[vm],kind='gear',rough=.85,metal=0,paint=lambda p,o,src,P_,N_,ao,L,K:(np.concatenate([np.repeat(K.hx('#10201a')[None],len(P_),0)*(.4+.6*ao)[:,None],np.ones((len(P_),1))],1).astype(np.float32),np.full(len(P_),.5,np.float32)),col=np.ones(3),glow=0)
+    outer=((D(v)>.017)[t].mean(1)>.5)&((N[:,1]>-.25)&((N*[1,0,1]@np.eye(3)*(v*[1,0,1]-[0,0,nk[2]])).sum(1)>-.02))[t].all(1)
+    def fl(r,o):s=np.sign(r[:,0]);out_=sm(.05,.20,np.abs(r[:,0]));return np.stack([s*(.45+.55*out_),-.80-.3*out_,.55*sm(-.02,.05,r[:,2]-z0)-.30*sm(.02,-.05,r[:,2]-z0)],1)
+    q=beast.fur('feathers',v,N,tone(v),w,t[outer],n,.110,.040,fl,.13,seed,jit=.07,curl=.62,size=(300,150),lenf=lambda r:.72+.55*sm(.06,.0,r[:,1]-low(r))+.15*sm(xs-.04,xs+.05,np.abs(r[:,0])),shine=.66);q.paint=_feather;return[base,q]
+  return g
+def _hairW(P,E,J,back):
+  """hair rides on the head, then lets go of it and lies on the body"""
+  import people as K
+  w=np.zeros((len(P),17));h=sm(J['shL'][1]+.045,E[1]-.055,P[:,1]);k=.34 if back else .10;w[:,K.BI['head']]=h;w[:,K.BI['hair']]=(1-h)*k;w[:,K.BI['chest']]=(1-h)*(1-k);return w
+def crownhair(n=1220,seed=14):
+  """long hair swept back off the face from a soft side parting and let fall behind the ears"""
+  def g(V,Vg,Nf,parts):
+    rng=np.random.default_rng(seed);C=ctx(V,Vg,Nf,parts);E=(C['eL']+C['eR'])/2;hp=[p for p in parts if p.name=='head'][0];zc=(C['front']+C['back'])/2
+    def edge(c):
+      x=np.abs(c[:,0]);z=c[:,2]-E[2];y=c[:,1]-E[1];w=.0014*np.sin(c[:,0]*620)+.0012*np.sin(z*900+c[:,0]*300);fr=.0520-.0030*np.exp(-(x/.012)**2)-9.*np.clip(x-.022,0,1)**2;tm=.036-.55*np.clip(z-.022,0,1);side=np.where(z<.078,np.maximum(tm,.006),np.where(z<.112,.014,-.062));return np.where(z<.022,y-fr,y-side)+w
+    line=lambda c:((edge(c)>0)&(np.abs(c[:,0])<.095)).astype(float)
+    r,o=_roots(hp,line,n,rng,lambda c:.55+np.clip((c[:,1]-E[1]-.01)/.07,0,1)+2.6*sm(.016,.0,edge(c))*(c[:,2]-E[2]<.085));D=Wrap([p for p in parts if p.name in('head','torso') or p.kind=='cloth']);pt=.016
+    def flow(p,u):
+      y=np.clip((p[:,1]-E[1]-.035)/.055,0,1);b=np.clip((p[:,2]-zc-.020)/.055,0,1);x=np.sign(p[:,0]-pt*np.clip(1-(p[:,2]-E[2])/.10,0,1));wv=.16*np.sin(u*7+p[:,0]*60);f=np.stack([x*(.13*y*(1-b)+.03)+wv*.5,.22*(1-b)*y+.75*np.clip(1-(p[:,2]-E[2])/.045,0,1)*y-.42*(1-y)-1.6*b-.35*u,1.0-.95*b],1);return f/np.linalg.norm(f,axis=1,keepdims=True)
+    ed=edge(r);nr=sm(.012,.0,ed)*(r[:,2]-E[2]<.085);y=np.clip((r[:,1]-E[1]-.02)/.06,0,1);b=np.clip((r[:,2]-zc)/.08,0,1);L=(.165+.060*y+.02*b)*(.72+.5*rng.random(n))*(1-.30*nr);J=C['J'];return[_comb('mane',r,o,D,flow,L,.0098-.0035*nr,rng,9,.0062,.0120,(420,260),look=(rng.random(n)<nr*1.1).astype(int),hairs=34,W=lambda P:_hairW(P,E,J,1),relief=.35)]
+  return g
+def waves(n=460,length=.46,seed=15):
+  """the rest of it, loose down her back in slow waves"""
+  def g(V,Vg,Nf,parts):
+    rng=np.random.default_rng(seed);C=ctx(V,Vg,Nf,parts);J=C['J'];E=(C['eL']+C['eR'])/2;hp=[p for p in parts if p.name=='head'][0];zc=(C['front']+C['back'])/2;ys=J['shL'][1]
+    keep=lambda c:((c[:,2]>zc+.012)&(c[:,1]>E[1]-.050)&(c[:,1]<E[1]+.062)&(np.abs(c[:,0])<.09)).astype(float);r,o=_roots(hp,keep,n,rng,lambda c:1.2-.5*(c[:,1]>E[1]));D=Wrap([p for p in parts if p.name in('head','torso','mantle') or p.kind=='cloth'],('skin','cloth','gear'));ph=rng.normal(0,.7,n);am=.55+.45*rng.random(n);tgt=np.sign(r[:,0])*np.abs(r[:,0])**.9*1.2+rng.normal(0,.016,n)
+    def flow(p,u):dn=np.clip((ys-.10-p[:,1])/.25,0,1);f=np.stack([(tgt-p[:,0])*4.2*min(1,u*2+.2)+am*np.sin(u*15+ph+p[:,0]*18),-1.+0*u*p[:,0],np.where(p[:,1]>ys+.03,.24,.02)+.10*np.cos(u*15+ph)],1);return f/np.linalg.norm(f,axis=1,keepdims=True)
+    L=length*(.70+.42*rng.random(n));lay=rng.random(n);return[_comb('waves',r,o,D,flow,L,.0135,rng,12,.010+.014*lay,.020,(300,430),fall=.75,hairs=30,hw_=.024,W=lambda P:_hairW(P,E,J,1),relief=.5)]
+  return g
+def _spline(Q,m):
+  from scipy.interpolate import CubicSpline
+  Q=np.array(Q,float);s=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))]);return CubicSpline(s,Q)(np.linspace(0,s[-1],m)),s[-1]
+def _settle(P,D,off,it=6):
+  """lift a line clear of what is under it, and keep it smooth"""
+  e=.004
+  for _ in range(it):
+    d=D(P);g=np.stack([D(P+np.eye(3)[i]*e)-D(P-np.eye(3)[i]*e) for i in range(3)],1);g/=np.linalg.norm(g,axis=1,keepdims=True)+1e-9;P=P+g*np.clip(off-d,0,.02)[:,None];P[1:-1]=P[1:-1]*.5+(P[:-2]+P[2:])*.25
+  return P
+def plaits(c='#b98a3c'):
+  """two thick braids in front with gold rings on them, and a thin one along each side of the head"""
+  def g(V,Vg,Nf,parts):
+    import people as K
+    C=ctx(V,Vg,Nf,parts);J=C['J'];E=(C['eL']+C['eR'])/2;ys=J['shL'][1];zc=(C['front']+C['back'])/2;sd=C['side'];Dh=Wrap([p for p in parts if p.name in('head','torso') or p.kind=='cloth']);D=C['D'];X0=J['head'];hP=[];hN=[];hU=[];hF=[];o0=0;rings=[]
+    def rope(Q,r0,per,taper,off):
+      nonlocal o0
+      P,Ln=_spline(Q,90);P=_settle(P,Dh,off);P,Ln=_spline(P[::6],int(Ln/per*12)+1);m=len(P);T=np.gradient(P,axis=0);T/=np.linalg.norm(T,axis=1,keepdims=True);e=.004;G=np.stack([Dh(P+np.eye(3)[i]*e)-Dh(P-np.eye(3)[i]*e) for i in range(3)],1)
+      for _ in range(6):G[1:-1]=G[1:-1]*.5+(G[:-2]+G[2:])*.25
+      G=G-T*(G*T).sum(1,keepdims=True);G/=np.linalg.norm(G,axis=1,keepdims=True)+1e-9;S=np.cross(T,G);u=np.linspace(0,1,m);R=r0*(1-taper*u**2)*np.clip(.45+u*7,0,1)*np.where(u>.93,1-.45*(u-.93)/.07,1);th=u*Ln/per*2*np.pi;c_=8
+      for j in range(3):
+        a=th+j*2*np.pi/3;cen=P+S*(np.sin(a)*R*1.02)[:,None]+G*(np.sin(2*a)*R*.48)[:,None];t=np.gradient(cen,axis=0);t/=np.linalg.norm(t,axis=1,keepdims=True);n1=G-t*(G*t).sum(1,keepdims=True);n1/=np.linalg.norm(n1,axis=1,keepdims=True);n2=np.cross(t,n1);V_=[];N_=[];U_=[]
+        for k in range(c_+1):q=k/c_*2*np.pi;d=n1*np.cos(q)*.80+n2*np.sin(q)*1.06;V_.append(cen+d*(R*.80)[:,None]);z=n1*np.cos(q)*1.06+n2*np.sin(q)*.80;N_.append(z/np.linalg.norm(z,axis=1,keepdims=True));U_.append(np.stack([np.full(m,(j+k/c_)/3),u],1))
+        hP.append(np.stack(V_,1).reshape(-1,3));hN.append(np.stack(N_,1).reshape(-1,3));hU.append(np.stack(U_,1).reshape(-1,2));i=(np.arange(m-1)[:,None]*(c_+1)+np.arange(c_)).reshape(-1)+o0;A=np.stack([i,i+1,i+c_+2],1);B=np.stack([i,i+c_+2,i+c_+1],1);F=np.concatenate([A,B]);fn=np.cross(hP[-1][F[:,1]-o0]-hP[-1][F[:,0]-o0],hP[-1][F[:,2]-o0]-hP[-1][F[:,0]-o0]);hF.append(F if (fn*hN[-1][F[:,0]-o0]).sum()>0 else F[:,::-1]);o0+=m*(c_+1)
+      return P,T,R,Ln
+    big=[]
+    for s in(-1,1):
+      top=[[s*(sd-.012),E[1]+.046,E[2]+.072],[s*(sd+.004),E[1]-.010,E[2]+.052],[s*(sd-.001),E[1]-.060,E[2]+.050],[s*(sd-.004),E[1]-.105,E[2]+.044]];fr=[_front(C,D,s*x,ys+y,.024) for x,y in((.088,.012),(.098,-.050),(.102,-.120),(.098,-.200),(.088,-.275),(.080,-.335))];big.append(rope(top+[list(q) for q in fr],.0128,.076,.28,.016))
+      rope([[s*.030,E[1]+.066,E[2]+.004],[s*.060,E[1]+.066,E[2]+.030],[s*.076,E[1]+.052,E[2]+.075],[s*.070,E[1]+.034,zc+.045],[s*.040,E[1]+.022,C['back']-.006],[s*.006,E[1]+.012,C['back']+.004]],.0068,.036,.15,.012)
+    P=np.concatenate(hP);N=np.concatenate(hN);U=np.concatenate(hU);F=np.concatenate(hF)
+    def pt(p,o,src,P_,N_,ao,L_,K):
+      U0=p.at(p.uv[:,0]);V0=p.at(p.uv[:,1]);n1=K.fbm(np.stack([U0*130,V0*9,0*U0],1),1.,3,0,261);n2=K.fbm(np.stack([U0*230,V0*12,0*U0+3],1),1.,2,0,262);x=(U0*3)%1;e=np.abs(np.cos(x*np.pi));k=(.40+.75*n1+.50*(n2-.5))*(.42+.58*e)*(.40+.60*ao)*1.05;return np.concatenate([np.repeat((k*.92)[:,None],3,1).clip(0,1),np.ones((len(k),1))],1).astype(np.float32),(.3+.5*n1+.25*(n2-.5)).astype(np.float32)
+    out=[K.Part('plaits',P,F,U,None,_hairW(P,E,J,0),3,(150,560),N=N,kind='gear',rough=.62,metal=1,paint=pt,col=np.ones(3),glow=0)];print('     + plaits',len(P),'v',len(F),'t')
+    for s,(Q,T,R,Ln) in zip('LR',big):
+      m=len(Q);at=[int(m*v) for v in(.40,.44,.62,.80,.95)]
+      def f(p,Q=Q,T=T,R=R,at=at):
+        o=np.full(len(p),9.)
+        for i in at:d=p-Q[i];t=d@T[i];r=np.linalg.norm(d-t[:,None]*T[i],axis=1);rr=R[i]*1.46;o=mn(o,mx(np.abs(t)-.0058,np.abs(r-rr)-.0024));o=mn(o,np.hypot(np.abs(t)-.0055,r-rr-.001)-.0022)
+        return o
+      pr=part('beads'+s,f,Q.min(0)-.035,Q.max(0)+.035,.0030,1300,c,C,(90,90),rough=.28,metal=.92,mats=lambda P,N,K,L:((K.hx(c)*(.75+.45*(np.sin(P[:,1]*2600)*.5+.5))[:,None]).astype(np.float32),(.4+.4*(np.sin(P[:,1]*2600)*.5+.5)).astype(np.float32)));pr.W=_hairW(pr.P,E,J,0);out.append(pr)
+    return out
   return g

@@ -396,7 +396,7 @@ def assemble(name,o,parts,bones,L):
   # what the light sees, in the frame the game rebuilds from the unwrap: the hanging folds plus every pore and stitch
   T3=TI[ID[t]];a0,a1,a2=[AU[T3[:,i]] for i in range(3)];p0,p1,p2=[PV[T3[:,i]] for i in range(3)];d1,d2=a1-a0,a2-a0;q1,q2=p1-p0,p2-p0;dt=d1[:,0]*d2[:,1]-d2[:,0]*d1[:,1];dt=np.where(np.abs(dt)<1e-9,1e-9,dt)[:,None];Pu=(q1*d2[:,1:]-q2*d1[:,1:])/dt;Pv=(q2*d1[:,:1]-q1*d2[:,:1])/dt
   sg=np.sign((np.cross(Pu,Pv)*N).sum(1))[:,None];gu=nz(np.cross(Pv,N)*sg);gv=nz(np.cross(N,Pu)*sg);nn=np.maximum((NHt*N).sum(1),.25);pu=(NHt*gu).sum(1)/nn;pv=(NHt*gv).sum(1)/nn;aa=(gu*gv).sum(1).clip(-.85,.85);sx=(pu-aa*pv)/(1-aa*aa);sy=(pv-aa*pu)/(1-aa*aa)
-  gy_,gx_=np.gradient(hi_);kk=np.array([.0036 if p.slot==2 else .0046 for p in parts])[part];sx*=1.25;sy*=1.25;sx-=kk*gx_.reshape(-1)[t]/np.maximum(np.linalg.norm(Pu,axis=1),2e-4);sy-=kk*gy_.reshape(-1)[t]/np.maximum(np.linalg.norm(Pv,axis=1),2e-4)
+  gy_,gx_=np.gradient(hi_);kk=np.array([.0036 if p.slot==2 else .0046 for p in parts])[part]*np.array([getattr(p,'relief',1.) for p in parts])[part];sx*=1.25;sy*=1.25;sx-=kk*gx_.reshape(-1)[t]/np.maximum(np.linalg.norm(Pu,axis=1),2e-4);sy-=kk*gy_.reshape(-1)[t]/np.maximum(np.linalg.norm(Pv,axis=1),2e-4)
   ns=np.zeros((A*A,2),np.float32);ns[t]=np.stack([sx,sy],1).clip(-1,1);ns=ns[src].reshape(A,A,2)
   if os.environ.get('DBG'):print('     slopes',[(p.name,round(float(np.abs(sx[part==i]).mean()),2),round(float(np.percentile(np.abs(sx[part==i]),95)),2)) for i,p in enumerate(parts) if (part==i).any()]);cv2.imwrite(f'/tmp/slope_{name}.png',np.dstack([ns[...,1]*.5+.5,ns[...,0]*.5+.5,ns[...,0]*0+.5])*255)
   im8=(img.clip(0,1)*255+.5).astype(np.uint8);op=bool((im8[...,3]<250).any());
@@ -411,7 +411,8 @@ def assemble(name,o,parts,bones,L):
   for p in parts:
     n=len(p.P);aux[a:a+n]=[p.rough,p.metal,getattr(p,'glow',0),p.slot/4]
     if hasattr(p,'auxv'):aux[a:a+n]=p.auxv
-    if hasattr(p,'low') and 'lowslot' in p.q:aux[a:a+n,3]=np.where(p.low>.5,p.q['lowslot']/4,p.slot/4)
+    if hasattr(p,'slotv'):aux[a:a+n,3]=p.slotv
+    if hasattr(p,'low') and 'lowslot' in p.q:aux[a:a+n,3]=np.where(p.low>.5,p.q['lowslot']/4,aux[a:a+n,3])
     a+=n
   VC=np.concatenate([getattr(p,'vc',np.ones((len(p.P),3))) for p in parts]);tint=any(hasattr(p,'vc') for p in parts)
   uv=AU/A;pw=np.zeros(len(PV),np.float32);a=0

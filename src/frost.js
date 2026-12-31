@@ -18,6 +18,8 @@ export function frostTex(){if(tex)return tex;let s=4242;const r=()=>(s=s*16807%2
  const B=draw(g=>{let k=.5;for(const n of[4,8,16,32,64]){const m=n+2,c=document.createElement('canvas');c.width=c.height=m;const q=c.getContext('2d'),d=q.createImageData(m,m),v=Array.from({length:n*n},r);for(let y=0;y<m;y++)for(let x=0;x<m;x++){const h=v[((y+n-1)%n)*n+(x+n-1)%n]*255;d.data.set([h,h,h,255],(y*m+x)*4)}q.putImageData(d,0,0);g.globalCompositeOperation='lighter';g.globalAlpha=k;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,-S/n,-S/n,S+2*S/n,S+2*S/n);k*=.5}g.globalAlpha=1});
  const D=new Uint8Array(S*S*4);for(let i=0;i<S*S;i++){D[i*4]=R[i*4];D[i*4+1]=G[i*4];D[i*4+2]=B[i*4];D[i*4+3]=r()*255}
  tex=new T.DataTexture(D,S,S);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.anisotropy=2;tex.colorSpace=T.NoColorSpace;tex.needsUpdate=true;return tex}
+// 1 while the one you play belongs to the earth: what freezes is bound in bark and roots instead
+export const WOOD={value:0};
 export const FT={get value(){return frostTex()}};
 // What was on the screen a moment ago, for looking through ice on Best. The picture is smoothed there, so last frame's finished copy can be read
 // while the next one is drawn. Where it is not (Balanced, Fast, or Best stepping down) a plain black dot stands in and uSeeK is 0
