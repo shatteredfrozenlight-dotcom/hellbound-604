@@ -500,52 +500,75 @@ def _sleeves(at=.30):
       p.slotv=v
     return[]
   return g
-def wrapbands(c='#1d4633',trimc='#b98a3c',w=.034):
-  """the two edges of a wrap top, crossing on the breastbone"""
+def wrapbands(trimc='#c89a48',w=.058):
+  """a wrap top: two broad folds of satin crossing on the breastbone, dyed with the bodice, their edges corded in gold"""
   def g(V,Vg,Nf,parts):
     C=ctx(V,Vg,Nf,parts);D=C['D'];J=C['J'];yt=J['shL'][1]+.070;yb=J['hips'][1]+.075;out=[]
     for s in(1,-1):
-      def l(p,s=s):k=(p[:,1]-yb)/(yt-yb);return (p[:,0]*s-(-.115+.225*k+.030*np.sin(k*np.pi)))*.88
-      def f(p,l=l,s=s):d=D(p);e=.0030 if s>0 else 0;q=l(p);return mx(mx(d-.0072-e-.0016*np.sin(q*210+1.),-(d-.0006)),mx(np.abs(q)-w,mx(p[:,2]-.02,mx(p[:,1]-yt-.03,yb-.03-p[:,1]))))
-      def m(P,N,K,L,l=l):
-        q=l(P);fo=K.fbm(np.stack([q*46,P[:,1]*5,P[:,2]*5],1),1.,3,0,211);n=K.fbm(P,240,2,0,212);col=K.hx(c)*(.62+.62*fo+.16*n)[:,None];e=np.abs(np.abs(q)-w+.0065);t=sm(.0050,.0038,e);kn=np.sin(P[:,1]*620+np.sign(q)*q*620)*.5+.5;col=K.mix(col.astype(np.float32),K.hx(trimc)*(.45+.75*kn)[:,None],t);return col.astype(np.float32),(.42+.35*(fo-.5)+t*(.16+.22*kn)).astype(np.float32)
-      out.append(part('wrap'+('A' if s>0 else 'B'),f,[-.24,yb-.05,-.30],[.24,yt+.05,.05],.0052,1500,c,C,(150,280),rough=.62,mats=m))
+      def l(p,s=s):k=(p[:,1]-yb)/(yt-yb);return (p[:,0]*s-(-.100+.225*k+.030*np.sin(k*np.pi)))*.88
+      e=.0034 if s>0 else 0
+      def f(p,l=l,e=e):d=D(p);q=l(p);return mx(mx(d-.0066-e-.0022*np.sin(q*150+3*np.sin(p[:,1]*9)),-(d-.0006)),mx(np.abs(q)-w,mx(p[:,2]-.02,mx(p[:,1]-yt-.03,yb-.03-p[:,1]))))
+      def m(P,N,K,L,l=l):q=l(P);fo=.5+.5*np.sin(q*150+3*np.sin(P[:,1]*9));n=K.fbm(np.stack([q*60,P[:,1]*6,P[:,2]*6],1),1.,3,0,211);b=.60+.30*fo+.16*(n-.5);return np.repeat(b[:,None],3,1).astype(np.float32),(.34+.34*fo+.2*(n-.5)).astype(np.float32)
+      q_=part('wrap'+('A' if s>0 else 'B'),f,[-.26,yb-.05,-.30],[.26,yt+.05,.05],.0052,1900,'#ffffff',C,(170,280),rough=.66,mats=m,slot=2);q_.paint=(lambda pt:lambda p,o,src,P_,N_,ao,L,K:pt(p,o,src,P_,N_,.62+.38*ao,L,K))(q_.paint);out.append(q_)
+      def h(p,l=l,e=e):d=D(p);q=l(p);return mx(np.hypot(q-w*(-1 if s>0 else -1),d-.0085-e)-.0040,mx(p[:,2]-.02,mx(p[:,1]-yt-.02,yb-.02-p[:,1])))
+      def hm(P,N,K,L):t=np.sin(P[:,1]*900+P[:,0]*900)*.5+.5;return (K.hx(trimc)*(.55+.6*t)[:,None]).astype(np.float32),(.35+.4*t).astype(np.float32)
+      out.append(part('cord'+('A' if s>0 else 'B'),h,[-.26,yb-.05,-.30],[.26,yt+.05,.05],.0034,900,trimc,C,(30,200),rough=.38,metal=.75,mats=hm))
     return out
   return g
+def _trim(P,F,U,N,W,H,nm,trimc,ground):
+  """the worked border of a sheet, in its own colours however the sheet is dyed"""
+  import people as K
+  def pt(p,o,src,P_,N_,ao,L,K):
+    u=p.at(p.uv[:,0]);v=p.at(p.uv[:,1]);w_=np.where(v<2,v,v-2);l_=u;kn=np.maximum(sm(.30,.1,np.abs(np.sin(l_*95)*.36+.5-w_)),sm(.30,.1,np.abs(np.sin(l_*95+3.14)*.36+.5-w_)));ln=sm(.10,.05,np.abs(w_-.06))+sm(.10,.05,np.abs(w_-.94));dot=sm(.10,.05,np.hypot((np.abs(np.sin(l_*95))-0)*.30,w_-.5));g_=np.clip(kn+ln+dot,0,1);n2=K.fbm(P_,240,2,0,232);c=K.mix(np.repeat(K.hx(ground)[None],len(P_),0)*(.7+.4*n2)[:,None],K.hx(trimc)*(.75+.45*n2)[:,None],g_*.96);c=paint.shade(c.astype(np.float32),ao,.6,(.7,.65,.6));return np.concatenate([c.clip(0,1),np.ones((len(P_),1),np.float32)],1).astype(np.float32),(.40+.35*g_).astype(np.float32)
+  return K.Part(nm,P,F,U,None,W,0,(420,60),N=N,kind='gear',rough=.62,metal=.10,paint=pt,col=np.ones(3),glow=0)
+def _border(P,N,W,rows,off=.0022):
+  """a ribbon laid along a list of (outer, inner) rows of a sheet"""
+  PP=[];UU=[];FF=[];NN=[];WW=[];
+  for a,b in rows:
+    o=len(PP);s_=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(P[a],axis=0),axis=1))])
+    for k,(x,y) in enumerate(zip(a,b)):
+      for z,q in((x,0.),(y,1.)):PP.append(P[z]+N[z]*off);UU.append([s_[k],q]);NN.append(N[z]);WW.append(W[z])
+    for k in range(len(a)-1):A=o+k*2;FF+=[[A,A+1,A+3],[A,A+3,A+2]]
+  return np.array(PP),np.array(UU),np.array(FF),np.array(NN),np.array(WW)
+def _sheetN(P,F,o_):
+  fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);N=np.zeros_like(P)
+  for c_ in range(3):np.add.at(N,F[:,c_],fn)
+  N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9
+  return (-N,F[:,::-1]) if (N*o_).sum()<0 else (N,F)
 def goldbelt(c='#a87a34',y=.055,w=.030):
   """a wide belt of old gold: a row of worked plates between two cords, and a boss at the front"""
   def g(V,Vg,Nf,parts):
     C=ctx(V,Vg,Nf,parts);D=C['D'];yc=C['J']['hips'][1]+y;tl=lambda p:p[:,1]-yc+p[:,2]*.10;an=lambda p:np.arctan2(p[:,0],-p[:,2])
     def f(p):
-      d=D(p);t=tl(p);o=mx(mx(d-.0125,-(d+.004)),np.abs(t)-w)
-      for q in(-1,1):o=smin(o,np.hypot(t-q*(w-.002),d-.0125)-.0042,.002)
+      d=D(p);t=tl(p);o=mx(mx(d-.0185,-(d+.004)),np.abs(t)-w)
+      for q in(-1,1):o=smin(o,np.hypot(t-q*(w-.002),d-.0185)-.0042,.002)
       return o
     def m(P,N,K,L):
       t=tl(P);a=an(P)*.135;u=((a/.034+.5)%1-.5)*.034;n=K.fbm(P,60,4,1,221);n2=K.fbm(P,230,3,0,222);r=np.hypot(u,t);ring=sm(.0018,.0006,np.abs(r-.0105))+sm(.0018,.0006,np.abs(r-.0050));kn=sm(.0016,.0005,np.abs(np.abs(u*.9)-np.abs(t)*.8))*(r>.012);bar=sm(.0016,.0008,np.abs(np.abs(u)-.0166));cord=(np.abs(t)>w-.007);tw=np.sin((a+t)*1500)*.5+.5;H=np.where(cord,.40+.4*tw,.50+.30*np.clip(ring+kn,0,1)-.45*bar);dk=np.clip(.55*(1-np.clip(ring+kn+cord,0,1))+.8*bar,0,1);col=K.hx(c)*(.80+.30*n2)[:,None];col=K.mix(col,K.hx('#3a2712')*(.7+.6*n)[:,None],dk*.72);return col.astype(np.float32),H.astype(np.float32)
-    q=D.P;k=(np.abs(q[:,0])<.03)&(np.abs(q[:,1]-yc)<.02);zf=q[k][:,2].min()
+    q=D.P;k=(np.abs(q[:,0])<.03)&(np.abs(q[:,1]-yc)<.02);zf=q[k][:,2].min()-.006
     def bs(p):r=np.hypot(p[:,0],p[:,1]-yc);z=p[:,2]-zf+.012;return mn(ell(p,[0,yc,zf-.012],[.030,.030,.013]),np.hypot(r-.034,z)-.0055)
     def bm(P,N,K,L):r=np.hypot(P[:,0],P[:,1]-yc);a=np.arctan2(P[:,0],P[:,1]-yc);q_=np.sin(a*8+r*260)*.5+.5;H=np.where((r>.012)&(r<.028),.35+.4*q_,.6);col=K.hx(c)*(.62+.55*H)[:,None]*1.12;return col.astype(np.float32),H.astype(np.float32)
     return[part('gbelt',f,[-.27,yc-.075,-.27],[.27,yc+.075,.27],.0050,1900,c,C,(420,90),rough=.34,metal=.85,mats=m),part('boss',bs,[-.05,yc-.05,zf-.04],[.05,yc+.05,zf+.01],.0030,520,c,C,(60,60),bone='hips',rough=.28,metal=.9,mats=bm)]
   return g
-def skirt(c='#1c4231',trimc='#b98a3c',lining='#5a1420'):
+def skirt(c='#1c4231',trimc='#b98a3c',lining='#5a1420',drop=None,off=0.,gap=(.012,.105),dyed=0,flare=1.,back=None,seed=231,rough=.74,size=(560,260)):
   """a split riding skirt: two sheets, open before and behind, that go with the legs"""
   def g(V,Vg,Nf,parts):
     import people as K
-    C=ctx(V,Vg,Nf,parts);D=C['D'];J=C['J'];yh=J['hips'][1]+.066;yk=J['knL'][1]+.075;H=yh-yk;zc=J['hips'][2]+.004;q=D.P;q=q[np.abs(q[:,0])<.27];na,nt=44,22;P=[];U=[];F=[];nn=[]
+    C=ctx(V,Vg,Nf,parts);D=C['D'];J=C['J'];yh=J['hips'][1]+.066;yk=J['knL'][1]+.075 if drop is None else yh-drop if drop<.5 else J['knL'][1]-(drop-.5);H=yh-yk;zc=J['hips'][2]+.004;q=D.P;q=q[np.abs(q[:,0])<.27];na,nt=44,22;P=[];U=[];F=[];nn=[]
     def half(y):b=q[np.abs(q[:,1]-y)<.018];b=b[np.abs(b[:,0])<np.percentile(np.abs(b[:,0]),97)] if y>yh-.02 else b;return np.abs(b[:,0]).max(),np.abs(b[:,2]-zc).max()
     w0=half(yh);w1=half(J['thL'][1]+.01)
     for s in(-1,1):
       o=len(P)
       for i in range(nt+1):
-        t=i/nt;y=yh-t*H;e=sm(0,.30,t);a=w0[0]*(1-e)+(w1[0]+.010)*e+.075*max(t-.2,0);b=w0[1]*(1-e)+(w1[1]+.010)*e+.070*max(t-.2,0)
+        t=i/nt;y=yh-t*H;e=sm(0,.30,t);a=w0[0]*(1-e)+(w1[0]+.010)*e+.075*flare*max(t-.2,0)+off;b=w0[1]*(1-e)+(w1[1]+.010)*e+.070*flare*max(t-.2,0)+off
         # how far open it is before and behind
-        g0=np.arcsin(min(.95,(.012+.105*t**1.2)/a));g1=np.pi-np.arcsin(min(.95,(.004+.060*t)/a))
+        g0=np.arcsin(min(.95,(gap[0]+gap[1]*t**1.2)/a));g1=np.pi-np.arcsin(min(.95,(.004+.060*t)/a)) if back is None else back
         for k in range(na+1):
           u=k/na;th=g0+(g1-g0)*u;fo=(.003+.017*t)*np.sin(u*34+1.6*np.sin(t*4+u*3)+s)+.006*t*np.sin(u*71+s);rr=1+fo/(a+b)*2;P.append([s*np.sin(th)*a*rr,y+.035*t*np.cos(th)**2*(1 if u<.5 else .3),zc-np.cos(th)*b*rr]);U.append([u*.5+(s>0)*.5*1.0,1-t]);nn.append([s*np.sin(th),.12,-np.cos(th)])
       for i in range(nt):
         for k in range(na):A=o+i*(na+1)+k;B=A+na+1;F+=[[A,A+1,B+1],[A,B+1,B]] if s>0 else[[A,B+1,A+1],[A,B,B+1]]
     P=np.array(P);U=np.array(U);F=np.array(F);o_=np.array(nn);o_/=np.linalg.norm(o_,axis=1,keepdims=True)
-    for _ in range(14):d=D(P);P=P+o_*(np.clip(.013-d,0,.012)*(U[:,1]<.93)+np.clip(.0045-d,-.006,.006)*(U[:,1]>=.93))[:,None]*np.array([1,0,1])
+    for _ in range(14):d=D(P);P=P+o_*(np.clip(.013+off-d,0,.012)*((1-U[:,1])*H>.050)+np.clip(.0045+off*.3-d,-.006,.006)*((1-U[:,1])*H<=.050))[:,None]*np.array([1,0,1])
     G=P.reshape(2,nt+1,na+1,3)
     for _ in range(2):G[:,1:-1]=G[:,1:-1]*.5+(G[:,:-2]+G[:,2:])*.25
     P=G.reshape(-1,3);fn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);N=np.zeros_like(P)
@@ -554,7 +577,55 @@ def skirt(c='#1c4231',trimc='#b98a3c',lining='#5a1420'):
     if (N*o_).sum()<0:N=-N;F=F[:,::-1]
     def pt(p,o,src,P_,N_,ao,L,K):
       u=p.at(p.uv[:,0]);t=1-p.at(p.uv[:,1]);u=(u*2)%1;e=mn((1-t)*H,mn(u,1-u)*.42*(1+.4*t));n=K.fbm(np.stack([u*30,t*2.2,P_[:,0]*3],1),1.,3,0,231);n2=K.fbm(P_,220,2,0,232);ed=(1-t)*H<mn(u,1-u)*.42*(1+.4*t);v=np.where(ed,u*.42,t*H);cr=np.sin(u*34+1.6*np.sin(t*4+u*3)+np.sign(P_[:,0]));col=K.hx(c)*((.62+.60*n+.18*n2)*(1+.20*cr))[:,None];b_=sm(.024,.0225,e)*sm(.0045,.006,e);w_=(e-.0142)/.0075;kn=np.maximum(sm(.34,.1,np.abs(np.sin(v*140)-w_)),sm(.34,.1,np.abs(np.sin(v*140+3.14)-w_)));ln=sm(.0018,.0009,np.abs(e-.024))+sm(.0018,.0009,np.abs(e-.0042));g_=np.clip(b_*kn+ln,0,1);col=K.mix(col.astype(np.float32),K.hx(lining)*(.7+.5*n)[:,None],b_*.85);col=K.mix(col,K.hx(trimc)*(.8+.4*n2)[:,None],g_*.95);col=paint.shade(col.astype(np.float32),ao,.8,(.6,.6,.7));return np.concatenate([col.clip(0,1),np.ones((len(P_),1),np.float32)],1).astype(np.float32),(.45+.25*g_+(n-.5)*.25).astype(np.float32)
-    t=np.clip((yh-P[:,1])/H,0,1);s=sm(-.05,.05,P[:,0]);k=sm(.04,.55,t)*.92;W=np.zeros((len(P),17));W[:,K.BI['hips']]=1-k;W[:,K.BI['thL']]=k*(1-s);W[:,K.BI['thR']]=k*s;print('     + skirt',len(P),'v');return[K.Part('skirt',P,F,U,None,W,0,(560,260),N=N,kind='gear',rough=.74,metal=0,paint=pt,col=np.ones(3),glow=0)]
+    t=np.clip((yh-P[:,1])/H,0,1);s=sm(-.05,.05,P[:,0]);k=sm(.04,.55,t)*.92;W=np.zeros((len(P),17));W[:,K.BI['hips']]=1-k;W[:,K.BI['thL']]=k*(1-s);W[:,K.BI['thR']]=k*s
+    if back:# what lies under the cloak stays with it
+      z_=sm(.02,.12,P[:,2]-zc)*.45
+      for S in'LR':W[:,K.BI['hips']]+=W[:,K.BI['th'+S]]*z_;W[:,K.BI['th'+S]]*=1-z_
+    if drop and drop>=.5:# past the knee it goes with the shin as well
+      kn_=sm(J['knL'][1]+.09,J['knL'][1]-.12,P[:,1])*.80
+      for S in'LR':W[:,K.BI['kn'+S]]=W[:,K.BI['th'+S]]*kn_;W[:,K.BI['th'+S]]*=1-kn_
+    print('     + skirt',len(P),'v')
+    if dyed:
+      def pd(p,o,src,P_,N_,ao,L,K):u=p.at(p.uv[:,0]);t=1-p.at(p.uv[:,1]);u=(u*2)%1;fo=.5+.5*np.sin(u*34+1.6*np.sin(t*4+u*3)+np.sign(P_[:,0]));n=K.fbm(np.stack([u*26,t*2.0,P_[:,0]*3],1),1.,3,0,seed);b=(.58+.30*fo+.22*(n-.5))*(.60+.40*ao);return np.concatenate([np.repeat(b[:,None],3,1).clip(0,1),np.ones((len(P_),1),np.float32)],1).astype(np.float32),(.38+.30*fo+.2*(n-.5)).astype(np.float32)
+      m1=K.Part('skirt',P,F,U,None,W,2,size,N=N,kind='gear',rough=rough,metal=0,paint=pd,col=np.ones(3),glow=0);ix=lambda s_,i,k:(s_>0)*(nt+1)*(na+1)+i*(na+1)+k;rw=[]
+      for s_ in(-1,1):rw+=[([ix(s_,nt,k) for k in range(na+1)],[ix(s_,nt-2,k) for k in range(na+1)]),([ix(s_,i,0) for i in range(nt+1)],[ix(s_,i,2) for i in range(nt+1)]),([ix(s_,i,na) for i in range(nt+1)],[ix(s_,i,na-2) for i in range(nt+1)])]
+      Q=_border(P,N,W,rw);return[m1,_trim(Q[0],Q[2],Q[1],Q[3],Q[4],H,'hem',trimc,lining)]
+    return[K.Part('skirt',P,F,U,None,W,0,(560,260),N=N,kind='gear',rough=.74,metal=0,paint=pt,col=np.ones(3),glow=0)]
+  return g
+def cloak(trimc='#c08f40',lining='#1f5a40',ground='#3a0c18'):
+  """a velvet cloak hung from under the feathers down to the calf, lined with green satin, its edge worked in gold"""
+  def g(V,Vg,Nf,parts):
+    import people as K
+    C=ctx(V,Vg,Nf,parts);D=C['D'];J=C['J'];yt=J['shL'][1]-.010;yb=J['knL'][1]-.20;H=yt-yb;q=D.P;q=q[np.abs(q[:,0])<.20];na,nt=40,26;P=[];U=[];bz=[]
+    for i in range(nt+1):y=yt-H*i/nt;b=q[np.abs(q[:,1]-y)<.025];bz.append(b[:,2].max() if len(b) else bz[-1])
+    bz=np.array(bz);m=bz.copy()
+    for i in range(1,nt+1):m[i]=max(m[i],m[i-1]-.004)# cloth does not follow the small of the back in
+    for i in range(nt+1):
+      t=i/nt;y=yt-H*t;w=.185+.115*t**.8;z=m[i]+.020+.050*sm(.24,.46,t)+.085*sm(.35,1.,t)
+      for k in range(na+1):u=k/na*2-1;fo=(.002+.020*t)*np.cos(u*17+1.2*np.sin(t*3+u*2))+.007*t*np.cos(u*41);P.append([u*w,y+.035*u*u*(1-t)-.02*t*u*u,z-(.085*(1-t)+.105*t)*np.abs(u)**2.4+fo]);U.append([k/na,1-t])
+    P=np.array(P);U=np.array(U);F=np.array([f_ for i in range(nt) for k in range(na) for A in[i*(na+1)+k] for f_ in([A,A+1,A+na+2],[A,A+na+2,A+na+1])]);o_=np.stack([P[:,0]*2.2,0*P[:,0],np.full(len(P),.5)],1);o_/=np.linalg.norm(o_,axis=1,keepdims=True)
+    for _ in range(12):P=P+o_*np.clip(.017-D(P),0,.012)[:,None]
+    G_=P.reshape(nt+1,na+1,3)
+    for _ in range(2):G_[1:-1]=G_[1:-1]*.5+(G_[:-2]+G_[2:])*.25
+    P=G_.reshape(-1,3);N,F=_sheetN(P,F,o_);t=1-U[:,1];W=np.zeros((len(P),17));lo=sm(.22,.62,t);leg=sm(.48,1.,t)*.42;sh=sm(-.10,.10,P[:,0]);up=(1-lo);arm=sm(.12,.19,np.abs(P[:,0]))*(1-sm(.0,.22,t))*.35;W[:,K.BI['chest']]=up*(1-arm);W[:,K.BI['shL']]=up*arm*(P[:,0]*J['shL'][0]>0);W[:,K.BI['shR']]=up*arm*(P[:,0]*J['shL'][0]<=0);W[:,K.BI['hips']]=lo*(1-leg)
+    lf=(sh if J['thL'][0]>0 else 1-sh);W[:,K.BI['thL']]=lo*leg*lf;W[:,K.BI['thR']]=lo*leg*(1-lf);W/=W.sum(1,keepdims=True)
+    def po(p,o,src,P_,N_,ao,L,K):u=p.at(p.uv[:,0])*2-1;t=1-p.at(p.uv[:,1]);fo=.5+.5*np.cos(u*17+1.2*np.sin(t*3+u*2));n=K.fbm(np.stack([u*14,t*2.2,u*0],1),1.,3,0,251);nn=K.fbm(P_,300,2,0,252);b=(.42+.30*fo+.22*(n-.5)+.05*nn)*(.65+.35*ao);return np.concatenate([np.repeat(b[:,None],3,1).clip(0,1),np.ones((len(P_),1),np.float32)],1).astype(np.float32),(.40+.24*fo+.10*nn).astype(np.float32)
+    def pi(p,o,src,P_,N_,ao,L,K):u=p.at(p.uv[:,0])*2-1;t=1-p.at(p.uv[:,1]);fo=.5-.5*np.cos(u*17+1.2*np.sin(t*3+u*2));n=K.fbm(np.stack([u*18,t*2.5,u*0],1),1.,3,0,253);c=K.hx(lining)*((.55+.65*fo+.3*(n-.5))*(.6+.4*ao))[:,None];return np.concatenate([c.clip(0,1),np.ones((len(P_),1),np.float32)],1).astype(np.float32),(.4+.3*fo).astype(np.float32)
+    ix=lambda i,k:i*(na+1)+k;Q=_border(P,N,W,[([ix(nt,k) for k in range(na+1)],[ix(nt-2,k) for k in range(na+1)]),([ix(i,0) for i in range(nt+1)],[ix(i,2) for i in range(nt+1)]),([ix(i,na) for i in range(nt+1)],[ix(i,na-2) for i in range(nt+1)])]);kw=dict(kind='gear',metal=0,col=np.ones(3),glow=0);print('     + cloak',len(P),'v')
+    return[K.Part('cloak',P,F,U,None,W,2,(430,380),N=N,rough=.80,paint=po,**kw),K.Part('lining',P-N*.005,F[:,::-1],U.copy(),None,W.copy(),0,(240,220),N=-N,rough=.62,paint=pi,**kw),_trim(Q[0],Q[2],Q[1],Q[3],Q[4],H,'cloakhem',trimc,ground)]
+  return g
+def beltchain(c='#c89a48'):
+  """two fine gold chains looped from the belt, with little bells on the longer one"""
+  def g(V,Vg,Nf,parts):
+    C=ctx(V,Vg,Nf,parts);D=C['D'];J=C['J'];y0=J['hips'][1]+.030;zf=lambda x,y,o:_front(C,D,x,y,o);L=[]
+    for x0,x1,dr in((.035,.118,.085),(.050,.135,.150)):
+      n=int(9+dr*90)
+      for i in range(n):u=i/(n-1);x=x0+(x1-x0)*u;y=y0-dr*4*u*(1-u)-.012*u;L.append((zf(x,y,.038),.0042 if i%2 else .0032,0));
+      if dr>.1:
+        for u in(.3,.5,.7):x=x0+(x1-x0)*u;y=y0-dr*4*u*(1-u)-.020;L.append((zf(x,y,.038),.0078,1))
+    A=np.array([q[0] for q in L]);R_=np.array([q[1] for q in L]);from scipy.spatial import cKDTree;T=cKDTree(A)
+    def f(p):d,i=T.query(p,k=3);return (d-R_[i]).min(1)
+    return[part('bchain',f,A.min(0)-.012,A.max(0)+.012,.0030,1500,c,C,(80,80),bone='hips',rough=.26,metal=.92)]
   return g
 def bib(c='#b3853a',n=3):
   """a collar necklace: three worked bands on the breastbone and a row of drops under them"""
@@ -616,7 +687,7 @@ def mantle(seed=8,n=1500):
     vm,ix,uv=X.parametrize(v.astype(np.float32),t.astype(np.uint32),N.astype(np.float32));base=K.Part('mantle',v[vm],ix.astype(int),uv.astype(float),None,w[vm],0,(110,110),N=N[vm],kind='gear',rough=.85,metal=0,paint=lambda p,o,src,P_,N_,ao,L,K:(np.concatenate([np.repeat(K.hx('#10201a')[None],len(P_),0)*(.4+.6*ao)[:,None],np.ones((len(P_),1))],1).astype(np.float32),np.full(len(P_),.5,np.float32)),col=np.ones(3),glow=0)
     outer=((D(v)>.017)[t].mean(1)>.5)&((N[:,1]>-.25)&((N*[1,0,1]@np.eye(3)*(v*[1,0,1]-[0,0,nk[2]])).sum(1)>-.02))[t].all(1)
     def fl(r,o):s=np.sign(r[:,0]);out_=sm(.05,.20,np.abs(r[:,0]));return np.stack([s*(.45+.55*out_),-.80-.3*out_,.55*sm(-.02,.05,r[:,2]-z0)-.30*sm(.02,-.05,r[:,2]-z0)],1)
-    q=beast.fur('feathers',v,N,tone(v),w,t[outer],n,.110,.040,fl,.13,seed,jit=.07,curl=.62,size=(300,150),lenf=lambda r:.72+.55*sm(.06,.0,r[:,1]-low(r))+.15*sm(xs-.04,xs+.05,np.abs(r[:,0])),shine=.66);q.paint=_feather;return[base,q]
+    q=beast.fur('feathers',v,N,tone(v),w,t[outer],n,.110,.040,fl,.13,seed,jit=.07,curl=.62,size=(300,150),lenf=lambda r:.72+.55*sm(.06,.0,r[:,1]-low(r))+.15*sm(xs-.04,xs+.05,np.abs(r[:,0])),shine=.86);q.paint=_feather;return[base,q]
   return g
 def _hairW(P,E,J,back):
   """hair rides on the head, then lets go of it and lies on the body"""
