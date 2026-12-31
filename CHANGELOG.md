@@ -2,7 +2,9 @@
 
 ## 0.36.1
 - **Her name is Clair now**, everywhere she is spoken to or about.
-- **Clair has a new face and figure**: softer features, arched brows, green eyes, the start of a smile, clear skin, brighter copper hair with a clean hairline, and an open neckline under her gold necklace.
+- **Clair has a new face and figure**: softer features, arched brows, green eyes, the start of a smile, clear skin, and an open neckline under her gold necklace.
+- **New clothes for Clair**: a crimson wrap gown, split so she can fight in it, with gold borders; a green half skirt over it; a crimson cloak lined in green under her feathers; and a wide belt of worked gold.
+- **New hair for Clair**: long, full and copper gold, swept back off her face and down to the middle of her back, with loose strands by her cheeks and gold rings in the braids. Street lamps no longer turn it neon orange.
 
 ## 0.36.0
 - **Clair.** A gardener from Stanley Park with a sword, a wolf called Ash and no patience for nonsense. She comes into the story in chapter four. The story has three new chapters and she is on the radio in the rest.
