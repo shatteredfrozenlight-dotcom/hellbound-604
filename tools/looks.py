@@ -70,6 +70,8 @@ def bare(her):
       if p.name=='torso' and her:p.P=p.P-p.N*(.005*sm(J['hips'][1]+.10,J['hips'][1]+.06,p.P[:,1]))[:,None]
       if p.name=='torso':
         y=p.P[:,1];ax=np.abs(p.P[:,0]);hy=J['hips'][1];arm=p.W[:,[K.BI[b+S] for b in('sh','el','h') for S in'LR']].sum(1);hid=(y<hy+.02)|((ax>.14)&(arm>.45))|(arm>.8) if her else (y<E[1]-.30)|((ax>.11)&(y<E[1]-.19));k=~hid[p.F].all(1);p.F=p.F[k]
+      if p.name=='hand':# the forearm is inside the sleeve
+        w=np.minimum(np.linalg.norm(p.P-J['hL'],axis=1),np.linalg.norm(p.P-J['hR'],axis=1));e=np.minimum(np.linalg.norm(p.P-J['elL'],axis=1),np.linalg.norm(p.P-J['elR'],axis=1));p.F=p.F[~((w>.060)&(e<.24)&(p.W[:,[K.BI['hL'],K.BI['hR']]].sum(1)<.5))[p.F].all(1)]
       if p.name=='foot':p.F=p.F[:0+1]
     return[]
   return g
