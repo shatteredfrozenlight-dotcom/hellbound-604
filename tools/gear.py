@@ -395,9 +395,10 @@ def beard(n=2300,seed=9):
     def flow(p,u):f=np.stack([np.where(mo,np.sign(x)*(.80-.35*u)+jx*.6,-x*4.0*u+jx),np.where(mo,-.70-.7*u,-1.),np.where(mo,-.12,-.22*chin+.16*(1-chin)+jz)],1);return f/np.linalg.norm(f,axis=1,keepdims=True)
     L=np.where(mo,.0175,.0125+.026*chin+.010*sm(.0,-.03,y))*(.65+.65*rng.random(n))*(1-.35*nr);return[_comb('beard',r,o,D,flow,L,np.where(mo,.0034,.0046)*(1-.25*nr),rng,3,np.where(mo,.0036,.0042)-.0018*nr,.0045,(360,150),fall=.7,grey=.07,look=(rng.random(n)<nr*1.2).astype(int),hairs=26,hw_=.025)]
   return g
-def brows(n=230,seed=12,size=(200,70),hw=.040,thick=1.,relief=1.):
+def brows(n=230,seed=12,size=(200,70),hw=.040,thick=1.,relief=1.,own=None):
   """eyebrows hair by hair along the brow, up at the nose and out toward the temple"""
   def g(V,Vg,Nf,parts):
+    import people as K
     rng=np.random.default_rng(seed);C=ctx(V,Vg,Nf,parts);E=(C['eL']+C['eR'])/2;bp=[p for p in parts if p.name.startswith('eyebrow')][0];hp=[p for p in parts if p.name=='head'][0];parts.remove(bp);D=Wrap([hp]);B=bp.P-E;R_=[];O_=[]
     from scipy.spatial import cKDTree
     ht=cKDTree(hp.P)
@@ -405,7 +406,10 @@ def brows(n=230,seed=12,size=(200,70),hw=.040,thick=1.,relief=1.):
       q=B[B[:,0]*s>0];ax=np.abs(q[:,0]);lo,hi=ax.min(),ax.max();m=n//2;t=rng.beta(1.05,1.25,m);X=np.linspace(lo,hi,13);mid=np.array([[(lambda w:(w*q[:,k]).sum()/w.sum())(np.exp(-((ax-v)/.004)**2)+1e-9) for k in(1,2)] for v in X]);px=lo+.002+(hi-lo-.007)*t;wd=.0037*thick*np.sqrt(np.clip(1-t*.86,0,1))*np.clip(.55+t*3,0,1);cy=np.interp(px,X,mid[:,0]);cz=np.interp(px,X,mid[:,1]);p=np.stack([s*px,cy+rng.uniform(-1,1,m)*wd*.75,cz],1)+E;j=ht.query(p)[1];nn=hp.N[j];p=p-nn*D(p)[:,None];R_.append(p);O_.append(nn)
     r=np.concatenate(R_);o=np.concatenate(O_);n_=len(r);x=np.abs(r[:,0]-E[0]);t=np.clip((x-.012)/.045,0,1);up=1.15*np.clip(1-t*2.4,0,1)-.22*t
     flow=lambda p,u:(lambda f:f/np.linalg.norm(f,axis=1,keepdims=True))(np.stack([np.sign(r[:,0])*(.35+1.1*t),up*(1-.5*u)+rng.normal(0,.05,n_),.25*t],1))
-    return[_comb('eyebrows_c',r,o,D,flow,(.0088-.002*t)*(.75+.5*rng.random(n_)),.0021,rng,2,.0034,.0010,size,look=np.ones(n_,int)*(rng.random(n_)<.75),hairs=12,hw_=hw,relief=relief)]
+    b_=_comb('eyebrows_c',r,o,D,flow,(.0088-.002*t)*(.75+.5*rng.random(n_)),.0021,rng,2,.0034,.0010,size,look=np.ones(n_,int)*(rng.random(n_)<.75),hairs=12,hw_=hw,relief=relief)
+    if own:# in a colour of their own, not the hair's
+      f_=b_.paint;b_.slot=0;b_.metal=0;b_.rough=.85;b_.paint=lambda *a:(lambda c,h:(np.concatenate([(K.hx(own)*(.62+.5*c[:,:1])).astype(np.float32),c[:,3:]],1),h))(*f_(*a))
+    return[b_]
   return g
 def _front(C,D,x,y,off,zs=-1):
   """the point on the dressed front of the body at x, y, standing off it"""
@@ -618,17 +622,22 @@ def _hairW(P,E,J,back):
   """hair rides on the head, then lets go of it and lies on the body"""
   import people as K
   w=np.zeros((len(P),17));h=sm(J['shL'][1]+.045,E[1]-.055,P[:,1]);k=.34 if back else .10;w[:,K.BI['head']]=h;w[:,K.BI['hair']]=(1-h)*k;w[:,K.BI['chest']]=(1-h)*(1-k);return w
+def wisp(rng,hp,E,D,J,n=34):
+  """a few loose strands in front of the ears"""
+  r,o=_roots(hp,lambda c:((np.abs(c[:,0])>.05)&(c[:,2]-E[2]>.030)&(c[:,2]-E[2]<.056)&(c[:,1]-E[1]>-.004)&(c[:,1]-E[1]<.034)).astype(float),n,rng);ph=rng.random(n)*6
+  def flow(p,u):f=np.stack([0*p[:,0],-1.+0*p[:,0],-.16+.30*np.sin(u*5+ph)],1);return f/np.linalg.norm(f,axis=1,keepdims=True)
+  return[_comb('wisps',r,o,D,flow,.085+.075*rng.random(n),.0036,rng,7,.0045,.0060,(120,120),fall=.6,look=np.ones(n,int),hairs=16,hw_=.030,W=lambda P:_hairW(P,E,J,0),relief=.35)]
 def crownhair(n=1220,seed=14):
   """long hair swept back off the face from a soft side parting and let fall behind the ears"""
   def g(V,Vg,Nf,parts):
     rng=np.random.default_rng(seed);C=ctx(V,Vg,Nf,parts);E=(C['eL']+C['eR'])/2;hp=[p for p in parts if p.name=='head'][0];zc=(C['front']+C['back'])/2
     def edge(c):
-      x=np.abs(c[:,0]);z=c[:,2]-E[2];y=c[:,1]-E[1];w=.0014*np.sin(c[:,0]*620)+.0012*np.sin(z*900+c[:,0]*300);fr=.0520-.0030*np.exp(-(x/.012)**2)-9.*np.clip(x-.022,0,1)**2;tm=.036-.55*np.clip(z-.022,0,1);side=np.where(z<.078,np.maximum(tm,.006),np.where(z<.112,.014,-.062));return np.where(z<.022,y-fr,y-side)+w
+      x=np.abs(c[:,0]);z=c[:,2]-E[2];y=c[:,1]-E[1];w=.0014*np.sin(c[:,0]*620)+.0012*np.sin(z*900+c[:,0]*300);fr=.0425-.0020*np.exp(-(x/.012)**2)-7.*np.clip(x-.024,0,1)**2;tm=.031-1.55*np.clip(z-.022,0,1);side=np.where(z<.080,np.maximum(tm,-.034),np.where(z<.112,.014,-.062));return np.where(z<.022,y-fr,y-side)+w
     line=lambda c:((edge(c)>0)&(np.abs(c[:,0])<.095)).astype(float)
     r,o=_roots(hp,line,n,rng,lambda c:.55+np.clip((c[:,1]-E[1]-.01)/.07,0,1)+2.6*sm(.016,.0,edge(c))*(c[:,2]-E[2]<.085));D=Wrap([p for p in parts if p.name in('head','torso') or p.kind=='cloth']);pt=.016
     def flow(p,u):
       y=np.clip((p[:,1]-E[1]-.035)/.055,0,1);b=np.clip((p[:,2]-zc-.020)/.055,0,1);x=np.sign(p[:,0]-pt*np.clip(1-(p[:,2]-E[2])/.10,0,1));wv=.16*np.sin(u*7+p[:,0]*60);f=np.stack([x*(.13*y*(1-b)+.03)+wv*.5,.22*(1-b)*y+.75*np.clip(1-(p[:,2]-E[2])/.045,0,1)*y-.42*(1-y)-1.6*b-.35*u,1.0-.95*b],1);return f/np.linalg.norm(f,axis=1,keepdims=True)
-    ed=edge(r);nr=sm(.012,.0,ed)*(r[:,2]-E[2]<.085);y=np.clip((r[:,1]-E[1]-.02)/.06,0,1);b=np.clip((r[:,2]-zc)/.08,0,1);L=(.165+.060*y+.02*b)*(.72+.5*rng.random(n))*(1-.30*nr);J=C['J'];return[_comb('mane',r,o,D,flow,L,.0098-.0035*nr,rng,9,.0062,.0120,(420,260),look=(rng.random(n)<nr*1.1).astype(int),hairs=34,W=lambda P:_hairW(P,E,J,1),relief=.35)]
+    ed=edge(r);nr=sm(.012,.0,ed)*(r[:,2]-E[2]<.085);y=np.clip((r[:,1]-E[1]-.02)/.06,0,1);b=np.clip((r[:,2]-zc)/.08,0,1);L=(.165+.060*y+.02*b)*(.72+.5*rng.random(n))*(1-.30*nr);J=C['J'];return[_comb('mane',r,o,D,flow,L,.0098-.0035*nr,rng,9,.0062,.0120,(420,260),look=(rng.random(n)<nr*1.1).astype(int),hairs=34,W=lambda P:_hairW(P,E,J,1),relief=.35)]+wisp(rng,hp,E,D,J)
   return g
 def waves(n=460,length=.46,seed=15):
   """the rest of it, loose down her back in slow waves"""

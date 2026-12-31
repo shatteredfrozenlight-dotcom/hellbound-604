@@ -8,7 +8,7 @@ const down=l=>[1,l,p=>[p[0],p[2]-.05,-p[1]]],back=(l,y)=>[1,l,p=>[p[0],p[1]-y,p[
 for(const k in W)PARTS['w_'+k]=W[k];
 Object.assign(COMB,{w_body:[2,2.2,p=>[p[0],p[1]-2.2-.55*Math.max(0,-p[2]-1),p[2]-.35*(p[1]-2.2)]],w_head:back(1.1,.02),w_jaw:back(1.,-.05),w_fore:down(1.3),w_forelow:down(1.1),w_hind:down(1.4),w_hindlow:down(1.1),w_tail:[1,1.5,p=>[p[0],p[1]*.8+p[2]*.6,p[2]*.7-p[1]*.7]]});
 export const helper=(c,q)=>isEarth(c)?wolf(c,q):bear(c,q);
-export function wolf(aura,q='med'){const mat=spirit(aura,1),part=k=>{const m=new T.Mesh(limb('w_'+k,q),mat);m.frustumCulled=false;m.renderOrder=30;return m},grp=(x,y,z,...c)=>{const g=new T.Group();g.position.set(x,y,z);g.add(...c);return g};
+export function wolf(aura,q='med'){const mat=spirit(aura,1),part=k=>{const m=new T.Mesh(limb('w_'+k,q),mat);m.frustumCulled=false;m.renderOrder=30;return m},grp=(x,y,z,...c)=>{const g=new T.Group();g.position.set(x,y,z);if(c.length)g.add(...c);return g};
  const root=new T.Group(),jaw=grp(0,-.13,-.10,part('jaw')),head=grp(0,3.02,-1.72,part('head'),jaw),tail=grp(0,2.42,1.62,part('tail')),leg=(s,f)=>{const lo=f?grp(0,-.85,.10,part('forelow')):grp(0,-.78,-.24,part('hindlow'));return{a:f?grp(s*.34,1.95,-.86,part('fore'),lo):grp(s*.32,1.98,1.22,part('hind'),lo),f:lo}},L=leg(-1,1),R=leg(1,1),l=leg(-1,0),r=leg(1,0);
  // the front half rears about the hips, so that a howl and a spring lift him and his hind feet stay down
  const front=grp(0,2.2,1.2),body=grp(0,0,0,front,l.a,r.a),hold=grp(0,0,0);for(const g of[part('body'),head,L.a,R.a,tail]){g.position.y-=2.2;g.position.z-=1.2;front.add(g)}hold.add(body);hold.scale.setScalar(1.5);root.add(hold);

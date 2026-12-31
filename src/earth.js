@@ -41,4 +41,4 @@ export class Earth{
   for(const o of this.w){if(o.u>=1){o.m.visible=false;continue}o.u+=dt/o.d;o.m.visible=o.u>0&&o.u<1;o.m.material.uniforms.uU.value=Math.max(0,o.u);o.m.rotation.y+=dt*2.2}}
 }
 // for the blades that circle her: a long leaf in place of a crystal
-export const leafBlade=()=>{const g=leaf();g.scale(1.1,1,1.1);return[g,new T.MeshStandardMaterial({color:'#ffffff',roughness:.5,side:2,emissive:'#33480f',emissiveIntensity:.8})]};
+export const leafBlade=()=>{const g=leaf();g.scale(.62,1,.8);return[g,new T.MeshStandardMaterial({color:'#5d8a2c',roughness:.8,side:2,emissive:'#26380a',emissiveIntensity:.5})]};

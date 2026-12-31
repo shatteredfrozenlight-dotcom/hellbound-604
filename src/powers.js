@@ -91,7 +91,7 @@ export class Powers{
  // a small one of its own mind. It stays near, and it does not like the dead
  cubTick(dt,who,on){const c=this.c,seen=new Set();for(const w of who){if(!(w.m&2))continue;seen.add(w.id);let b=this.cubs.get(w.id);
    if(b&&b.el!=isEarth(this.col(w.o))){c.scene.remove(b.b.root);b.b.mat.dispose();b=null}
-   if(!b){b={b:helper(this.col(w.o),'low'),el:isEarth(this.col(w.o)),x:w.x+1,z:w.z+1,yaw:0,v:0,cd:0,at:9,left:0,op:0};b.b.root.scale.setScalar(.36);b.b.root.rotation.order='YXZ';c.scene.add(b.b.root);this.cubs.set(w.id,b)}
+   if(!b){b={b:helper(this.col(w.o),'low'),el:isEarth(this.col(w.o)),x:w.x+1,z:w.z+1,yaw:0,v:0,cd:0,at:9,left:0,op:0};b.b.root.scale.setScalar(b.el?.25:.36);b.b.root.rotation.order='YXZ';c.scene.add(b.b.root);this.cubs.set(w.id,b)}
    if(hyp(b.x-w.x,b.z-w.z)>24){b.x=w.x-Math.sin(w.yaw+2.4)*1.6;b.z=w.z-Math.cos(w.yaw+2.4)*1.6;b.op=0}
    b.cd-=dt;b.at+=dt;b.op=Math.min(1,b.op+dt*2);let tx=w.x-Math.sin(w.yaw+.95)*2.5,tz=w.z-Math.cos(w.yaw+.95)*2.5,near=1.0,foe=null;
    if(!w.down)for(const q of this.foes(b.x,b.z,9))if(hyp(q.x-w.x,q.z-w.z)<12&&c.sees(q,b)){foe=q;break}
