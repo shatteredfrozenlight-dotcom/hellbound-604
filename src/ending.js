@@ -5,7 +5,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {hero,ipose} from './rig.js';
 import {wolf} from './wolf.js';
-import {AURAS} from './data.js';
+import {AURAS,DEF} from './data.js';
 const PI=Math.PI,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k,sm=k=>k*k*(3-2*k),seg=(t,a,b)=>sm(cl((t-a)/(b-a))),hyp=Math.hypot;
 const Yaw=(x,z)=>Math.atan2(-x,-z),turn=(a,b,k)=>{let d=(b-a)%(2*PI);d=d>PI?d-2*PI:d<-PI?d+2*PI:d;return a+d*k};
 // ---------- where: the lawn by the Nine O'Clock Gun, looking across the harbour to the city. F is into the picture, R to its right
@@ -46,6 +46,8 @@ function arch(){const G=[],col=(g,c)=>{g=g.index?g.toNonIndexed():g;const k=new 
  for(let i=0;i<620;i++){const p=P[Math.floor(rnd()*41)],a=rnd()*6.28,q=.04+rnd()*.17;col(new T.ConeGeometry(.024+rnd()*.018,.085+rnd()*.06,4).scale(1,1,.3).rotateX(rnd()*3).rotateY(a).translate(p[0]+Math.cos(a)*q,p[1]+(rnd()-.5)*.2,Math.sin(a)*q*1.3),['#4f8a3a','#6aa548','#87a84a','#b8752c'][Math.floor(rnd()*4)])}
  for(let i=0;i<34;i++){const p=P[3+Math.floor(rnd()*35)],x=(rnd()-.5)*.26,z=(rnd()-.5)*.4;for(let b=0;b<5;b++)col(new T.IcosahedronGeometry(.027,0).translate(p[0]+x+(rnd()-.5)*.09,p[1]-.04+(rnd()-.5)*.09,z+(rnd()-.5)*.08),'#d8321c')}
  return mergeGeometries(G)}
+// it is always the Bear who stands there, whoever you came as
+const bearLoad=l=>l.who=='rowan'?{...l,...DEF,name:l.name,who:'bear'}:l;
 export class Ending{
  // c: what the game lends us, see main.js
  constructor(c){this.c=c;this.on=false}
@@ -57,7 +59,7 @@ export class Ending{
   // everything that has to go back afterwards
   const p={};for(const k of['x','y','z','yaw','pitch','vx','vz','spd','wep','run','aim','am','inv','lift'])p[k]=P[k];this.was={P:p,fov:c.cam.fov,near:c.cam.near,t0:storm.t0,w:{...storm.w},bk:storm.bk,bz:storm.bz,xmas:c.opt.xmas,next:c.jobs.next,moon:X.moon.color.clone()};
   c.opt.xmas=false;storm.set('dusk');storm.bk=-240;P.vx=P.vz=P.spd=0;P.y=0;P.x=AT[0];P.z=AT[1];
-  const h=this.H=hero(c.load);h.mel.visible=h.gun.visible=false;c.scene.add(h.root);const r=this.O=c.story.rig('rowan');this.S_=[h,r];this.scale=[h.root.scale.x,r.sc||1];this.M=[measure(h),measure(r)];
+  const h=this.H=hero(bearLoad(c.load));h.mel.visible=h.gun.visible=false;c.scene.add(h.root);const r=this.O=c.story.rig('rowan');this.S_=[h,r];this.scale=[h.root.scale.x,r.sc||1];this.M=[measure(h),measure(r)];
   this.G=GUESTS.map(g=>c.story.rig(g[0]));this.wolf=wolf('#8fe07a',c.opt.q);c.scene.add(this.wolf.root);
   const m=this.own=new T.Group();this.arch=new T.Mesh(arch(),new T.MeshStandardMaterial({vertexColors:true,roughness:.7,side:2}));this.arch.castShadow=true;{const[x,z]=at(0,.62);this.arch.position.set(x,c.W3.gy(x,z),z);this.arch.rotation.y=Math.atan2(F[0],F[1])}
   const ring=new T.TorusGeometry(.052,.0085,8,28).rotateX(PI/2),two=new T.TorusGeometry(.050,.0045,6,28,5.2).rotateX(PI/2).translate(0,.017,0);this.ring=new T.Mesh(mergeGeometries([ring,two]),gold());this.ring.castShadow=true;
@@ -101,9 +103,11 @@ export class Ending{
  // the two of them square on, d apart, she l to the side
  face(t,d,l=0,x=0,b=0){const[h,r]=this.S_,o=this.H0??=.40,[ax,az]=at(x-d/2,b),[bx,bz]=at(x+d/2,b+l);stand(h,ax,az,YR,t,0,0,0,this.gy);stand(r,bx,bz,YL,t,4,0,0,this.gy)}
  // her arms round his neck, his round her waist
- hold(k){const[h,r]=this.S_,w=(o,bone,x,y,z)=>o.B[bone].localToWorld(new T.Vector3(x,y,z)),[a,b]=this.M;h.root.updateMatrixWorld(true);r.root.updateMatrixWorld(true);const sc=this.scale[1]/this.scale[0];hand(h,'L',w(r,'spine',.02,.05,b.back*.9+.03),k);hand(h,'R',w(r,'chest',-.06,.0,b.back+.03),k);h.root.updateMatrixWorld(true);hand(r,'R',w(h,'chest',.03,.24,a.back*.55),k,new T.Vector3(.9,-.3,-.1));hand(r,'L',w(h,'chest',-a.front*.35,.06,-a.front-.02),k*.96)}
+ hold(k){const[h,r]=this.S_,w=(o,bone,x,y,z)=>o.B[bone].localToWorld(new T.Vector3(x,y,z)),[a,b]=this.M;h.root.updateMatrixWorld(true);r.root.updateMatrixWorld(true);const sc=this.scale[1]/this.scale[0];hand(h,'L',w(r,'spine',.15,.05,b.back*.3),k);hand(h,'R',w(r,'chest',-.155,.0,b.back*.3),k);h.root.updateMatrixWorld(true);hand(r,'R',w(h,'chest',.03,.24,a.back*.55),k,new T.Vector3(.9,-.3,-.1));hand(r,'L',w(h,'chest',-a.front*.35,.06,-a.front-.02),k*.96)}
  play(t,wed){const[h,r]=this.S_,B=h.B,O=r.B,gy=this.gy,all=[h,r,...this.G];for(const o of this.G)o.root.visible=false;h.root.visible=r.root.visible=true;h.root.scale.setScalar(this.scale[0]);r.root.scale.setScalar(this.scale[1]);if(r.arm)r.arm.visible=false;h.mel.visible=h.gun.visible=false;for(const o of[r,...this.G])o.lod?.(false);this.arch.visible=wed;this.ring.visible=wed;
-  c_:{const c=this.c,s=!wed?seg(t,38,43):0;for(const[b,x,q]of[[c.bear,-4.6,.62],[this.wolf,4.4,.62]]){const[X,Z_]=at(x,10.5);b.root.position.set(X,gy-1.1,Z_);b.root.rotation.set(0,YB,0);b.root.scale.setScalar(q);b.set({op:.62*s,rise:cl(.15+s),roar:0,t:t+3,turn:x<0?-.35:.35})}}
+  c_:{const c=this.c,s=!wed?seg(t,38,43):0;for(const[b,x,q]of[[c.bear,-4.6,.62],]){const[X,Z_]=at(x,10.5);b.root.position.set(X,gy-1.1,Z_);b.root.rotation.set(0,YB,0);b.root.scale.setScalar(q);b.set({op:.62*s,rise:cl(.15+s),roar:0,t:t+3,turn:x<0?-.35:.35})}
+   // Ash is real enough to stand on the grass with them
+   const w=this.wolf,[X,Z_]=at(1.35,.45);w.root.position.set(X,gy,Z_);w.root.rotation.set(0,turn(YL,YB,.30),0);w.root.scale.setScalar(.23);w.set({op:.95*s,rise:cl(.15+s),roar:0,t:t+3,turn:.1})}
   if(!wed){
    if(t<9.6||t<18.5){// she comes up beside him; both look out at the water
     const T0=1.2,T1=5.8,u=cl((t-T0)/(T1-T0)),e=u<.8?u/.8*.9:.9+.1*(1-(1-(u-.8)/.2)**2),v=u>0&&u<1?1.35*(u<.8?1:1-(u-.8)/.2*.8):0,from=[3.9,-5.6],to=[.36,0],x=mix(from[0],to[0],e),b=mix(from[1],to[1],e),dx=to[0]-from[0],dz=to[1]-from[1],yw=Yaw(R[0]*dx+F[0]*dz,R[1]*dx+F[1]*dz);
@@ -127,11 +131,12 @@ export class Ending{
    else if(t<67)this.kiss(t,k);else{this.kiss(t,1)}
    if(t>=62.2)this.wear()}
   for(const o of all)o.root.updateMatrixWorld(true)}
- hands(k){const[h,r]=this.S_,g=this.gy;for(const s of['L','R']){const o=s=='L'?'R':'L',e=s=='L'?1:-1,[x,z]=at(-.02,e*.13);const p=new T.Vector3(x,g+1.02,z);/* his left meets her right */hand(h,s,p.clone().add(new T.Vector3(-R[0]*.05,-.015,-R[1]*.05)),k);hand(r,o,p.clone().add(new T.Vector3(R[0]*.045,.02,R[1]*.045)),k)}}
+ hands(k){const[h,r]=this.S_,g=this.gy;for(const s of['L','R']){const o=s=='L'?'R':'L',e=s=='L'?1:-1,[x,z]=at(-.02,e*.13);const p=new T.Vector3(x,g+1.02,z);/* his left meets her right */
+  hand(h,s,p.clone().add(new T.Vector3(-R[0]*.05,-.015,-R[1]*.05)),k);hand(r,o,p.clone().add(new T.Vector3(R[0]*.045,.02,R[1]*.045)),k)}}
  kiss(t,k){const q=this.solve(t);this.face(t,mix(.82,q.d,k),q.l*k);this.lean(k,q);if(k<.35)this.hands(1-k/.35);this.hold(sm(cl((k-.15)/.7)))}
  // chest to chest, each over the other's shoulder
  hug(t,k){const[a,b]=this.M,s=this.scale,d=a.front*s[0]+b.front*s[1]-.03,sway=Math.sin(t*.9)*.02;this.face(t,d,.10);const[h,r]=this.S_,A=h.B,B=r.B;for(const o of[h,r])o.root.rotation.z=0;A.spine.rotation.x-=.07;A.chest.rotation.x-=.07;A.head.rotation.x-=.20;A.head.rotation.z+=.20;A.head.rotation.y-=.35;B.spine.rotation.x-=.05;B.head.rotation.x+=.05;B.head.rotation.z+=.22;B.head.rotation.y-=.75;A.spine.rotation.z+=sway;B.spine.rotation.z-=sway;
-  const w=(o,n,x,y,z)=>o.B[n].localToWorld(new T.Vector3(x,y,z));h.root.updateMatrixWorld(true);r.root.updateMatrixWorld(true);hand(h,'L',w(r,'spine',.05,.08,b.back+.02),k);hand(h,'R',w(r,'chest',-.05,.03,b.back+.03),k);hand(r,'L',w(h,'chest',.06,-.08,a.back+.02),k);hand(r,'R',w(h,'chest',-.05,.12,a.back+.02),k,new T.Vector3(.9,-.4,.1))}
+  const w=(o,n,x,y,z)=>o.B[n].localToWorld(new T.Vector3(x,y,z));h.root.updateMatrixWorld(true);r.root.updateMatrixWorld(true);hand(h,'L',w(r,'spine',.15,.08,b.back*.35),k);hand(h,'R',w(r,'chest',-.155,.03,b.back*.35),k);hand(r,'L',w(h,'chest',.20,-.08,a.back*.45),k);hand(r,'R',w(h,'chest',-.18,.12,a.back*.45),k,new T.Vector3(.9,-.4,.1))}
  // the arm ring: her left arm held out, his right hand slides it up from the wrist
  band(k,u){const[h,r]=this.S_,g=this.gy,p=at(.02,-.13),q=new T.Vector3(p[0],g+1.10,p[1]);hand(r,'L',q,1);r.root.updateMatrixWorld(true);const e=r.B.elL,l=r.B.hL.position.y,y=mix(l*1.12,l*.52,u),w=e.localToWorld(new T.Vector3(0,y,0)),side=new T.Vector3(-F[0],0,-F[1]);
   hand(h,'L',e.localToWorld(new T.Vector3(0,l*1.05,0)).add(new T.Vector3(-R[0]*.05,-.06,-R[1]*.05)),1);hand(h,'R',w.clone().addScaledVector(side,.05).add(new T.Vector3(-R[0]*.06,.05,-R[1]*.06)),k*(1-seg(this.t,58.6,59.4)));this.wear(y)}

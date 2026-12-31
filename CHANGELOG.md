@@ -1,5 +1,12 @@
 # What's new
 
+## 0.36.0
+- **Rowan.** A gardener from Stanley Park with a sword, a wolf called Ash and no patience for nonsense. She comes into the story in chapter four. The story has three new chapters and she is on the radio in the rest.
+- **An ending.** Beat Kilo, walk home, and see what happens at 6:04 the next morning. You can watch it again from the Story page.
+- **Play as Rowan once Kilo is beaten** (Fighter, in the menu). Same weapons, her own element: roots, leaves and wind. She hits a little harder, mends when she is left alone, and her wolf heals friends beside her. Friends see her on their screens, and the story is told from her side.
+- **Eighteen missions around the five cities**, listed on the Story page with a Track button. Eight of them turn up something from one morning, at 6:04.
+- Saves from older versions keep their place in the story. If you had finished it, the new chapters are waiting for you.
+
 ## 0.35.0
 - **He looks like a person now.** The hero's face was rebuilt: hair and beard are drawn hair by hair with a natural hairline and real sideburns, his eyebrows are single hairs instead of a painted strip, his eyes are a calm grey-blue with a dark ring and a proper shadow under the lid, and his skin has crow's feet, frown lines, broken colour and softer pores. His face is no longer the same on both sides.
 - The bear hide has fur right up to its edge, the stripes in his trousers are much fainter, and the sheathed blade sits closer to his back.

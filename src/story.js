@@ -3,7 +3,8 @@
 // Nothing here is required: walk away and the city is still yours.
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import {zombie,ipose,ease,CAST} from './rig.js';
+import {zombie,ipose,ease,CAST,hero} from './rig.js';
+import {DEF} from './data.js';
 import {rowanNpc} from './rig.js';
 import {weapon} from './actors.js';
 import {soft,strap} from './wardrobe.js';
@@ -13,7 +14,10 @@ const num=(v,a=-1e5,b=1e5)=>{v=typeof v=='number'?v:0;return v>=a&&v<=b?v:v>b?b:
 const WHO={J:['June','#ffd79a'],T:['Tess','#a5ecb4'],W:['Walt','#b3cbff'],D:['Danny','#f0b7cf'],Y:['You','#bfe8ff'],L:['The streamer','#ff9ccd'],M:['The man','#e9e4d8'],C:['Somebody','#e9e4d8'],X:['Radio','#aab7c2'],R:['Rowan','#f2a56b']};
 // who stands in the street, and who plays them: body, number (it decides how they fidget), size, clothes, hair, jacket, what they carry
 // who is who: body, number, size, [coat, trousers, hair], what they carry, what is on their head
-const CAST_={tess:['cvB',9,.9,['#2c8f7c','#2b3242','#5d4433'],'bag'],june:['cvB',12,1,['#3a5688','#3c4048','#c9ccd4']],danny:['cvA',5,1,['#8a5a36','#3a4252','#6b5140'],0,'cap'],live:['iA',8,1],s1:['cvB',21,1,['#a8433a','#d0b890','#a05a3a'],'shop'],s2:['cvA',13,1.02,['#5a78a8','#8a8474','#3a3430'],'shop'],man:['cvA',16,1,['#6f7580','#3a3d44','#8a8a88']],w1:['cvB',24,1,['#9a8f7c','#33363c','#40302a'],0,'toque'],w2:['cvA',17,1,['#3a4048','#4a5870','#55504a'],0,'toque'],walt:['cvA',4,1.01,['#2a3a5e','#30343c','#b9bcc2'],0,'cap'],rowan:['rowan',4,1]};
+const CAST_={tess:['cvB',9,.9,['#2c8f7c','#2b3242','#5d4433'],'bag'],june:['cvB',12,1,['#3a5688','#3c4048','#c9ccd4']],danny:['cvA',5,1,['#8a5a36','#3a4252','#6b5140'],0,'cap'],live:['iA',8,1],s1:['cvB',21,1,['#a8433a','#d0b890','#a05a3a'],'shop'],s2:['cvA',13,1.02,['#5a78a8','#8a8474','#3a3430'],'shop'],man:['cvA',16,1,['#6f7580','#3a3d44','#8a8a88']],w1:['cvB',24,1,['#9a8f7c','#33363c','#40302a'],0,'toque'],w2:['cvA',17,1,['#3a4048','#4a5870','#55504a'],0,'toque'],walt:['cvA',4,1.01,['#2a3a5e','#30343c','#b9bcc2'],0,'cap'],rowan:['rowan',4,1],bear:['bear',2,.918]};
+// Played as Rowan, the story is told from her side: her lines are yours, his are the Bear's, and he stands wherever she would have stood
+const HER={Y:['Bear','#bfe8ff'],R:['You','#f2a56b']},SIDE={};
+const side=o=>SIDE[o]??=o.replace("Rowan's garden",'your garden').replace('Find Rowan','Find the Bear').replace('Listen to her','Tell him').replace('Rowan','the Bear');
 const way=s=>{const p=s.trim().split(' ').map(q=>q.split(',').map(Number)),L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,L,n:L.at(-1)}};
 const VAN='4,100 -2,96 -16,94 -52,56 -60,48 -74,56 -100,86 -112,97 -128,112 -170,154 -190,174 ';// Hastings, Cambie, Dunsmuir: then, once he has seen you, the long way to the Granville strip
 const SEA='-232,-214 -276,-214 -304,-210 -316,-198 -330,-202 -366,-208 -396,-218 -440,-222 -476,-236 -518,-230 -532,-226 -576,-226 -598,-216 -626,-242 -672,-242 -688,-254 -744,-254 -772,-282 -788,-298';
@@ -163,7 +167,8 @@ for(const c of CH)for(const s of c.s){if(s.w)s.w=way(s.w);if(s.k=='boss')s.i??=s
 // ---------- what is saved: chapters done, and the step reached in the one under way
 // v 2: Rowan came into the story, and three chapters with her. A save without v counts the old way, ten chapters: OLD says where each of them is now.
 // Steps inside a chapter did not move. e: the ending has been seen
-export const MET=3;const OLD=[0,1,2,4,5,6,7,8,10,12];
+// KNOW: they have told each other about 6:04
+export const MET=3,KNOW=11;const OLD=[0,1,2,4,5,6,7,8,10,12];
 export function mendStory(o){const q=o&&typeof o=='object'&&!Array.isArray(o)?o:{},old=q.v!==2,at=i=>old?OLD[i]:i,okC=i=>Number.isInteger(i)&&i>=0&&i<(old?OLD.length:N);const d=[...new Set((Array.isArray(q.d)?q.d:[]).filter(okC).map(at))],c=okC(q.c)?at(q.c):0,s=okC(q.c)&&Number.isInteger(q.s)&&q.s>=0&&q.s<CH[c].s.length?q.s:0;return{v:2,d,c,s,e:!old&&q.e===1?1:0}}
 // ---------- things that stand in the street: one shared material for bodies, one for whatever glows
 const paint=(g,c)=>{g=g.index?g.toNonIndexed():g;const k=new T.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=k.r;a[i*3+1]=k.g;a[i*3+2]=k.b}g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g};
@@ -287,7 +292,9 @@ export class Story{
   if(!s&&this.cardC!=c&&!soft){this.cardC=c;this.c.card(CH[c].t,'Chapter '+(c+1),1)}this.voice(m,st);this.tgSync()}
  voice(m,st){const k=m.c+'.'+m.s;if(this.said==k)return;this.said=k;this.R=this.R.filter(r=>!r.mid);if(st.in)this.say(st.in);const B=st.k=='ride'&&st.p>4?this.c.BOSS[st.p-4]:null;if(B&&this.c.S.lvl<B.lv-3&&!this.replay)this.say([['J','You could go now. You could also answer a few calls first, get stronger, and live. No rush.']])}
  // does he know her yet?
- get met(){return this.st.d.includes(MET)||this.m?.c==MET}
+ // (or he is in a friend's chapter that is about her)
+ get met(){const c=this.m?.c;return this.st.d.includes(MET)||c==MET||c==9||c==KNOW}
+ get hers(){return this.c.who?.()=='rowan'}
  tells(w,f){return!((w=='R'||f===2)&&!this.met||f===0&&this.c.S.won||f===1&&!this.c.S.won)}
  say(L,mid){for(const[w,t,f]of L)if(this.R.length<16&&this.tells(w,f))this.R.push({w,t,mid})}
  done(m,st){if(st.out)this.say(st.out);this.gh={m,s:st,t:0};const e=m.s>=CH[m.c].s.length-1;this.send({k:'ok',c:m.c,s:m.s});this.credit(m.c,m.s,e);if(!e)this.begin(m.c,m.s+1);else{this.old=null;this.m=null;this.play=null;this.gap=9}}
@@ -304,7 +311,7 @@ export class Story{
  // ---------- from the menu
  again(i){if(!Number.isInteger(i)||i<0||i>=N||!this.c.go())return;const S=CH[i].s[0];this.drop();this.R.length=0;this.said=this.mk='';this.cardC=-1;this.gap=.6;this.play=i;const p=S.k=='ride'?0:S.p||0;if(this.c.home()!=p||this.c.here()!=p)this.c.ride(p);const f=S.at?S.at[0]:[S.x,S.z];if(S.x!=null||S.at)this.put(f[0],f[1],S.k=='smash'?46:40);this.c.fade()}
  pane(){const o=this.st,n=this.next(),L=CH.map((h,i)=>{const ok=o.d.includes(i),now=i==n||this.play==i;return ok||now?`<li class="${ok?'ok':'now'}"><i>${i+1}</i><b>${h.t}</b>${ok?`<button class="b" data-ch="${i}">Play again</button>`:''}<span>${ok&&!now?h.d:this.play==i?'Playing it again now.':h.d+(o.c==i&&o.s?` Step ${o.s+1} of ${h.s.length}.`:'')}</span></li>`:`<li class="hid"><i>${i+1}</i><b>Not yet</b></li>`});
-  return`<label class="ck"><input type="checkbox" id="sto" ${this.on()?'checked':''}> Follow the story</label><p>${n<0?'You have seen it through. The calls keep coming, and you keep answering.':'The pale marker is the next step. It waits for you as long as you like.'}</p><ul class="chs">${L.join('')}</ul>${n<0&&this.c.S.won?this.c.net.links.size?'<p>The last scene plays when you are on your own.</p>':`<button class="b" id="endgo">${o.e?'Watch the ending again':'Watch the ending'}</button>`:''}`}
+  return`<label class="ck"><input type="checkbox" id="sto" ${this.on()?'checked':''}> Follow the story</label><p>${n<0?'You have seen it through. The calls keep coming, and you keep answering.':'The pale marker is the next step. It waits for you as long as you like.'}</p><ul class="chs">${L.join('')}</ul>${this.hers?"<p>You are playing as Rowan, so you see the story from her side: her lines are yours, and the Bear is there where she would be.</p>":''}${n<0&&this.c.S.won?this.c.net.links.size?'<p>The last scene plays when you are on your own.</p>':`<button class="b" id="endgo">${o.e?'Watch the ending again':'Watch the ending'}</button>`:''}`}
  // ---------- what the screen says
  // the way there: a station if it is another city, a gate if it is a boss
  trip(s){const{c}=this,h=c.here(),W=c.W3,arena=s.k=='boss'&&s.i>0,want=arena?4+s.i:s.p;if(h>0&&h<5)return null;if(h==want){if(!arena)return null;const g=W.CITY[s.i-1].gate;return{x:g[0],z:g[1],o:'Find '+c.BOSS[s.i].n}}const rg=h>4?h-4:0;let b=null,d=1e9;for(const t of W.STN)if(t.rg==rg){const q=hyp(t.px-c.P.x,t.pz-c.P.z);if(q<d){d=q;b=t}}return b&&{x:b.px,z:b.pz,o:want?'Take the SkyTrain to '+NAME[want]:'Take the SkyTrain downtown'}}
@@ -322,7 +329,7 @@ export class Story{
   if(s.k=='escort'&&m.ph){const lo=Math.min(...m.a.map(a=>a.hp));return this.G(s.tx,s.tz,o+(lo<.97?`. ${s.nm} ${Math.ceil(lo*100)}%`:''))}
   const a=m.a[0],hp=a&&m.ph&&s.nm&&a.hp<.97?`. ${s.nm} ${Math.ceil(a.hp*100)}%`:'';if(/lead|chase|protect/.test(s.k)&&a)return this.G(a.x,a.z,o+(s.k=='protect'&&m.ph?`: ${Math.ceil(m.n)} s`:'')+hp);
   return this.G(m.x,m.z,o+(s.k=='hold'&&m.ph&&!s.calm?`: ${Math.ceil(m.n)} s`:''))}
- G(x,z,o,c='#c9ecff'){const g=this.g_??={n:'',st:1};g.x=x;g.z=z;g.o=o;g.c=c;return g}
+ G(x,z,o,c='#c9ecff'){if(o&&this.hers)o=side(o);const g=this.g_??={n:'',st:1};g.x=x;g.z=z;g.o=o;g.c=c;return g}
  text(){return this.g_?.o||''}
  // ---------- hooks the game calls
  // somebody the dead would rather have than you
@@ -338,10 +345,12 @@ export class Story{
  // no wandering dead while a man is getting his breath back
  hush(){const m=this.m,s=this.step;if(!m||!s.calm||s.p!=this.c.here()||m.ph<1&&s.k!='vigil')return;const{c}=this;for(const z of[...c.Zs.values()])if(hyp(z.x-m.x,z.z-m.z)<58)c.lose(z)}
  // ---------- co-op
- send(d){if(this.c.net.links.size)this.c.net.send('st',d)}
+ // chapters are numbered from 100 on the wire: a phone with the old ten chapters means something else by the same numbers
+ send(d){if(d.c!=null)d.c+=100;if(this.c.net.links.size)this.c.net.send('st',d)}
  share(){const m=this.m,L=a=>[r1(a.x),r1(a.z),r1(a.yaw%(2*PI)),r1(a.v),Math.round(a.hp*100)/100,a.sw>.1?9:a.p|0];this.send({c:m.c,s:m.s,p:m.ph,n:r1(m.n),f:Math.round(m.f*1000)/1000,x:r1(m.x),z:r1(m.z),a:m.a.map(L),v:m.v?[r1(m.v.x),r1(m.v.z),r1(m.v.yaw%(2*PI)),r1(m.v.v),Math.round(m.v.hp*100)/100,r1(m.v.u)]:0,h:m.h.map(h=>Math.round(h*100)/100)})}
  // everything here comes from another phone: only known steps, only sane numbers, only from somebody standing in this city
  recv(d,f){if(!d||typeof d!='object'||!this.c.pl.has(f)||!this.c.together(f)||!this.on()||!this.c.go())return;let m=this.m;
+  if(Number.isInteger(d.c))d={...d,c:d.c-100};
   if(d.k=='hit'){if(this.lead)this.hit(num(d.i,0,2)|0,num(d.d,0,4000));return}
   if(d.k=='ok'||d.k=='no'){if(!m||m.by!=f||d.c!==m.c||d.s!==m.s)return;const st=this.step;if(d.k=='no'){this.c.toast('Not this time. Go again',2200);this.R.length=0;return}if(m.seen<1.2)return;if(st.out)this.say(st.out);this.gh={m,s:st,t:0};const e=m.s>=CH[m.c].s.length-1;this.credit(m.c,m.s,e);if(e||!SHARE(CH[m.c].s[m.s+1])){this.m=null;this.gap=e?9:1.5;this.tgSync()}else m.seen=0;return}
   if(d.k!==undefined)return;const c=d.c,s=d.s;if(!Number.isInteger(c)||!Number.isInteger(s)||!CH[c]?.s[s]||c<0||s<0)return;const st=CH[c].s[s];if(!SHARE(st))return;
@@ -378,12 +387,12 @@ export class Story{
   if(s.siren&&m.ph&&(this.sirT=(this.sirT||0)-dt)<0){this.sirT=3.4;c.snd('siren',m.x,m.z,1)}
   // vans are solid
   if(m.v){const v=m.v,dx=P.x-v.x,dz=P.z-v.z,s_=Math.sin(v.yaw),c_=Math.cos(v.yaw),lx=dx*c_-dz*s_,lz=dx*s_+dz*c_,ex=1.42-Math.abs(lx),ez=3.05-Math.abs(lz);if(ex>0&&ez>0&&P.y<2.2){if(ex<ez){const k=(lx<0?-1:1)*ex;P.x+=k*c_;P.z-=k*s_}else{const k=(lz<0?-1:1)*ez;P.x+=k*s_;P.z+=k*c_}}}}
- speak(dt){const e=this.el;if(!e)return;const c=this.c,q=this.now;if(!c.go()){if(q){this.now=null;e.classList.remove('on')}return}if(q){if((q.d-=dt)<.25)e.classList.remove('on');if(q.d<=0)this.now=null;return}if(!this.R.length||c.quietNow())return;const r=this.R.shift(),w=WHO[r.w];r.d=1.35+r.t.length*.052;this.now=r;e.style.setProperty('--w',w[1]);e.firstChild.textContent=w[0];e.lastChild.textContent=r.t;e.classList.add('on');if(r.w!='Y'&&this.lastW!=r.w)c.snd('radio');this.lastW=r.w}
+ speak(dt){const e=this.el;if(!e)return;const c=this.c,q=this.now;if(!c.go()){if(q){this.now=null;e.classList.remove('on')}return}if(q){if((q.d-=dt)<.25)e.classList.remove('on');if(q.d<=0)this.now=null;return}if(!this.R.length||c.quietNow())return;const r=this.R.shift(),w=this.hers&&HER[r.w]||WHO[r.w];r.d=1.35+r.t.length*.052;this.now=r;e.style.setProperty('--w',w[1]);e.firstChild.textContent=w[0];e.lastChild.textContent=r.t;e.classList.add('on');if(r.w!='Y'&&this.lastW!=r.w)c.snd('radio');this.lastW=r.w}
  // ---------- drawing
  hide(){for(const k in this.props)for(const g of this.props[k])g.visible=false;for(const k in this.rigs)this.rigs[k].root.visible=false;this.beam.visible=this.ring.visible=false}
- rig(k){let r=this.rigs[k];if(r)return r;const[b,i,s,c,has,hat]=CAST_[k];r=b=='rowan'?rowanNpc():zombie(b,i);if(r.far)CAST.add(r);r.sc=s;r.id=i;if(r.stick)r.stick.visible=k=='live';
-  if(b=='rowan'&&!r.arm){const w=r.arm=weapon('longsword','#8fe07a');w.position.set(0,-.07,-.02);w.rotation.x=-1.35;w.visible=false;r.B.hR.add(w)}
-  if(b=='rowan')r.worn=[];else r.worn=hat?[{n:hat,c:new T.Color(hat=='cap'?'#3a4a5c':'#7a3a34')}]:[];if(c){const u=r.mat.userData.u;u.uCoat.value.set(c[0]).multiplyScalar(b=='cvB'?1.35:1.55);u.uLeg.value.set(c[1]).multiplyScalar(1.7);u.uHair.value.set(c[2]).multiplyScalar(1.1);u.uPat.value.w=0}
+ rig(k){let r=this.rigs[k];if(r)return r;const[b,i,s,c,has,hat]=CAST_[k];r=b=='bear'?hero(DEF):b=='rowan'?rowanNpc():zombie(b,i);if(b=='bear'){r.mel.visible=r.gun.visible=false;r.lod=()=>{}}if(r.far)CAST.add(r);r.sc=s;r.id=i;if(r.stick)r.stick.visible=k=='live';
+  if((b=='rowan'||b=='bear')&&!r.arm){const w=r.arm=weapon('longsword',b=='bear'?'#6cc8ff':'#8fe07a');w.position.set(0,-.07,-.02);w.rotation.x=-1.35;w.visible=false;r.B.hR.add(w)}
+  if(b=='rowan'||b=='bear')r.worn=[];else r.worn=hat?[{n:hat,c:new T.Color(hat=='cap'?'#3a4a5c':'#7a3a34')}]:[];if(c){const u=r.mat.userData.u;u.uCoat.value.set(c[0]).multiplyScalar(b=='cvB'?1.35:1.55);u.uLeg.value.set(c[1]).multiplyScalar(1.7);u.uHair.value.set(c[2]).multiplyScalar(1.1);u.uPat.value.w=0}
   if(has){const o=new T.Mesh((this.bags??={})[has]??=CARRY[has](),this.mat);if(has=='bag'){o.position.set(-.21,-.02,.05);o.rotation.set(0,PI/2,.08);r.B.hips.add(o)}else r.B.hL.add(o)}
   r.root.visible=false;this.c.scene.add(r.root);return this.rigs[k]=r}
  // people do not vanish when a step is over: they stay until you look away
@@ -392,9 +401,9 @@ export class Story{
   if(s.prop){const L=this.props[s.prop];(s.at||[[m.x,m.z]]).forEach((p,i)=>{if(far(...p)||s.at&&!(m.h[i]>0))return;const g=L[i];if(g.visible)return;g.visible=true;g.position.set(p[0],W.gy(...p),p[1]);g.rotation.y=s.prop=='garden'||s.prop=='tray'?.3:s.prop=='amb'?.35:s.prop=='barr'?-.785:s.prop=='stall'?(i%2?PI:0):i*1.3+.4;if(s.prop=='amb'){g.position.x+=1;g.position.z-=4.6;const on=s.siren&&m.ph&&!old;this.lamp.forEach((l,j)=>l.material.color.set('#ff2a1a').multiplyScalar(on?(Math.sin(t*13+j*PI)>0?3.2:.12):.10))}if(s.prop=='pump'){const w=1+.012*Math.sin(t*26+i);g.scale.set(w,1/w,w)}})}
   if(m.v){const v=m.v,g=this.props[s.gold?'gold':'van'][0];if(!far(v.x,v.z)&&!g.visible){g.visible=true;const y=W.gy(v.x,v.z);g.position.set(v.x,y*.4+.02*Math.sin(t*17)*cl(v.v/5),v.z);g.rotation.set(0,v.yaw,.012*Math.sin(t*6)*cl(v.v/5));this.beam.visible=!old;this.beam.position.set(v.x,y,v.z);this.beam.rotation.y=v.yaw;if(s.k=='stop'&&v.hp<.7&&Math.random()<dt*20*(1-v.hp))c.fx.breath(v.x-Math.sin(v.yaw)*2.2,1.3,v.z-Math.cos(v.yaw)*2.2,'#55504a',.7)}}
   if(s.k=='hold'&&!old&&!s.calm){const g=this.ring;g.visible=true;g.position.set(m.x,.55+W.gy(m.x,m.z),m.z);g.scale.set(s.r,1,s.r)}
-  if(s.cast)m.a.forEach((a,i)=>{const k=s.cast[i];if(!k||hyp(a.x-cx,a.z-cz)>75||old&&this.rigs[k]?.root.visible)return;if(s.k=='vigil'&&(i==1||i==2)&&m.f<.39||s.k=='vigil'&&i==5&&m.f<.5||s.save&&m.f<s.save||k=='rowan'&&!this.met)return;this.body(k,a,s,m,dt,t,old)})}
+  if(s.cast)m.a.forEach((a,i)=>{const k=s.cast[i]=='rowan'&&this.hers?'bear':s.cast[i];if(!k||hyp(a.x-cx,a.z-cz)>75||old&&this.rigs[k]?.root.visible)return;if(s.k=='vigil'&&(i==1||i==2)&&m.f<.39||s.k=='vigil'&&i==5&&m.f<.5||s.save&&m.f<s.save||(k=='rowan'||k=='bear')&&!this.met)return;this.body(k,a,s,m,dt,t,old)})}
  body(k,a,s,m,dt,t,old){const r=this.rig(k),W=this.c.W3,B=r.B;r.root.visible=true;// nobody stands inside you: whoever is that close takes a step back
-  const P=this.c.P;let X=a.x-P.x,Z=a.z-P.z,D=hyp(X,Z);if(k=='rowan'&&a.v<.3&&!(a.sw>0)&&s.k!='vigil')a.yaw+=angD(a.yaw,s.face??Math.atan2(X,Z))*(1-Math.exp(-4*dt));if(D<1.05){if(D<.05){X=-Math.sin(P.yaw);Z=-Math.cos(P.yaw);D=1}X=P.x+X/D*1.05;Z=P.z+Z/D*1.05}else{X=a.x;Z=a.z}r.root.position.set(X,W.gy(X,Z)-.01,Z);r.root.rotation.y=a.yaw;
+  const P=this.c.P;let X=a.x-P.x,Z=a.z-P.z,D=hyp(X,Z);if((k=='rowan'||k=='bear')&&a.v<.3&&!(a.sw>0)&&s.k!='vigil')a.yaw+=angD(a.yaw,s.face??Math.atan2(X,Z))*(1-Math.exp(-4*dt));if(D<1.05){if(D<.05){X=-Math.sin(P.yaw);Z=-Math.cos(P.yaw);D=1}X=P.x+X/D*1.05;Z=P.z+Z/D*1.05}else{X=a.x;Z=a.z}r.root.position.set(X,W.gy(X,Z)-.01,Z);r.root.rotation.y=a.yaw;
   r.root.scale.setScalar(r.sc);r.lod?.(hyp(a.x-this.c.cam.position.x,a.z-this.c.cam.position.z)>this.c.lodAt());const pose=a.p==9?6:a.p||(old?0:m.ph||s.pose==1||s.pose==3||s.pose==4||s.pose>5?s.pose||0:0),fold=pose==5?1-a.v:0,v=pose==5?0:a.v;a.ph+=dt*(1.5+v*(v>2?1.7:3.8));
   ipose(r,PZ_(r.id,a.ph,v,pose!=1&&s.k!='chase'),t);if(k=='live')r.stick.visible=true;const w=Math.min(1,v/1.2),i=1-w,sh=Math.sin(t*17)*.03;
   // 2 hands up and shaking, 3 busy with a lock, 4 down on one knee, 5 folded in half

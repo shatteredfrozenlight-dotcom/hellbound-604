@@ -61,7 +61,7 @@ export const AURAS={'Polar blue':'#6cc8ff','Glacier teal':'#5ff0dc','Aurora gree
 // Rowan. Her colours sit in the same lists, so that one check covers both of them: `own` says which are whose
 export const LOOKS={rowan:{coat:'#7a1428',sleeve:'#1d4433',hair:'#de7838',aura:'#a8e05a',scale:.93}};
 Object.assign(COATS,{'Rowan crimson':'#7a1428','Fern':'#2c5a34','Bark':'#5a3a22','Heather':'#5a3a64'});
-Object.assign(HAIRS,{'Copper':'#de7838','Dark copper':'#a84a24','Strawberry':'#e8a068'});
+Object.assign(HAIRS,{'Copper':'#cc7f50','Dark copper':'#a84a24','Strawberry':'#e8a068'});
 Object.assign(AURAS,{'Rowan leaf':'#a8e05a','Moss':'#6fc24a','Amber':'#ffb84a'});
 export const HERS={coat:['Rowan crimson','Fern','Bark','Heather'],hair:['Copper','Dark copper','Strawberry'],aura:['Rowan leaf','Moss','Amber']};
 // only the names that belong to whoever is played, and the first of them if it is somebody else's

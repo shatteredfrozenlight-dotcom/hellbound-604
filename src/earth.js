@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {isEarth} from './data.js';
 import {FINE} from './gfx.js';
-const rand=(a,b)=>a+Math.random()*(b-a),C=new T.Color(),LEAF=['#6fa534','#8fbf3e','#4c8a35','#c9a63a','#d2782c','#a8c94a'];
+const rand=(a,b)=>a+Math.random()*(b-a),C=new T.Color(),COLD=new Set(['#bfe6ff','#e6f7ff','#cfefff','#9fd8ff']),LEAF=['#6fa534','#8fbf3e','#4c8a35','#c9a63a','#d2782c','#a8c94a'];
 // a leaf: folded along its rib and curled at the tip
 function leaf(){const g=new T.BufferGeometry(),P=[],I=[],n=5;for(let i=0;i<=n;i++){const u=i/n,w=.34*Math.sin(Math.PI*u**.8)*(1-.25*u),y=u-.5,z=-.16*(u-.5)**2*2;P.push(-w,y,z+.10*w*2,0,y,z,w,y,z+.10*w*2);if(i<n){const a=i*3;I.push(a,a+1,a+3,a+1,a+4,a+3,a+1,a+2,a+4,a+2,a+5,a+4)}}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g}
 // a root: three strands twisting round each other out of the ground, thorned, green where they are youngest
@@ -22,7 +22,7 @@ export class Earth{
   const sp=fx.spike.bind(fx),sh=fx.shatter.bind(fx),br=fx.breath.bind(fx),up=fx.update.bind(fx);
   fx.spike=(x,z,h,life,tilt,delay)=>fx.el?this.root(x,z,h,life,tilt,delay):sp(x,z,h,life,tilt,delay);
   fx.shatter=(x,y,z,n=16,s=1,col=null,dir=null)=>fx.el&&!col?this.burst(x,y+.5*s,z,n,s,dir):sh(x,y,z,n,s,col,dir);
-  fx.breath=(x,y,z,c,s)=>fx.el?this.leaf(x,y,z,rand(-1,1),rand(.2,1.4),rand(-1,1)):br(x,y,z,c,s);
+  fx.breath=(x,y,z,c,s)=>fx.el&&(COLD.has(c)||isEarth(c))?this.leaf(x,y,z,rand(-1,1),rand(.2,1.4),rand(-1,1)):br(x,y,z,c,s);
   // whose magic is being drawn: a colour of hers, or one of his
   fx.tint=c=>{fx.el=isEarth(c)?1:0};fx.update=dt=>{up(dt);this.update(dt)}}
  root(x,z,h,life,tilt=.4,delay=0){if(this.r.length<240)this.r.push({x,z,h,life,t:-delay,rx:rand(-tilt,tilt),rz:rand(-tilt,tilt),a:rand(0,6.28),w:rand(.7,1.5)});if(Math.random()<.3)this.leaf(x,this.gy(x,z)+rand(.1,h),z,rand(-1,1),rand(.5,2),rand(-1,1))}
