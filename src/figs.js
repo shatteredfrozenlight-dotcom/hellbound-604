@@ -33,7 +33,7 @@ const BIG=['kilo','panda','stag','coon','pig'];
 // the unpacker gets itself ready in the background while the city is being built
 const early=BASIS({wasmBinary:WASM}).catch(e=>e instanceof Error?e:Error(String(e)));
 export const ready=async(R,low)=>{lite=low;try{M=await early;if(M instanceof Error)throw M;M.initializeBasis()}catch(e){M=null;console.warn('skins',e?.message||e)}FM=layouts(R)};
-export const dress=async(R,low)=>{for(const k in FIG)if(!BIG.includes(k)&&FIG[k].map)await unpack(R,k)};
+export const dress=async(R,low,only)=>{for(const k in FIG)if((!only||only.includes(k))&&!BIG.includes(k)&&FIG[k].map)await unpack(R,k)};
 export const dressBoss=async(R,k)=>{for(const o of BIG)if(o!=k&&TX[o]?.on){TX[o].on=0;plain(TX[o].map);plain(TX[o].hgt)}if(FIG[k]?.map)await unpack(R,k)};
 const bin=(s,A)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer)};
 // Which cloth is trousers: pieces of clothing that start below the knee and stop at the waist. They are marked in the slot number

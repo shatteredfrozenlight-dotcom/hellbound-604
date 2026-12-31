@@ -58,7 +58,18 @@ export const ULT={
 export const COATS={'Tactical black':'#1b2026','Harbour navy':'#1c3150','Cedar':'#4a2f22','Rescue red':'#8c1d22','Glacier white':'#b9c7cf','Rainforest':'#23402f'};
 export const HAIRS={'Sandy':'#7d5a3c','Black':'#1b191b','Auburn':'#6b2c1c','Frost white':'#c3d2dc'};
 export const AURAS={'Polar blue':'#6cc8ff','Glacier teal':'#5ff0dc','Aurora green':'#7dffa0','Violet ice':'#b79bff'};
-export const DEF={name:'Bear',melee:'longsword',edge:'frost',gun:'pistol',gmod:'ext',abil:'claw',ult:'deep',coat:'Tactical black',hair:'Sandy',aura:'Polar blue',patch:true};
+// Rowan. Her colours sit in the same lists, so that one check covers both of them: `own` says which are whose
+export const LOOKS={rowan:{coat:'#7a1428',sleeve:'#1d4433',hair:'#de7838',aura:'#a8e05a',scale:.93}};
+Object.assign(COATS,{'Rowan crimson':'#7a1428','Fern':'#2c5a34','Bark':'#5a3a22','Heather':'#5a3a64'});
+Object.assign(HAIRS,{'Copper':'#de7838','Dark copper':'#a84a24','Strawberry':'#e8a068'});
+Object.assign(AURAS,{'Rowan leaf':'#a8e05a','Moss':'#6fc24a','Amber':'#ffb84a'});
+export const HERS={coat:['Rowan crimson','Fern','Bark','Heather'],hair:['Copper','Dark copper','Strawberry'],aura:['Rowan leaf','Moss','Amber']};
+// only the names that belong to whoever is played, and the first of them if it is somebody else's
+export const mine=(who,k)=>{const h=HERS[k],a={coat:COATS,hair:HAIRS,aura:AURAS}[k];return Object.fromEntries(Object.entries(a).filter(([n])=>h.includes(n)==(who=='rowan')))};
+export const suit=l=>{const d=l.who=='rowan'?{coat:'Rowan crimson',hair:'Copper',aura:'Rowan leaf'}:DEF;for(const k of['coat','hair','aura'])if(!Object.hasOwn(mine(l.who,k),l[k]))l[k]=d[k];return l};
+const EARTH=new Set(HERS.aura.map(k=>AURAS[k]));
+export const isEarth=c=>EARTH.has(c);
+export const DEF={who:'bear',name:'Bear',melee:'longsword',edge:'frost',gun:'pistol',gmod:'ext',abil:'claw',ult:'deep',coat:'Tactical black',hair:'Sandy',aura:'Polar blue',patch:true};
 export const UPS=[
  {k:'melee',t:'Sharpened steel',d:'+20% blade damage'},{k:'gun',t:'Hot loads',d:'+20% gun damage'},
  {k:'hp',t:'Thick hide',d:'+25 max health and a full heal'},{k:'spd',t:'Seawall runner',d:'+10% move speed'},
@@ -104,3 +115,14 @@ export const BOSS=[{n:'Kilo',t:'Kingpin of the Fold',a:'Vancouver',lv:50,s:2.7,s
 export const DEALS=[{k:'off',t:'15% off',d:'He loses 15% of his health. You lose half your ammo.'},{k:'heal',t:'Free tune-up',d:'Full health for you. He gets 8% back.'},{k:'dbl',t:'Two for one',d:'You deal double damage for 12 seconds. So does he.'},{k:'war',t:'Extended warranty',d:'Nothing hurts you for 8 seconds. Your bear goes back to zero.'},{k:'crew',t:'Trade in the crew',d:'His whole crew drops dead. You lose 40 health.'},{k:'vouch',t:'A good word',d:'+25 influence with whoever hates you most. He gets 8% back.'}];
 // the city swings between horde nights and nonsense
 export const EV={horde:{n:'Horde Night',t:'They are all awake. Hold on.',d:56},disco:{n:'Disco Dead',t:'They cannot help it. Double XP while the music plays.',d:22},moon:{n:'Low Gravity',t:'Blame the hole in the sky.',d:26},heads:{n:'Big Heads',t:'Easier to hit. Harder to respect.',d:28},puck:{n:'Power Play',t:'Every swing is a slap shot.',d:26}};
+
+// ---- the same moves in her words. Only names and notes change: numbers are shared, so neither of them is the better fighter
+const WORDS={ABIL:{claw:['Wolf fangs','Ash springs and tears into everything in front of you.'],wall:['Root wall','Raise a hedge of roots that blocks the horde for 9 s.'],dash:['Gale dash','Ride the wind through enemies and leave them rooted.'],storm:['Leaf storm','A gale rolls down the street, drags them in and binds them.'],spears:['Thorns','Five thorns find the five nearest targets.'],leap:['Wolf leap','Leap over the crowd and bring the wolf down on it.']},
+ ULT:{wide:['Wildwood','32 m radius, rooted 5 s.'],deep:['Deep roots','22 m radius, rooted 9 s.'],burst:['Briar','20 m radius, and the thorns themselves wound.']},
+ EDGE:{frost:['Root edge','Every hit slows. Three hits bind.']},GMOD:{cryo:['Thorn rounds','Each hit slows.']},
+ PW:{orbit:['Green blades','Three long leaves circle you and cut whatever comes close.'],cub:['Ash\'s pup','A small wolf runs at your side and bites the nearest zombie.'],sky:['Updraft','Jump again in the air. The landing binds everyone around you.'],chain:['Splinters','A rooted zombie that breaks throws splinters into three more.'],heart:['Second heart','A killing blow wakes the wolf instead. Once every 90 seconds.'],rounds:['Seed rounds','Every sixth shot bursts into roots where it lands.'],trail:['Green road','Run 8% faster. Sprinting leaves roots that slow and bind.'],fury:['Wild heart','Eight quick kills: 7 seconds of faster, harder attacks.'],blood:['New growth','Every rooted zombie you break heals you and feeds Overgrowth.'],great:['The Great Wolf','Level 50. The wolf strikes along with every finishing move.']}},HIS={};
+const LISTS={ABIL,ULT,EDGE,GMOD,PW};
+export function speak(who){for(const l in WORDS)for(const k in WORDS[l]){const o=LISTS[l][k],a=l=='PW'?['t','d']:['name','note'],h=HIS[l+k]??=a.map(q=>o[q]),w=who=='rowan'?WORDS[l][k]:h;o[a[0]]=w[0];o[a[1]]=w[1]}
+ const up={aura:['Colder still','+1.5 m cold aura','Deeper roots','+1.5 m root aura'],ult:['Restless bear','Absolute Zero charges 30% faster','Restless wolf','Overgrowth charges 30% faster']};for(const u of UPS)if(up[u.k]){const q=up[u.k],i=who=='rowan'?2:0;u.t=q[i];u.d=q[i+1]}}
+// what she can do that he cannot, and how much. Small on purpose
+export const GIFT={melee:1.12,rest:2.5,mend:3,ult:35,near:12,friend:30,again:20};

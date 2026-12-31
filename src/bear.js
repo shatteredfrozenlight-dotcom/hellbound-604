@@ -5,10 +5,12 @@ import B from './bear.json';
 import {FINE} from './gfx.js';
 import {DAWN} from './world.js';
 const bin=(s,A)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer)},LAY={low:5,med:8,high:12},G={};
+// every animal's parts by name; wolf.js adds its own to both lists
+export const PARTS={...B};
 // Which way round each limb the coat is combed: how often the picture of it goes round, how long one length of it is, and the line it is wrapped about
-const COMB={body:[2,3.6,p=>[p[0],p[2]-.25,-p[1]]],head:[1,1.9,p=>[p[0],p[1]-.08,p[2]]],jaw:[1,1.7,p=>[p[0],p[1]+.1,p[2]]]},LIMB=(s,k)=>[1,2.3,p=>{const t=Math.max(0,Math.min(1,-p[1]/1.1));return[p[0]-(k?0:s*(.05+.25*t)),p[2]-(k?-.30*t:-.38*t),-p[1]]}];
+export const COMB={body:[2,3.6,p=>[p[0],p[2]-.25,-p[1]]],head:[1,1.9,p=>[p[0],p[1]-.08,p[2]]],jaw:[1,1.7,p=>[p[0],p[1]+.1,p[2]]]},LIMB=(s,k)=>[1,2.3,p=>{const t=Math.max(0,Math.min(1,-p[1]/1.1));return[p[0]-(k?0:s*(.05+.25*t)),p[2]-(k?-.30*t:-.38*t),-p[1]]}];
 for(const[n,s]of[['L',-1],['R',1]]){COMB['arm'+n]=LIMB(s,0);COMB['fore'+n]=LIMB(s,1)}
-function limb(k,q){const key=k+q;if(G[key])return G[key];const f=B[k],n=f.n,g=new T.InstancedBufferGeometry(),p=bin(f.p,Int16Array),P=[],N=[...bin(f.nr,Int8Array)],a=bin(f.a,Uint8Array),K=[],D=[],U=[],I=[...bin(f.i,Uint16Array)];for(let i=0;i<n*3;i++)P.push(p[i]/32767*f.ext);
+export function limb(k,q){const key=k+q;if(G[key])return G[key];const f=PARTS[k],n=f.n,g=new T.InstancedBufferGeometry(),p=bin(f.p,Int16Array),P=[],N=[...bin(f.nr,Int8Array)],a=bin(f.a,Uint8Array),K=[],D=[],U=[],I=[...bin(f.i,Uint16Array)];for(let i=0;i<n*3;i++)P.push(p[i]/32767*f.ext);
  const[rep,len,ax]=COMB[k];for(let i=0;i<n;i++){K.push(a[i*5]/255,a[i*5+1]/255);for(let c=0;c<3;c++)D.push((a[i*5+2+c]-128)/127);const o=ax([P[i*3],P[i*3+1],P[i*3+2]]);U.push((Math.atan2(o[0],o[1])/6.28318+.5)*rep,o[2]/len)}
  // where the comb meets itself, those corners are doubled, so the coat has no seam
  const twin=new Map();for(let t=0;t<I.length;t+=3){const u=[0,1,2].map(c=>U[I[t+c]*2]);if(Math.max(...u)-Math.min(...u)>rep/2)for(let c=0;c<3;c++)if(u[c]<rep/2){const v=I[t+c];let w=twin.get(v);if(w==null){w=P.length/3;twin.set(v,w);for(let i=0;i<3;i++){P.push(P[v*3+i]);N.push(N[v*3+i]);D.push(D[v*3+i])}K.push(K[v*2],K[v*2+1]);U.push(U[v*2]+rep,U[v*2+1])}I[t+c]=w}}
@@ -23,14 +25,15 @@ let FUR;function furTex(){if(FUR)return FUR;const W=512,H=512,c=document.createE
  FUR=new T.CanvasTexture(c);FUR.wrapS=FUR.wrapT=T.RepeatWrapping;FUR.anisotropy=4;FUR.colorSpace=T.NoColorSpace;return FUR}
 const NOISE=`float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
  float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+1.),f.x),f.y),f.z);}`;
-export function bear(aura,q='med'){const mat=new T.ShaderMaterial({transparent:true,uniforms:{uO:{value:0},uRise:{value:1},uT:{value:0},uC:{value:new T.Color(aura)},uR:{value:0},uM:{value:0},uFur:{value:furTex()},uFine:FINE,uDawn:DAWN},
+// ash: 0 the white bear in his cold light, 1 the grey wolf in a green one
+export const spirit=(aura,ash=0)=>new T.ShaderMaterial({transparent:true,uniforms:{uAsh:{value:ash},uO:{value:0},uRise:{value:1},uT:{value:0},uC:{value:new T.Color(aura)},uR:{value:0},uM:{value:0},uFur:{value:furTex()},uFine:FINE,uDawn:DAWN},
  vertexShader:`attribute vec2 kl,fu;attribute vec3 fd;attribute float sh;uniform float uT,uR;varying vec3 bp,wn,wv;varying vec2 vu;varying float hh,vk,vl,wy;
  void main(){vu=fu;hh=sh;vk=kl.x;vl=kl.y;bp=position;float L=kl.y*.46,h=min(sh,1.);vec3 d=normalize(normal*(1.10-h*.70)+fd*(.20+h*1.15));
   vec3 p=position+d*L*h+normal*L*max(0.,sh-1.)*.55;vec4 w=modelMatrix*vec4(p,1.);
   // a wind of its own, and a shiver when it roars
   float s=h*h*L;w.xyz+=s*vec3(sin(uT*2.1+w.y*1.7+w.x)*.34,sin(uT*1.7+w.x*2.)*.16,cos(uT*1.9+w.y*1.3)*.34)+s*uR*.22*sin(uT*47.+position.yzx*19.);
   wy=w.y;wn=normalize(mat3(modelMatrix)*normal);wv=cameraPosition-w.xyz;gl_Position=(kl.x>.1&&sh>0.)?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*w;}`,
- fragmentShader:`uniform float uO,uRise,uT,uFine,uDawn,uM;uniform vec3 uC;uniform sampler2D uFur;varying vec3 bp,wn,wv;varying vec2 vu;varying float hh,vk,vl,wy;${NOISE}
+ fragmentShader:`uniform float uO,uRise,uT,uFine,uDawn,uM,uAsh;uniform vec3 uC;uniform sampler2D uFur;varying vec3 bp,wn,wv;varying vec2 vu;varying float hh,vk,vl,wy;${NOISE}
  void main(){bool fur=vk<=.1;
   // most of a layer is the gap between hairs: find that out first, before any of the expensive work
   vec4 F=texture2D(uFur,vu);float hs=F.r;if(fur&&uFine>1.5)hs*=.58+.80*texture2D(uFur,vu*vec2(3.,1.)+.37).r;
@@ -40,7 +43,7 @@ export function bear(aura,q='med'){const mat=new T.ShaderMaterial({transparent:t
   // light runs through him in veins, deep in the coat
   float e1=abs(n3(bp*1.5+vec3(0.,-uT*.8,uT*.3))-.5),vein=smoothstep(.060,.0,e1);vein*=vein;
   vec3 c,L=vec3(-.42,.77,.47);float a=1.;
-  if(vk>.9){c=uC*1.8+vec3(1.2,1.6,1.8);}
+  if(vk>.9){c=mix(uC*1.8+vec3(1.2,1.6,1.8),vec3(2.1,1.35,.30),uAsh);}
   else if(vk>.4){float l=max(0.,dot(n,L)),s=pow(max(0.,dot(reflect(-v,n),L)),20.);c=mix(vec3(.20,.34,.52),vec3(.92,.98,1.02),l*.7+n.y*.15+.15)+fr*uC*.6+s*.7;}
   else if(vk>.1){float l=max(0.,dot(reflect(-v,n),L));c=vec3(.004,.010,.028)+uC*(.012+.10*fr)+pow(l,24.)*.45;}
   else if(hh>1.05){// the halo: only threads of light, thinning as they leave the body
@@ -50,6 +53,8 @@ export function bear(aura,q='med'){const mat=new T.ShaderMaterial({transparent:t
    float bl=texture2D(uFur,vu,3.).r,rel=clamp((F.r-bl)*2.2,-1.,1.),sf=smoothstep(.02,.14,vl),d=mix(.62+rel*.30,clamp(hh*.85+hs*.35,0.,1.),sf);
    vec3 nn=normalize(n+vec3(0.,.18,0.)+rel*.35*L);float key=dot(nn,normalize(L+v*.75)),lit=smoothstep(-.45,1.,key),sky=nn.y*.5+.5;
    vec3 dark=vec3(.006,.018,.060)+uC*.022,pale=mix(vec3(.60,.72,.86),vec3(.92,.96,1.0),F.g)*mix(vec3(1.),uC*1.2+.15,.12);
+   // a wolf is grey: a dark saddle, pale under the throat and down the legs
+   if(uAsh>.5){dark=vec3(.012,.017,.012)+uC*.018;pale=mix(vec3(.30,.31,.29),vec3(.74,.75,.70),F.g)*mix(1.12,.42,smoothstep(-.10,.85,n.y+(F.g-.5)*.5));}
    c=mix(dark,pale*(.035+1.05*lit*lit+.10*sky),d*d*(1.6-.6*d));
    c+=uC*(vein*max(.95-1.15*d,.04)+.05*(1.-d))*(.6+.4*sin(uT*1.7+bp.y*2.));      // and it shows between the locks
    c+=(uC*.75+.10)*pow(1.-nv,4.)*(.15+1.*d);                                  // a cold edge all round, so he stands off any background
@@ -59,6 +64,7 @@ export function bear(aura,q='med'){const mat=new T.ShaderMaterial({transparent:t
   if(wy<1.4+uM*1.4)a*=smoothstep(-.1+uM,1.3+uM*1.35,wy+.5*n3(bp*2.+uT*.4));gl_FragColor=vec4(c,a*uO);
   #include <colorspace_fragment>
  }`});
+export function bear(aura,q='med'){const mat=spirit(aura);
  const part=k=>{const m=new T.Mesh(limb(k,q),mat);m.frustumCulled=false;m.renderOrder=30;return m},grp=(x,y,z,...c)=>{const g=new T.Group();g.position.set(x,y,z);g.add(...c);return g};
  const root=new T.Group(),jaw=grp(0,-.2,-.12,part('jaw')),head=grp(0,4.72,-.72,part('head'),jaw),arm=s=>{const f=grp(s*.3,-1.15,-.4,part(s<0?'foreL':'foreR')),a=grp(s*1.45,3.35,-.15,part(s<0?'armL':'armR'),f);return{a,f}},L=arm(-1),R=arm(1),body=grp(0,0,0,part('body'),head,L.a,R.a);head.scale.setScalar(1.28);root.add(body);
  let lt=null,rs=0,rr=0;const LAG=[[body,13],[head,9],[L.a,17],[R.a,17],[L.f,11],[R.f,11]].map(([g,k])=>({g,k,x:0,y:0,z:0,on:0}));

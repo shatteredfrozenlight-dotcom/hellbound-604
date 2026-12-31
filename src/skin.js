@@ -4,6 +4,7 @@
 import * as T from 'three';
 import {FIG,skinTex} from './figs.js';
 import {FINE} from './gfx.js';
+import {WOOD} from './frost.js';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export const RIM={value:new T.Color('#ff9a5c').multiplyScalar(.3)};
 // x how soaked everyone is, y the clock for running drops, z how hard it is raining right now
@@ -28,7 +29,7 @@ let dt_;export const closeTex=()=>{if(dt_)return dt_;const n=256,d=new Uint8Arra
 // where a figure's hair grows from
 const CR={};const crown=k=>CR[k]??=(()=>{const p=[0,0,0],b=k&&FIG[k]?.bones,at=b&&Object.fromEntries(b.map(q=>[q[0],q]));for(let q=at?.head;q;q=at[q[1]])for(let i=0;i<3;i++)p[i]+=q[2][i];return new T.Vector3(0,p[1]+.155,p[2]+.02)})();
 const HEAD=`
- varying vec4 vAux;flat varying float vSl,vLo;varying vec3 vBP,vBN;varying vec2 vMU;uniform vec3 uCoat,uLeg,uTone,uHair,uGlow,uRim,uFill,uCrn,uPatC,uWet;uniform float uPlain,uIce,uHit,uMess,uFrost,uLive,uRel,uFine;uniform sampler2D uN,uMap,uHgt,uCl;uniform vec4 uSeed,uPat;float wt,eyG,cl_,bd_,wF,dSk,dHr,dCl;vec3 sss,hT,hN;
+ varying vec4 vAux;flat varying float vSl,vLo;varying vec3 vBP,vBN;varying vec2 vMU;uniform vec3 uCoat,uLeg,uTone,uHair,uGlow,uRim,uFill,uCrn,uPatC,uWet;uniform float uPlain,uIce,uHit,uMess,uFrost,uLive,uRel,uFine,uWood;uniform sampler2D uN,uMap,uHgt,uCl;uniform vec4 uSeed,uPat;float wt,eyG,cl_,bd_,wF,dSk,dHr,dCl;vec3 sss,hT,hN;
  vec2 flat_(vec3 p){vec3 w=abs(vBN);return w.y>max(w.x,w.z)*1.15?p.xz:w.x<w.z?p.xy:p.zy;}
  vec4 tri(vec3 p,float s){return texture2D(uN,flat_(p)*s+uSeed.xy);}
  // printed and woven patterns, laid along the body and along each sleeve
@@ -56,7 +57,10 @@ const COL=`
  float bl=dd*(1.-red)*smoothstep(.52,.7,A.a*(.4+.6*smoothstep(.4,1.35,vBP.y)))*uMess*(isE?0.:1.);col=mix(col,vec3(.075,.0035,.003),bl*.88);wt=max(wt,bl*.8);
  // wet through: cloth and hair go dark, skin only a touch
  col*=1.-wF*(isC?.44:isH?.42:isS?.07:.16);
- float ck=smoothstep(.8,.97,B.g)*uIce,fz=max(uIce,uFrost*smoothstep(.42,.85,A.b*.62+max(0.,vBN.y)*.45+B.r*.22)*(isE?0.:1.));{float th=smoothstep(.35,.80,A.b),up_=clamp(vBN.y*.6+.4,0.,1.);vec3 dp=mix(vec3(.018,.10,.21),vec3(.12,.36,.52),th);dp=mix(dp,col*vec3(.45,.75,1.)+vec3(.01,.05,.09),.38);vec3 fw=vec3(.66,.84,.94);float fro=smoothstep(.50,.92,B.r*.55+up_*.45+A.b*.25);vec3 ic=mix(dp,fw,fro*.62)+ck*vec3(.30,.42,.48);col=mix(col,ic,fz*.95);}diffuseColor.rgb=col;
+ float ck=smoothstep(.8,.97,B.g)*uIce,fz=max(uIce,uFrost*smoothstep(.42,.85,A.b*.62+max(0.,vBN.y)*.45+B.r*.22)*(isE?0.:1.));{float th=smoothstep(.35,.80,A.b),up_=clamp(vBN.y*.6+.4,0.,1.);vec3 dp=mix(vec3(.018,.10,.21),vec3(.12,.36,.52),th);dp=mix(dp,col*vec3(.45,.75,1.)+vec3(.01,.05,.09),.38);vec3 fw=vec3(.66,.84,.94);float fro=smoothstep(.50,.92,B.r*.55+up_*.45+A.b*.25);vec3 ic=mix(dp,fw,fro*.62)+ck*vec3(.30,.42,.48);
+  // held by the earth: bark in long ridges, moss on whatever faces up, sap showing in the cracks
+  if(uWood>.5){vec4 R=texture2D(uN,vec2(atan(vBP.x,-vBP.z)*1.1+uSeed.x,vBP.y*.55));float rd=smoothstep(.30,.78,R.r*.6+R.b*.5);vec3 bk=mix(vec3(.030,.018,.010),vec3(.20,.125,.070),rd);bk=mix(bk,vec3(.10,.19,.035)*(.6+.8*B.r),smoothstep(.42,.72,A.b*.55+up_*.42)*.85);ic=bk+ck*vec3(.30,.36,.05);}
+  col=mix(col,ic,fz*.95);}diffuseColor.rgb=col;
  dSk=isS?(1.-fz)*(1.-.7*max(red,bl)):0.;dHr=isH?1.-fz:0.;dCl=isC?(1.-fz)*(1.-wF*.8):0.;`;
 const NRM=`
  {vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition);vec2 d1=dFdx(vMU),d2=dFdy(vMU);if(isH||vSl<.5&&vAux.y>.04&&vAux.y<.08)normal*=faceDirection;vec2 sl=texture2D(uHgt,vMU).ra*2.-1.;float e0=B.r*.16*(1.-uLive*.5)+cl_*(isC?.10-.03*uLive:.10-.07*uLive*(1.-.6*nr_))*(1.+.7*nr_),dw=uFine>1.5?(1.-smoothstep(3.,9.,zv)):0.;
@@ -79,7 +83,7 @@ const LIT=`
  #define RE_Direct RE_Man`;
 const EMI=`
  float nv_=min(1.,abs(dot(normal,normalize(vViewPosition)))),fr=pow(1.-nv_,3.),sky=clamp(dot(normal,up3)*.6+.4,0.,1.);
- totalEmissiveRadiance+=uGlow*(eyG*.8+vAux.z*vAux.z)*(1.-uIce*.7)+diffuseColor.rgb*sss*(.30+fr*(uFine>1.5?2.3:1.4))*(1.-uIce)+diffuseColor.rgb*uFill*(.35+.65*clamp(dot(normal,normalize(vec3(-.35,.55,.75)))*.6+.4,0.,1.))+uRim*fr*(1.-uIce)*(.3+.7*clamp(normal.y+.5,0.,1.))*(isE?0.:isH?.16:.55)+vec3(.16,.52,.95)*uIce*(fr*1.15+ck*.30+.05)+uHit*vec3(.95,.36,.22)*(.04+.60*fr);
+ totalEmissiveRadiance+=uGlow*(eyG*.8+vAux.z*vAux.z)*(1.-uIce*.7)+diffuseColor.rgb*sss*(.30+fr*(uFine>1.5?2.3:1.4))*(1.-uIce)+diffuseColor.rgb*uFill*(.35+.65*clamp(dot(normal,normalize(vec3(-.35,.55,.75)))*.6+.4,0.,1.))+uRim*fr*(1.-uIce)*(.3+.7*clamp(normal.y+.5,0.,1.))*(isE?0.:isH?.16:.55)+mix(vec3(.16,.52,.95),vec3(.30,.46,.08)*.6,uWood)*uIce*(fr*1.15+ck*.30+.05)+uHit*vec3(.95,.36,.22)*(.04+.60*fr);
  // a thin edge of sky along the top of everyone, so nobody melts into the street behind them; and just enough light to read a face by
  totalEmissiveRadiance+=vec3(.105,.15,.235)*(uFine>1.5?1.9:1.)*fr*sky*(1.-uIce)*(isE?0.:isH?.35:1.+wF*.9);
  if(isS||isE)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.115,.105,.10)*(1.-uIce)*nv_;
@@ -89,12 +93,12 @@ const EMI=`
 // gets its own tint, its own extra stains, wet blood, ice, and light that shines a little way into the skin
 export function manMat(k,o={}){const C=(c,n=1)=>({value:new T.Color(c).multiplyScalar(n)}),t=k?skinTex(k):null,u={uMap:{value:t?.map||null},uHgt:{value:t?.hgt||null},uTone:C(o.tone||'#fff'),uCoat:C(o.cloth||'#fff'),uLeg:C(o.leg||o.cloth||'#fff'),uHair:C(o.hair||'#fff'),uGlow:C(o.glow||'#c8ff5a',o.gk??1.5),uPlain:{value:o.plain||0},uIce:{value:0},uHit:{value:0},uN:{value:grimeTex()},uCl:{value:closeTex()},uRim:o.rim?C(o.rim,o.rk||.8):RIM,uSeed:{value:new T.Vector4(...(o.seed||[0,0,0,0]))},uOff:{value:new T.Vector3()},uMess:{value:o.mess??1},uFrost:{value:o.frost||0},
   // pattern: x kind (1 hoops, 2 plaid, 3 yoke and sleeves, 4 pinstripe), y how fine, z where a yoke starts, w how strong
-  uPat:{value:new T.Vector4(...(o.pat||[0,1,0,0]))},uPatC:C(o.patC||'#fff'),uLive:{value:o.live||0},uFill:C(o.fill||'#000',o.fk||0),uRel:{value:o.rel??1},uCrn:{value:crown(k)},uWet:WET,uFine:FINE};
+  uPat:{value:new T.Vector4(...(o.pat||[0,1,0,0]))},uPatC:C(o.patC||'#fff'),uLive:{value:o.live||0},uFill:C(o.fill||'#000',o.fk||0),uRel:{value:o.rel??1},uCrn:{value:crown(k)},uWet:WET,uFine:FINE,uWood:WOOD};
  const m=new T.MeshStandardMaterial({vertexColors:true,envMapIntensity:o.env||.9,side:T.DoubleSide,alphaTest:.45,alphaToCoverage:true});m.userData.u=u;m.customProgramCacheKey=()=>'man';
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aux;uniform vec3 uOff;varying vec4 vAux;flat varying float vSl,vLo;varying vec3 vBP,vBN;varying vec2 vMU;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAux=aux;vSl=floor(aux.w*4.+.45);vLo=step(.2,aux.w*4.-vSl);vBP=position+uOff;vBN=normal;vMU=uv;');
  const put=(a,b)=>{if(s.fragmentShader.includes(a))s.fragmentShader=s.fragmentShader.replace(a,()=>b);else console.warn('skin: missing',a)};
  put('#include <common>','#include <common>\n'+HEAD+'\nfloat w_side(vec3 n){return abs(n.y);}');put('#include <lights_physical_pars_fragment>','#include <lights_physical_pars_fragment>\n'+LIT);put('#include <color_fragment>','#include <color_fragment>\n'+COL);
- put('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(vAux.x+(B.r-.5)*.16-(isS?.10*cl_*uLive:0.),mix(.30,.20,step(1.5,uFine)),wt),.14+B.r*.2,uIce);roughnessFactor=clamp(mix(roughnessFactor,isC?.52:isH?.36:isS?.27:.20,wF*.75)-bd_*.2,.08,1.);if(isH)roughnessFactor=max(roughnessFactor,.55);');
+ put('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(vAux.x+(B.r-.5)*.16-(isS?.10*cl_*uLive:0.),mix(.30,.20,step(1.5,uFine)),wt),mix(.14+B.r*.2,.85,uWood),uIce);roughnessFactor=clamp(mix(roughnessFactor,isC?.52:isH?.36:isS?.27:.20,wF*.75)-bd_*.2,.08,1.);if(isH)roughnessFactor=max(roughnessFactor,.55);');
  put('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n if(isH){material.specularColorBlended*=.35;material.specularColor*=.35;material.specularF90=.30;}');
  put('#include <metalnessmap_fragment>','float metalnessFactor=(isH?0.:vAux.y)*(1.-uIce)*(1.-wt*.6);');put('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+NRM);put('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+EMI)};return m}
 

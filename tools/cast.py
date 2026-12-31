@@ -68,6 +68,12 @@ def tacglove(c,h,P,N,ao,L,K,o):
   g=on*K.sm(.40,.50,sd)*K.sm(.0060,.0076,jd)*(S<tot-.030)*(S>.012)*(~thumb);rib=(np.sin(S*2*np.pi/.0056)>.62);col=K.mix(col,K.hx('#1d2022')*(.85+.5*n1)[:,None],g);H=np.where(g>.5,.86-.22*rib,H);e=np.exp(-((g-.5)/.32)**2)*(g>.02);col=col*(1-.45*e)[:,None]
   tp=on*K.sm(.0245,.0225,tot-S)*K.sm(.62,.40,sd);col=K.mix(col,lea*1.30,tp);H=np.where(tp>.5,.60+(n2-.5)*.18,H);q=np.exp(-((tot-S-.0238)/.0009)**2)*on;col=col*(1-.6*q)[:,None];H=H-.25*q
   ed=K.sm(.60,.84,K.fbm(P,46,4,0,53))*(1-.5*w);col=K.mix(col,col*1.7+.012,ed*.45);dt=K.sm(.55,.80,K.fbm(P,24,4,0,54));col=K.mix(col,col*.6+np.array([.075,.062,.045],np.float32)*.6,dt*.45);col=col*(.45+.55*ao)[:,None];return col.astype(np.float32).clip(0,1),H.astype(np.float32)
+def rowansuit(c,h,P,N,L,K):
+  """a close crimson bodice and sleeves, baked pale and dyed in the game, over brown riding leggings"""
+  J=L['J'];lo=L['low_']>.5;y=P[:,1];x=P[:,0];n=K.fbm(P,30,4,0,281);n2=K.fbm(P,250,2,0,282);tw=np.sin(x*2400+y*2400)*.5+.5;ax=np.abs(x);arm=ax>abs(J['shL'][0])+.01
+  # folds drawn toward the crossing of the wrap
+  k=np.arctan2(y-J['spine'][1]-.02,ax+.05);fo=K.fbm(np.stack([k*7,np.hypot(ax,y-J['spine'][1])*3,P[:,2]*4],1),1.,3,0,283);fa=K.fbm(P,(20,46,20),3,1,284);b=np.where(arm,.50*(.80+.34*n)*(1-.20*K.sm(.70,.95,fa)),.50*(.66+.60*fo))*(.95+.08*tw)*(.92+.16*n2);H=np.where(arm,.5+(fa-.6)*.35,.5+(fo-.5)*.55)+.03*(tw-.5)
+  kn=np.minimum(np.linalg.norm((P-J['knL'])*[1,.62,1],axis=1),np.linalg.norm((P-J['knR'])*[1,.62,1],axis=1));p_=K.sm(.106,.102,kn);q=K.hx('#3b2a1e')*((.72+.50*n)*(.93+.12*n2)*(1-.22*p_))[:,None];e=np.exp(-((kn-.104)/.0016)**2);q=q*(1-.5*e)[:,None];se=np.exp(-((P[:,2]-J['knL'][2]-.004)/.0022)**2)*(ax>.10);q=q*(1-.45*se)[:,None];hb=.45+(K.fbm(P,(16,30,16),3,1,285)-.6)*.4+.12*p_-.2*e-.2*se;return np.where(lo[:,None],q,np.repeat(b[:,None],3,1)).astype(np.float32),np.where(lo,hb,H).astype(np.float32)
 JEANS=dict(mul=(1,1,1));BLK=plain('#23252a',2.0);HL='*'
 def parka(c,h,P,N,L,K):
   """the living wear their own colours: baked as pale cloth, and tinted in the game"""
@@ -107,6 +113,11 @@ CAST={
 # people with somewhere to be: no wounds, no costume, tinted in the game (src/story.js)
 CAST['cvA']=dict(dead=0,age=.50,mus=.48,wt=.44,ht=.57,t={'~eyebrows-#-inner-up':.35,'*eyes/eye-bag-incr':.35,'chin/chin-width-incr':.25},skin='young_caucasian_male',wear=[dict(n='male_casualsuit05',paint=parka,rough=.80),dict(n='shoes03',mul=(.8,.75,.7))],hair='short02',scalp=.35,hairline=0,brow='eyebrow004',eyes='brown_eye.png',curl=LOOSE,seed=127,hemkeep=.04,ragged=0,hairc='#d8d4cc',hairg=2.6,browc='#5a463a',stubble=(.30,.23,.18),sz=dict(head=(430,560)),extra=[G.tousle(420,.042,21,lie=.22)],near=11500,far=2200)
 CAST['cvB']=dict(dead=0,g=0,age=.46,mus=.42,wt=.40,ht=.53,t={'~eyebrows-#-inner-up':.35,'*cheek/cheek-bones-incr':.25},skin='young_caucasian_female',wear=[dict(n='male_casualsuit02',paint=softshell,rough=.70,hold=.07,extra=.040),dict(n='shoes03',mul=(.8,.75,.7))],hair='ponytail01',scalp=.25,hairline=0,brow='eyebrow009',lash='eyelashes02',eyes='brown_eye.png',curl=LOOSE,seed=131,hemkeep=.04,ragged=0,hairc='#d8d4cc',hairg=2.6,browc='#7a6450',tone=(1.02,.96,.93),sz=dict(head=(430,560)),near=11500,far=2200)
+
+# Rowan: the other one who stopped walking past
+CAST['rowan']=dict(dead=0,g=0,age=.53,mus=.62,wt=.44,ht=.60,ideal=.75,t={'~mouth-corner-puller':.28,'~eyebrows-#-up':.24,'*cheek/cheek-bones-incr':.40,'head/head-oval':.60,'head/head-fat-decr':.35,'*cheek/cheek-volume-decr':.25,'head/head-invertedtriangular':.35,'chin/chin-width-decr':.80,'chin/chin-jaw-drop-decr':.25,'nose/nose-scale-horiz-decr':.65,'nose/nose-point-width-decr':.55,'nose/nose-nostrils-width-decr':.30,'nose/nose-width3-decr':.30,'*eyes/eye-scale-incr':.60,'mouth/mouth-upperlip-volume-incr':.60,'mouth/mouth-lowerlip-volume-incr':.50,'asym/asym-brown-1-l':.12,'asym/asym-mouth-1-l':.10,'*armslegs/upperarm-shoulder-muscle-incr':.20,'*armslegs/upperleg-muscle-incr':.30},skin='young_caucasian_female',atlas=2048,hsize=2048,q=86,near=50000,far=0,rays=48,
+  wear=[dict(n='male_casualsuit02',puff=.001,extra=.026,hold=.10,tuck=.225,lowtop=1.42,paint=rowansuit,lowslot=0,rough=.74,size=(430,430)),dict(n='shoes03',size=(50,50))],hairline=0,brow='eyebrow009',lash='eyelashes02',eyes='green_eye.png',curl=[.55,1.05,1.1,1.1,1.1],seed=151,hemkeep=.018,ragged=0,hairc='#ffffff',hairg=2.9,browc='#7a4528',softbrow=.80,blush=.25,scalp=.80,lived=.30,lip=.80,tone=(1.03,.97,.94),lodw=dict(cloth=2.0,lock=1.25),eyesz=(120,120),iris2=('#2c3a35','#80958a','#8f8a66'),glove=lambda *a:glove(*a),sz=dict(head=(400,540),hand=(240,120),torso=(70,70)),
+  extra=[G._sleeves(.30),G.wrapbands(),G.skirt(),G.goldbelt(),G.boots('#2e2017',top=.26),G.goldcuff(),G.wrist('#2b2018'),G.armring(at=.30),G.mantle(),G.bib(),G.brows(330,12,(330,120),.046,.78,.12,'#8a5232'),G.crownhair(),G.waves(),G.plaits()])
 
 # what you see of yourself in first person
 _OLD=dict(
