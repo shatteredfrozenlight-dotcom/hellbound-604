@@ -654,8 +654,8 @@ def tresses(seed=14,long=320,fill=250,edge_=330):
     for k in range(len(gy)-2,-1,-1):zb[:,k]=np.maximum(zb[:,k],zb[:,k+1]-(gy[1]-gy[0])*.10)# it falls clear of the waist
     zb=Gf(zb,(1.6,1.5));Zb=Rg((gx,gy),zb,bounds_error=False,fill_value=None);back=lambda x,y:Zb(np.stack([np.clip(x,-.17,.17),np.clip(y,gy[0],gy[-1])],1))
     def flow(p,s,x0,lay):
-      y=hi(p);b=bk(p);h=hang(p)*sm(zc-.01,zc+.03,p[:,2]);z=p[:,2]-E[2];sg=np.tanh((p[:,0]-pt*np.clip(1-z/.10,0,1))/.014);up=np.clip(1-s/.045,0,1)*sm(.045,.0,z)
-      f=np.stack([sg*(.30*y*(1-b)+.06)-.5*p[:,0]/.08*b*(1-y),.20*(1-b)*y+.95*up-.50*(1-y)*sm(.01,.05,z)-1.7*b,1.0-.95*b],1);zt=back(p[:,0],p[:,1]-.035)+.008+.034*lay;dn=np.stack([((x0-p[:,0])*6.).clip(-.6,.6),-1.+0*y,((zt-p[:,2])*16*sm(ys+.24,ys+.12,p[:,1])).clip(-.35,.95)],1);return u_(u_(f)*(1-h)[:,None]+dn*h[:,None])
+      y=hi(p);b=bk(p);h=hang(p)*sm(zc-.01,zc+.03,p[:,2]);z=p[:,2]-E[2];sg=np.tanh((p[:,0]-pt*np.clip(1-z/.10,0,1))/.024);up=np.clip(1-s/.045,0,1)*sm(.045,.0,z)
+      f=np.stack([sg*(.25*y*(1-b)+.06)-.5*p[:,0]/.08*b*(1-y),.20*(1-b)*y+.95*up-.50*(1-y)*sm(.01,.05,z)-1.7*b,1.0-.95*b],1);zt=back(p[:,0],p[:,1]-.035)+.008+.034*lay;dn=np.stack([((x0-p[:,0])*6.).clip(-.6,.6),-1.+0*y,((zt-p[:,2])*16*sm(ys+.24,ys+.12,p[:,1])).clip(-.35,.95)],1);return u_(u_(f)*(1-h)[:,None]+dn*h[:,None])
     def walk(r,o,L,lay,m,sub,lift=1.):
       """comb each line over the head, held at the height the hairdo has there, and let it hang once it is past the neck"""
       M=(m-1)*sub;p=r-o*.003;d=None;Q=[p];x0=(np.argsort(np.argsort(r[:,0]))/len(r)*2-1)*.110+rng.normal(0,.007,len(r))
@@ -665,20 +665,20 @@ def tresses(seed=14,long=320,fill=250,edge_=330):
       return np.stack(Q[::sub],1)
     def curl(Q,L,amp,lam,grp,pull,start=.10):
       """gather lines into locks that wave together and draw in toward their ends"""
-      n,m=Q.shape[:2];c=Q[:,m//2];G=rng.choice(n,grp,replace=False);i=cKDTree(c[G]).query(c)[1];T=np.linspace(0,1,m)[None,:,None];s=T*L[:,None,None];k=pull*sm(.30,1.,T);Q=Q*(1-k)+(Q[G[i]]+(Q[:,:1]-Q[G[i]][:,:1])*.12)*k;t=u_(np.gradient(Q,axis=1));out=u_(Q-np.array([0,0,zc])*[1,0,1]-Q*[0,1,0]);sv=u_(np.cross(t,out));ph=(c[G,0]*9+rng.normal(0,.45,grp))[i][:,None,None]+rng.normal(0,.28,n)[:,None,None];l=(lam*rng.uniform(.94,1.07,grp))[i][:,None,None];a=amp*(sm(start,start+.22,s) if start<.09 else .12+.88*sm(E[1]+.015,E[1]-.105,Q[:,:,1:2]));w=(E[1]-Q[:,:,1:2])/l*2*np.pi+ph;return Q+sv*a*np.sin(w)+out*a*.75*np.cos(w)
+      n,m=Q.shape[:2];c=Q[:,m//2];G=rng.choice(n,grp,replace=False);i=cKDTree(c[G]).query(c)[1];T=np.linspace(0,1,m)[None,:,None];s=T*L[:,None,None];k=pull*sm(.30,1.,T);Q=Q*(1-k)+(Q[G[i]]+(Q[:,:1]-Q[G[i]][:,:1])*.12)*k;t=u_(np.gradient(Q,axis=1));out=u_(Q-np.array([0,0,zc])*[1,0,1]-Q*[0,1,0]);sv=u_(np.cross(t,out));ph=(c[G,0]*9+rng.normal(0,.45,grp))[i][:,None,None]+rng.normal(0,.28,n)[:,None,None];l=(lam*rng.uniform(.94,1.07,grp))[i][:,None,None];a=amp*(sm(start,start+.22,s) if start<.09 else .12+.88*sm(E[1]+.015,E[1]-.105,Q[:,:,1:2]));w=(E[1]-Q[:,:,1:2])/l*2*np.pi+ph;return Q+sv*a*np.sin(w)+out*a*.40*np.cos(w)
     def clear(Q,off,it=3,D=D):
       sh=Q.shape
       for _ in range(it):p=Q.reshape(-1,3);d=D(p);Q=(p+grad(D,p)*np.clip(off.reshape(-1)-d,0,.014)[:,None]).reshape(sh)
       return Q
     def norm(Q):
-      p=Q.reshape(-1,3);a=hang(p)[:,None];o=u_(np.stack([p[:,0],0*p[:,0]+.02,p[:,2]-zc+.02],1));g=u_(p-[0,E[1]+.015,zc]);n=u_(g*(1-a)+o*a).reshape(Q.shape);t=u_(np.gradient(Q,axis=1));return u_(n-t*(n*t).sum(2,keepdims=True)*.85)
+      p=Q.reshape(-1,3);a=hang(p)[:,None];o=u_(np.stack([p[:,0],0*p[:,0]+.02,p[:,2]-zc+.02],1));g=u_(p-[0,E[1]+.015,zc]);n=u_(g*(1-a)+o*a).reshape(Q.shape);t=u_(np.gradient(Q,axis=1));return u_(n-t*(n*t).sum(2,keepdims=True)*.5)
     def tone(Q,L,lay,k=1.):
-      n,m=Q.shape[:2];s=Q[:,:,1];e=sm(E[1]+.085,ys-.12,s)[:,:,None];b=(rng.normal(1,.035,n)[:,None]*(.84+.16*lay[:,None]))[:,:,None]*k;g=(rng.random(n)<.25)[:,None,None]*.22;w=np.clip(e+g,0,1);return b*(np.array([.74,.61,.52])*(1-w)+np.array([.98,.98,.98])*w)
+      n,m=Q.shape[:2];s=Q[:,:,1];e=sm(E[1]+.085,ys-.12,s)[:,:,None];b=(rng.normal(1,.035,n)[:,None]*(.84+.16*lay[:,None]))[:,:,None]*k;g=(rng.random(n)<.25)[:,None,None]*.22;w=np.clip(e+g,0,1);return b*(np.array([.80,.68,.59])*(1-w)+np.array([.98,.98,.98])*w)
     hw=lambda w,m,tp=.55,st=.55:w[:,None]*(st+(1-st)*sm(0,.12,np.linspace(0,1,m)))[None]*(1-tp*np.linspace(0,1,m)**2.2)[None];Wt=lambda P:_hairW(P,E,J,1);out=[]
     # the length of it: from the brow and the crown to the middle of the back
     r,o=_roots(hp,on(.009,1),long,rng,lambda c:.5+1.1*np.clip((c[:,1]-E[1]-.02)/.06,0,1)+.8*(c[:,2]>zc)+1.3*sm(.03,.0,edge(c))*(c[:,2]-E[2]<.06));lay=rng.random(long);y0=np.clip(r[:,1]-E[1],-.05,.1);L=(.50+1.1*y0+.55*np.clip(zc-r[:,2],0,1))*rng.uniform(.80,1.10,long);fw=lambda r:np.clip(.62*sm(E[2]+.17,E[2]+.02,r[:,2])+.38*sm(E[1]-.03,E[1]+.09,r[:,1]),0,1);lay=np.clip(.80*fw(r)+.20*lay,0,1);m=17;Q=walk(r,o,L,lay,m,4);Q=curl(Q,L,.0185,.160,54,.52,.1);Q=clear(Q,np.where(np.arange(m)<1,-.01,np.minimum(.004+.010*lay[:,None],.02))*np.ones((long,m)));out.append(_ribbons('mane',Q,norm(Q),hw(rng.uniform(.0105,.0150,long),m),np.zeros(long),tone(Q,L,lay),Wt,(520,520)))
     # shorter pieces that thicken the crown and close the partings
-    r,o=_roots(hp,on(.007,1),fill,rng,lambda c:.8+1.4*sm(.035,.01,edge(c))*(c[:,2]-E[2]<.05)+.8*np.clip((c[:,1]-E[1]-.02)/.06,0,1));lay=np.clip(.6*fw(r)+.1*rng.random(fill),0,.6);L=rng.uniform(.10,.19,fill);m=6;Q=walk(r,o,L,lay,m,5);Q=curl(Q,L,.0035,.10,70,.25,.03);out.append(_ribbons('crown',Q,norm(Q),hw(rng.uniform(.0095,.0135,fill),m,.4),rng.random(fill)<.25,tone(Q,L+.06,lay),Wt,(300,170),rag=.16,seed=33))
+    r,o=_roots(hp,on(.007,1),fill,rng,lambda c:.8+1.4*sm(.035,.01,edge(c))*(c[:,2]-E[2]<.05)+.8*np.clip((c[:,1]-E[1]-.02)/.06,0,1)-.79*((c[:,2]>zc)&(c[:,1]<E[1]+.055)));lay=np.clip(.35*fw(r)+.08*rng.random(fill),0,.4);L=rng.uniform(.08,.15,fill)*(1-.45*bk(r));m=6;Q=walk(r,o,L,lay,m,5);Q=curl(Q,L,.0035,.10,70,.25,.03);out.append(_ribbons('crown',Q,norm(Q),hw(rng.uniform(.0095,.0135,fill),m,.4),rng.random(fill)<.25,tone(Q,L+.06,lay),Wt,(300,170),rag=.16,seed=33))
     # where it starts: fine short hairs, thinning out over the skin
     r,o=_roots(hp,lambda c:on(-.0045,.015)(c)*((c[:,2]-E[2])<.075),edge_,rng);lay=rng.random(edge_)*.6;L=rng.uniform(.026,.066,edge_)*(1-.35*sm(.004,-.003,edge(r)));m=4;Q=walk(r,o,L,lay,m,4,.75);out.append(_ribbons('hairline',Q,norm(Q),hw(rng.uniform(.0022,.0042,edge_),m,.5,.7),np.ones(edge_),tone(Q,L+.10,lay*.4+.6),Wt,(200,120),rag=.34,seed=35))
     # in front of the shoulders, and by the cheeks
