@@ -18,8 +18,8 @@ function reach(B,s,p,pole,k){const S=B['sh'+s],E=B['el'+s],l1=-E.position.y,l2=-
  IQ.setFromUnitVectors(I1.set(0,-l1-l2*Math.cos(th),-l2*Math.sin(th)).normalize(),t);const e=I2.set(0,-1,0).applyQuaternion(IQ);e.addScaledVector(t,-e.dot(t));const q=I3.copy(pole);q.addScaledVector(t,-q.dot(t));if(e.lengthSq()>1e-6&&q.lengthSq()>1e-6){e.normalize();q.normalize();IQ.premultiply(IR.setFromAxisAngle(t,Math.atan2(I1.crossVectors(e,q).dot(t),e.dot(q))))}
  S.quaternion.slerp(IQ,k);E.quaternion.slerp(IR.setFromAxisAngle(AX,th),k)}
 const ID=new T.Quaternion(),HA=new T.Quaternion(),PR=new T.Vector3(.55,-1,.25),PL=new T.Vector3(-.55,-1,.15),HT=new T.Vector3(),HQ=new T.Quaternion(),HW=new T.Quaternion(),HP=new T.Vector3(),BL=new T.Vector3(),YU=new T.Vector3(0,1,0);
-// Rowan's own cloth and light: sleeves are dyed apart from the bodice, and her fill light is warmer
-const rowanMat=load=>{const L=LOOKS.rowan;return manMat('rowan',{live:1,mess:0,gk:0,env:1.1,cloth:new T.Color(COATS[load.coat]||L.coat).multiplyScalar(1.9),leg:new T.Color(L.sleeve).multiplyScalar(1.9),hair:new T.Color(HAIRS[load.hair]||L.hair).multiplyScalar(1.0),tone:'#fbf0e6',fill:'#fff0e2',fk:.16,rim:AURAS[load.aura]||L.aura,rk:.26})};
+// Clair's own cloth and light: sleeves are dyed apart from the bodice, and her fill light is warmer
+const rowanMat=load=>{const L=LOOKS.rowan;return manMat('rowan',{live:1,mess:0,gk:0,env:1.1,cloth:new T.Color(COATS[load.coat]||L.coat).multiplyScalar(1.9),leg:new T.Color(L.sleeve).multiplyScalar(1.9),hair:new T.Color(HAIRS[load.hair]||L.hair).multiplyScalar(1.0),tone:'#fbf0e6',fill:'#fff0e2',fk:.16,rim:AURAS[load.aura]||L.aura,rk:.10})};
 export function hero(load){const ro=load.who=='rowan',who=ro?'rowan':'hero',aura=AURAS[load.aura]||(ro?LOOKS.rowan.aura:'#6cc8ff'),mat=ro?rowanMat(load):manMat('hero',{live:1,mess:0,gk:0,env:1.15,cloth:new T.Color(COATS[load.coat]||'#1b2026').multiplyScalar(1.9),hair:new T.Color(HAIRS[load.hair]||'#7d5a3c').multiplyScalar(.80),tone:'#f6f0e4',fill:'#fff1e6',fk:.16,rim:aura,rk:.26}),R=rig(who,mat),B=R.B;R.root.scale.setScalar(ro?LOOKS.rowan.scale:.918);
  const mel=weapon(load.melee,aura),hold=new T.Group();let gun=buildGun(load.gun,aura,load.gmod);hold.position.set(...(FIG[who].grip?.hR||[-.005,-.075,-.02]));B.hR.add(hold);hold.add(mel,gun);
  // with a gun in his hands the blade rides across his back: sheathed if it is a sword, hung as it is if it is not
@@ -279,5 +279,5 @@ export class ZPool{constructor(scene,cap){this.scene=scene;this.cap=cap;this.f={
  put(r){r.root.visible=false;r.B.hips.position.x=0;if(r.cut){for(const j of r.cut)r.B[j].scale.setScalar(1);for(const o of r.st)o.removeFromParent();r.cut=r.st=r.jet=null}this.f[r.k].push(r)}}
 
 
-// Rowan, standing in the street as one of the living (stand-in body until her own is ready). Same bones and same helpers as everybody else
+// Clair, standing in the street as one of the living (stand-in body until her own is ready). Same bones and same helpers as everybody else
 export function rowanNpc(){const L=LOOKS.rowan,R=rig('rowan',rowanMat({coat:'',hair:'',aura:''}));R.root.scale.setScalar(L.scale);R.near=R.far=R.mesh.geometry;R.lod=()=>{};R.sc=L.scale;R.worn=[];R.rowan=1;return R}

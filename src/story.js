@@ -11,19 +11,19 @@ import {soft,strap} from './wardrobe.js';
 const PI=Math.PI,hyp=Math.hypot,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),r1=v=>Math.round(v*10)/10,angD=(a,b)=>{let d=(b-a)%(2*PI);return d>PI?d-2*PI:d<-PI?d+2*PI:d};
 const num=(v,a=-1e5,b=1e5)=>{v=typeof v=='number'?v:0;return v>=a&&v<=b?v:v>b?b:a>0?a:v<a?a:0};
 // ---------- who is on the radio. June sent ambulances, Tess carries things, Walt drives the train, Danny used to work for the other side
-const WHO={J:['June','#ffd79a'],T:['Tess','#a5ecb4'],W:['Walt','#b3cbff'],D:['Danny','#f0b7cf'],Y:['You','#bfe8ff'],L:['The streamer','#ff9ccd'],M:['The man','#e9e4d8'],C:['Somebody','#e9e4d8'],X:['Radio','#aab7c2'],R:['Rowan','#f2a56b']};
+const WHO={J:['June','#ffd79a'],T:['Tess','#a5ecb4'],W:['Walt','#b3cbff'],D:['Danny','#f0b7cf'],Y:['You','#bfe8ff'],L:['The streamer','#ff9ccd'],M:['The man','#e9e4d8'],C:['Somebody','#e9e4d8'],X:['Radio','#aab7c2'],R:['Clair','#f2a56b']};
 // who stands in the street, and who plays them: body, number (it decides how they fidget), size, clothes, hair, jacket, what they carry
 // who is who: body, number, size, [coat, trousers, hair], what they carry, what is on their head
 const CAST_={tess:['cvB',9,.9,['#2c8f7c','#2b3242','#5d4433'],'bag'],june:['cvB',12,1,['#3a5688','#3c4048','#c9ccd4']],danny:['cvA',5,1,['#8a5a36','#3a4252','#6b5140'],0,'cap'],live:['iA',8,1],s1:['cvB',21,1,['#a8433a','#d0b890','#a05a3a'],'shop'],s2:['cvA',13,1.02,['#5a78a8','#8a8474','#3a3430'],'shop'],man:['cvA',16,1,['#6f7580','#3a3d44','#8a8a88']],w1:['cvB',24,1,['#9a8f7c','#33363c','#40302a'],0,'toque'],w2:['cvA',17,1,['#3a4048','#4a5870','#55504a'],0,'toque'],walt:['cvA',4,1.01,['#2a3a5e','#30343c','#b9bcc2'],0,'cap'],rowan:['rowan',4,1],bear:['bear',2,.918]};
-// Played as Rowan, the story is told from her side: her lines are yours, his are the Bear's, and he stands wherever she would have stood
+// Played as Clair, the story is told from her side: her lines are yours, his are the Bear's, and he stands wherever she would have stood
 const HER={Y:['Bear','#bfe8ff'],R:['You','#f2a56b']},SIDE={};
-const side=o=>SIDE[o]??=o.replace("Rowan's garden",'your garden').replace('Find Rowan','Find the Bear').replace('Listen to her','Tell him').replace('Rowan','the Bear');
+const side=o=>SIDE[o]??=o.replace("Clair's garden",'your garden').replace('Find Clair','Find the Bear').replace('Listen to her','Tell him').replace('Clair','the Bear');
 const way=s=>{const p=s.trim().split(' ').map(q=>q.split(',').map(Number)),L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+hyp(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,L,n:L.at(-1)}};
 const VAN='4,100 -2,96 -16,94 -52,56 -60,48 -74,56 -100,86 -112,97 -128,112 -170,154 -190,174 ';// Hastings, Cambie, Dunsmuir: then, once he has seen you, the long way to the Granville strip
 const SEA='-232,-214 -276,-214 -304,-210 -316,-198 -330,-202 -366,-208 -396,-218 -440,-222 -476,-236 -518,-230 -532,-226 -576,-226 -598,-216 -626,-242 -672,-242 -688,-254 -744,-254 -772,-282 -788,-298';
 // ---------- the chapters. A step: k what kind, p where (0 downtown, 5 to 8 the other cities, 1 to 4 their bosses), x z, o the line on the screen,
 // in, mid and out what is said (mid: how far along, then who, then what), soft steps can wait for ever
-// a line may end in a number: 0 only while Kilo lives, 1 only once he is dead, 2 only if you have met Rowan (her own lines always need that)
+// a line may end in a number: 0 only while Kilo lives, 1 only once he is dead, 2 only if you have met Clair (her own lines always need that)
 // calm: nobody attacks, slow: walk, do not run, save: how far along she steps in and clears the street
 export const CH=[
 {t:'Enough',d:'Gastown, the first night. A radio nobody is answering.',s:[
@@ -63,14 +63,14 @@ export const CH=[
   mid:[[.8,'T','Okay, I can see the piles. They are sorted by height.']]},
  {k:'hold',p:0,x:-560,z:-345,r:10,T:38,n:7,ev:6,cast:['rowan'],apos:[[-572,-351]],pose:6,save:.5,o0:'Go to the square in Coal Harbour',o:'Hold the square',
   mid:[[.02,'T','Um. The piles are getting up.'],[.22,'J','That is far too many. Get out of there.'],[.33,'Y','Which way is out?'],[.48,'R','Duck.'],[.56,'R','You are standing in my pile.'],[.66,'Y','Who are you?'],[.72,'R','Busy. Left. Your other left.'],[.86,'R','You drop that shoulder before every swing. They are going to notice.']],
-  out:[['Y','You saved my life.'],['R','You were doing all right. You were just doing it in the middle of everything.'],['R','I am Rowan. The wolf is Ash. He does not bite. That is a lie, he bites constantly.'],['Y',"I'm..."],['R','The bear. I know. The whole park has heard you roaring at midnight. Some of us have work in the morning.']]},
- {k:'lead',p:0,x:-836,z:-496,cast:['rowan'],w:'-560,-345 -581,-381 -637,-437 -727,-483 -813,-495 -829,-494',prop:'garden',o0:'Meet Rowan in the square',o:'Keep up with Rowan',nm:'Rowan',ev:14,n:2,
+  out:[['Y','You saved my life.'],['R','You were doing all right. You were just doing it in the middle of everything.'],['R','I am Clair. The wolf is Ash. He does not bite. That is a lie, he bites constantly.'],['Y',"I'm..."],['R','The bear. I know. The whole park has heard you roaring at midnight. Some of us have work in the morning.']]},
+ {k:'lead',p:0,x:-836,z:-496,cast:['rowan'],w:'-560,-345 -581,-381 -637,-437 -727,-483 -813,-495 -829,-494',prop:'garden',o0:'Meet Clair in the square',o:'Keep up with Clair',nm:'Clair',ev:14,n:2,
   mid:[[.04,'R','Keep up, Bear. I have tomatoes to get back to.'],[.14,'Y','Tomatoes.'],[.18,'R','I was the gardener here. Stanley Park, eleven years. Nobody ever told me to stop.'],[.34,'R','Ash turned up the night they all got up. Sat down by my door and stayed. I do not know whose he was.'],[.46,'Y','Same. Mine is a bear.'],[.51,'R','I noticed. Subtle.'],[.62,'R','You know what a rowan tree is for? You plant one by the door and it keeps evil out.'],[.73,'Y','Does it work?'],[.77,'R','Look around.'],[.9,'R','Here we are. Mind the beds. Step on a seedling and I will feed you to him.']],
   out:[['R','Take a tomato. It is the last good thing in the city.'],['Y','...That is really good.'],['R','I know. Off you go, Bear. Save somebody.'],['T','Your voice went funny just now.'],['Y','No, it did not.'],['T','It is doing it again.'],['W','If I may. It is.']]}]},
 {t:'Free samples',d:'Richmond. The first one costs nothing. That is the trick of it.',deed:1,s:[
  {k:'ride',p:5,o:'Take the SkyTrain to Richmond',
   in:[['D','You want to know how it starts? It starts free. There is a market in Richmond, all lights and music.'],['D','A big fellow in sequins hands you a cup. He calls you darling. Nobody had called me anything in a year.'],['J','Then we close his stall.']],
-  out:[['W','Bridgeport. End of the line. I mean that several ways.'],['R','June gave me a radio. This is Rowan. Do I say over?'],['J','You can say whatever you like, honey.',2],['R','Over.']]},
+  out:[['W','Bridgeport. End of the line. I mean that several ways.'],['R','June gave me a radio. This is Clair. Do I say over?'],['J','You can say whatever you like, honey.',2],['R','Over.']]},
  {k:'smash',p:5,at:[[-962,2266.5],[-1008,2278],[-1052,2266.5]],prop:'stall',hp:240,n:4,ev:14,o:'Smash the free sample stalls',
   mid:[[.2,'D','Green cups. If it glows, it goes.'],[.6,'T','There is a sign that says ask about our loyalty card. For THAT.']],
   out:[['J','Good. Now the one in the sequins.']]},
@@ -95,10 +95,10 @@ export const CH=[
   mid:[[.1,'J','Tell them they do not need to queue for you.'],[.6,'W','I am at the platform with the doors open. It is against several rules.']],
   out:[['W','Two aboard. Both holding bags. Neither of them paid. Good for them.'],['J','Now let the rest of them out.']]},
  {k:'boss',p:2,o:'Close the Baron\'s mall',
-  out:[['D','The cold store is off. Everything he had down there is soup.'],['W','Eleven more on my train. One of them asked if I price match.'],['R','You went in alone.'],['Y','It worked.',2],['R','So does running across a highway. Once.'],['Y','I did not want you hurt.',2],['R','I did not ask you to choose that for me. I was keeping myself alive before you could hold that sword.'],['Y','Rowan.',2],['R','I am going to go and water something.']]}]},
+  out:[['D','The cold store is off. Everything he had down there is soup.'],['W','Eleven more on my train. One of them asked if I price match.'],['R','You went in alone.'],['Y','It worked.',2],['R','So does running across a highway. Once.'],['Y','I did not want you hurt.',2],['R','I did not ask you to choose that for me. I was keeping myself alive before you could hold that sword.'],['Y','Clair.',2],['R','I am going to go and water something.']]}]},
 {t:'Great content',d:'Somebody keeps telling Kilo where you are. He has a ring light.',s:[
  {k:'go',p:0,x:-240,z:-213,r:9,cast:['live'],apos:[[-233,-214]],pose:1,o:'Find the streamer on the seawall',
-  in:[['Y','Has Rowan said anything?',2],['T','She says to tell you she is not talking to you.',2],['T','Found out how Kilo always knows where you are. There is a guy. He livestreams it.'],['T','Forty thousand people watching you eat a sandwich. He is on the seawall right now, by the convention centre.'],['J','Nobody hurt him. He is an idiot, he is not dead.']]},
+  in:[['Y','Has Clair said anything?',2],['T','She says to tell you she is not talking to you.',2],['T','Found out how Kilo always knows where you are. There is a guy. He livestreams it.'],['T','Forty thousand people watching you eat a sandwich. He is on the seawall right now, by the convention centre.'],['J','Nobody hurt him. He is an idiot, he is not dead.']]},
  {k:'chase',p:0,w:SEA,u0:2,cast:['live'],o0:'Find the streamer on the seawall',o:'Catch the streamer',say:['Chat, he is still behind me!','Cardio stream! Drop a heart!','He has a SWORD, chat','Subscribe before I die!','I have a sponsor for these shoes!'],
   in:[['L','Oh no. Chat. It is him. It is HIM. We are doing a run!']],
   mid:[[.12,'T','He is going along the water. He never does cardio. You have got this.']],
@@ -117,16 +117,16 @@ export const CH=[
   mid:[[.12,'D','You found that truck. Unit 14. June told me.'],[.25,'D','The one they put in the back? That was me.'],[.42,'D','Two of them. One held my head. They used the last of it on me, and then they stood up and locked me in.'],[.6,'D','They were shouting at the dead to come this way. Away from the truck.'],[.78,'D','Somebody had called an ambulance. It was not for me. I have always wondered who.'],[.86,'Y','That was me.']],
   out:[['D','Oh.'],['D','Then thank you. I guess. For calling.'],['J','Danny. The milk.'],['D','I have it. It is oat.'],['R','Bear. Which street was it? Where you called from?'],['Y','Water Street.',2],['R','...Right.']]}]},
 {t:'Things that grow',d:'Behind Lost Lagoon. An apology, and some lettuce.',s:[
- {k:'go',p:0,x:-836,z:-496,r:9,cast:['rowan'],apos:[[-833.6,-498.2]],prop:'garden',o:"Go to Rowan's garden",
+ {k:'go',p:0,x:-836,z:-496,r:9,cast:['rowan'],apos:[[-833.6,-498.2]],prop:'garden',o:"Go to Clair's garden",
   in:[['J','Nobody has a job for you tonight. I checked twice.'],['T','She is at the garden. I am only saying where she is. I am not saying anything else.']],
   mid:[[.3,'W','A word of advice. I was married for thirty-one years. Say the thing first. Then say why.'],[.45,'Y','What if I say it wrong?'],[.5,'W','Oh, you will.']],
   out:[['Y','I was wrong.'],['R','That was quick. I had a whole speech.'],['Y','I should have waited for you.'],['R','You should have. I was scared, Bear. I do it loudly.'],['R','Hold this watering can. You can be sorry and useful.']]},
- {k:'hold',p:0,x:-836,z:-496,r:11,T:34,n:5,ev:7,cast:['rowan'],apos:[[-833.6,-498.2]],pose:6,prop:'garden',o0:"Go back to Rowan's garden",o:'Keep them off the lettuce',
+ {k:'hold',p:0,x:-836,z:-496,r:11,T:34,n:5,ev:7,cast:['rowan'],apos:[[-833.6,-498.2]],pose:6,prop:'garden',o0:"Go back to Clair's garden",o:'Keep them off the lettuce',
   mid:[[.03,'R','Of course. Of course they come now.'],[.3,'R','Not the beans! Anything but the beans!'],[.56,'Y','Behind you.'],[.62,'R','I know. I was saving that one for you.']],
   out:[['R','Eleven beds, and we lost one lettuce. The city did not do that well.'],['R','Walk with me. The light is going.']]},
- {k:'lead',p:0,calm:1,slow:1,cast:['rowan'],w:'-833,-497 -789,-489 -776,-489 -731,-488',o0:"Go back to Rowan's garden",o:'Walk with Rowan to the water',
+ {k:'lead',p:0,calm:1,slow:1,cast:['rowan'],w:'-833,-497 -789,-489 -776,-489 -731,-488',o0:"Go back to Clair's garden",o:'Walk with Clair to the water',
   mid:[[.06,'R','My mother named me after the tree. Keeps evil away. Then she met me at fifteen and wanted her money back.'],[.42,'Y','What did you do before? When it was quiet.'],[.6,'R','This. Exactly this. Nobody walked with me, though.']]},
- {k:'hold',p:0,x:-729,z:-488,r:7,T:50,calm:1,cast:['rowan'],apos:[[-727.6,-489]],pose:7,face:-1.9,o0:'Stand with Rowan by the water',o:'Stay a while',
+ {k:'hold',p:0,x:-729,z:-488,r:7,T:50,calm:1,cast:['rowan'],apos:[[-727.6,-489]],pose:7,face:-1.9,o0:'Stand with Clair by the water',o:'Stay a while',
   mid:[[.02,'R','That is the whole city, that dark bit over there. I used to think it was noisy.'],[.15,'Y','I used to know every face on my street.'],[.24,'R','What happened to them?'],[.31,'Y','I stopped looking.'],[.42,'R','Me too. Before any of this. That is the part I do not tell people.'],[.58,'R','You have dirt on your nose, Bear.'],[.66,'Y','Is it gone?'],[.71,'R','No. Leave it. It suits you.'],[.82,'R','You can hold my hand. I am not going to make a speech about it.']],
   out:[['T','Are you two on a date? You left the button down.'],['R','Go to bed, Tess.'],['T','The whole station is listening. Walt is crying.'],['W','It is the dust.']]}]},
 {t:"What's yours is ours",d:'Lowball drives it. Somebody very rich owns the building.',deed:[3,4],s:[
@@ -143,20 +143,20 @@ export const CH=[
   mid:[[.1,'W','I can see your light. Or a fire. I am heading for the light or the fire.'],[.55,'W','I have touched the dock. Gently. Twice.'],[.85,'W','She is in. Ladies and gentlemen, please mind the gap. It is the ocean.']],
   out:[['J','Forty-one people, and Walt wants a captain\'s hat.'],['J','Now go and see the landlord.']]},
  {k:'boss',p:4,o:'Evict Comrade Porkington',out:[['D','That is the stall, the shelf, the trucks and the rent.'],['J','He is cooking for nobody now. He will be angry.'],['Y','Good.'],['R','Eat something first. Be angry on a full stomach.']]}]},
-{t:'6:04',d:'Water Street, early. Something Rowan has not said.',s:[
- {k:'go',p:0,x:18,z:3,r:5.5,cast:['rowan'],apos:[[16.6,3.4]],prop:'tray',o:'Find Rowan on Water Street',
-  in:[['J','Rowan left before it was light. No radio. She took a tray of seedlings with her.'],['T','Ash is sitting on the corner of Water Street. He will not come when I call.'],['Y','I know that corner.']],
+{t:'6:04',d:'Water Street, early. Something Clair has not said.',s:[
+ {k:'go',p:0,x:18,z:3,r:5.5,cast:['rowan'],apos:[[16.6,3.4]],prop:'tray',o:'Find Clair on Water Street',
+  in:[['J','Clair left before it was light. No radio. She took a tray of seedlings with her.'],['T','Ash is sitting on the corner of Water Street. He will not come when I call.'],['Y','I know that corner.']],
   out:[['R','You found me. What time is it?'],['Y','Just gone six.'],['R','Four minutes past. It is always four minutes past here.']]},
- {k:'hold',p:0,x:18,z:3,r:6,T:62,calm:1,cast:['rowan'],apos:[[16.6,3.4]],prop:'tray',o0:'Go back to Rowan on Water Street',o:'Listen to her',
-  mid:[[.01,'R','I used to cut through here on delivery days. I had a tray of seedlings, just like that one.'],[.12,'R','One morning there was a man on this corner. Folded in half.'],[.21,'R','Everybody was walking around him. I had my hands full. That is what I told myself.'],[.31,'R','So I walked around him too. I said excuse me. To him, Bear. I said excuse me.'],[.45,'Y','What time was it?'],[.50,'R','6:04. The clock is right there.'],[.58,'Y','Same alarm. Same coffee. I was on the other side of him.'],[.68,'R','...You were there?'],[.75,'Y','I walked around him too, Ro.'],[.84,'R','All this time. I thought if you knew, you would look at me differently.'],[.94,'Y','I do. Not worse.']],
+ {k:'hold',p:0,x:18,z:3,r:6,T:62,calm:1,cast:['rowan'],apos:[[16.6,3.4]],prop:'tray',o0:'Go back to Clair on Water Street',o:'Listen to her',
+  mid:[[.01,'R','I used to cut through here on delivery days. I had a tray of seedlings, just like that one.'],[.12,'R','One morning there was a man on this corner. Folded in half.'],[.21,'R','Everybody was walking around him. I had my hands full. That is what I told myself.'],[.31,'R','So I walked around him too. I said excuse me. To him, Bear. I said excuse me.'],[.45,'Y','What time was it?'],[.50,'R','6:04. The clock is right there.'],[.58,'Y','Same alarm. Same coffee. I was on the other side of him.'],[.68,'R','...You were there?'],[.75,'Y','I walked around him too, Clair.'],[.84,'R','All this time. I thought if you knew, you would look at me differently.'],[.94,'Y','I do. Not worse.']],
   out:[['R','I come back and look for him. He is never here.',0],['Y','Then we look together.',0],['Y','He is alive. His name is Paul.',1],['R','I know. I have been bringing him soup. I could not tell him why.',1],['R','We both walked past.'],['Y','We both stopped.']]},
- {k:'hold',p:0,x:18,z:3,r:9,T:34,n:6,ev:7,cast:['rowan'],apos:[[16.6,3.4]],pose:6,prop:'tray',o0:'Go back to Rowan on Water Street',o:'Back to back',
+ {k:'hold',p:0,x:18,z:3,r:9,T:34,n:6,ev:7,cast:['rowan'],apos:[[16.6,3.4]],pose:6,prop:'tray',o0:'Go back to Clair on Water Street',o:'Back to back',
   mid:[[.03,'R','Here they come. Mind the seedlings.'],[.28,'R','Nobody walks around anybody today.'],[.56,'T','You two are really scary together. In a cute way.'],[.82,'R','You are still dropping that shoulder.']],
-  out:[['R','There is a planter on this corner nobody has touched in a year. These are for that.'],['Y','What are they?'],['R','Rowan trees. Obviously.'],['J','Are you two coming home?'],['R','In a minute, June. We are planting something.']]}]},
+  out:[['R','There is a planter on this corner nobody has touched in a year. These are for that.'],['Y','What are they?'],['R','Apple trees. They take five years. I am planning on us being here.'],['J','Are you two coming home?'],['R','In a minute, June. We are planting something.']]}]},
 {t:'Somebody came',d:'The docks, and then the walk home.',s:[
  {k:'lab',p:0,i:-1,soft:1,o:'Destroy the last Fold labs',in:[['D','Whatever labs he has left, take them. Do not leave him a stove.']],out:[['D','That is all of them. It smells different out already. It smells like rain.']]},
  {k:'level',soft:1,o:'',in:[['J','The dock gate only opens for somebody he thinks is worth it. So be worth it.'],['J','I have calls coming in all night. Take some. It is good for you, and it is better for them.']]},
- {k:'go',p:0,gate:1,r:10,soft:1,cast:['rowan'],apos:[[500.5,-101]],pose:6,o:"Go to Kilo's gate",out:[['R','This is my bit. I hold the gate. Nothing gets in behind you.'],['Y','Rowan.',2],['R','Say it after. Then you have to come back.']],
+ {k:'go',p:0,gate:1,r:10,soft:1,cast:['rowan'],apos:[[500.5,-101]],pose:6,o:"Go to Kilo's gate",out:[['R','This is my bit. I hold the gate. Nothing gets in behind you.'],['Y','Clair.',2],['R','Say it after. Then you have to come back.']],
   in:[['J','That is the gate.'],['T','If you die I get the sword.'],['W','Service to the docks is suspended. I will wait at the end of the line with the lights on.'],['D','He is not a genius, you know. He is a guy who found out people hurt, and put a price on it.'],['J','Come back. That is not dispatch talking.']]},
  {k:'boss',p:0,i:0,o:'Bring down Kilo',out:[['J','...Say something. Please say something.'],['Y','He is done.'],['R','Gate held. You took your time.'],['Y','I was going to say something.',2],['R','Not on the radio. Tess is listening.'],['T','I am SO listening.',2],['J','It is getting light. I forgot it did that.'],['J','Come home. Walk. You have earned a walk.']]},
  {k:'vigil',p:0,x:18,z:3,r:4.2,calm:1,cast:['man','danny','june','w1','w2','rowan'],o0:'Walk home to Water Street',o:'Stay with him',wait:1,
@@ -165,7 +165,7 @@ export const CH=[
 const N=CH.length,SHARE=s=>!s.soft&&!/ride|boss|lab|level/.test(s.k);
 for(const c of CH)for(const s of c.s){if(s.w)s.w=way(s.w);if(s.k=='boss')s.i??=s.p}
 // ---------- what is saved: chapters done, and the step reached in the one under way
-// v 2: Rowan came into the story, and three chapters with her. A save without v counts the old way, ten chapters: OLD says where each of them is now.
+// v 2: Clair came into the story, and three chapters with her. A save without v counts the old way, ten chapters: OLD says where each of them is now.
 // Steps inside a chapter did not move. e: the ending has been seen
 // KNOW: they have told each other about 6:04
 export const MET=3,KNOW=11;const OLD=[0,1,2,4,5,6,7,8,10,12];
@@ -311,7 +311,7 @@ export class Story{
  // ---------- from the menu
  again(i){if(!Number.isInteger(i)||i<0||i>=N||!this.c.go())return;const S=CH[i].s[0];this.drop();this.R.length=0;this.said=this.mk='';this.cardC=-1;this.gap=.6;this.play=i;const p=S.k=='ride'?0:S.p||0;if(this.c.home()!=p||this.c.here()!=p)this.c.ride(p);const f=S.at?S.at[0]:[S.x,S.z];if(S.x!=null||S.at)this.put(f[0],f[1],S.k=='smash'?46:40);this.c.fade()}
  pane(){const o=this.st,n=this.next(),L=CH.map((h,i)=>{const ok=o.d.includes(i),now=i==n||this.play==i;return ok||now?`<li class="${ok?'ok':'now'}"><i>${i+1}</i><b>${h.t}</b>${ok?`<button class="b" data-ch="${i}">Play again</button>`:''}<span>${ok&&!now?h.d:this.play==i?'Playing it again now.':h.d+(o.c==i&&o.s?` Step ${o.s+1} of ${h.s.length}.`:'')}</span></li>`:`<li class="hid"><i>${i+1}</i><b>Not yet</b></li>`});
-  return`<label class="ck"><input type="checkbox" id="sto" ${this.on()?'checked':''}> Follow the story</label><p>${n<0?'You have seen it through. The calls keep coming, and you keep answering.':'The pale marker is the next step. It waits for you as long as you like.'}</p><ul class="chs">${L.join('')}</ul>${this.hers?"<p>You are playing as Rowan, so you see the story from her side: her lines are yours, and the Bear is there where she would be.</p>":''}${n<0&&this.c.S.won?this.c.net.links.size?'<p>The last scene plays when you are on your own.</p>':`<button class="b" id="endgo">${o.e?'Watch the ending again':'Watch the ending'}</button>`:''}`}
+  return`<label class="ck"><input type="checkbox" id="sto" ${this.on()?'checked':''}> Follow the story</label><p>${n<0?'You have seen it through. The calls keep coming, and you keep answering.':'The pale marker is the next step. It waits for you as long as you like.'}</p><ul class="chs">${L.join('')}</ul>${this.hers?"<p>You are playing as Clair, so you see the story from her side: her lines are yours, and the Bear is there where she would be.</p>":''}${n<0&&this.c.S.won?this.c.net.links.size?'<p>The last scene plays when you are on your own.</p>':`<button class="b" id="endgo">${o.e?'Watch the ending again':'Watch the ending'}</button>`:''}`}
  // ---------- what the screen says
  // the way there: a station if it is another city, a gate if it is a boss
  trip(s){const{c}=this,h=c.here(),W=c.W3,arena=s.k=='boss'&&s.i>0,want=arena?4+s.i:s.p;if(h>0&&h<5)return null;if(h==want){if(!arena)return null;const g=W.CITY[s.i-1].gate;return{x:g[0],z:g[1],o:'Find '+c.BOSS[s.i].n}}const rg=h>4?h-4:0;let b=null,d=1e9;for(const t of W.STN)if(t.rg==rg){const q=hyp(t.px-c.P.x,t.pz-c.P.z);if(q<d){d=q;b=t}}return b&&{x:b.px,z:b.pz,o:want?'Take the SkyTrain to '+NAME[want]:'Take the SkyTrain downtown'}}

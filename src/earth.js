@@ -1,4 +1,4 @@
-// Rowan's element. Where he has ice she has living things: roots that break the street, leaves on a wind, bark that closes over the dead. Nothing here
+// Clair's element. Where he has ice she has living things: roots that break the street, leaves on a wind, bark that closes over the dead. Nothing here
 // changes damage or timing. It stands in for the ice in actors.js, call for call, whenever fx.el says that whoever is casting belongs to the earth.
 import * as T from 'three';
 import {isEarth} from './data.js';

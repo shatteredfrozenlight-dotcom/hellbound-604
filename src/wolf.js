@@ -1,4 +1,4 @@
-// Ash, Rowan's wolf: made and lit like the spirit bear (bear.js), sculpted in tools/wolf.py. Same handle, same moments: he comes up out of the ground
+// Ash, Clair's wolf: made and lit like the spirit bear (bear.js), sculpted in tools/wolf.py. Same handle, same moments: he comes up out of the ground
 // and howls, he springs at whatever is in front of her, and a small one of him runs at her side.
 import * as T from 'three';
 import W from './wolf.json';

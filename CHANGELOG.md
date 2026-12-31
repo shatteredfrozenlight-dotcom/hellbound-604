@@ -1,9 +1,13 @@
 # What's new
 
+## 0.36.1
+- **Her name is Clair now**, everywhere she is spoken to or about.
+- **Clair has a new face and figure**: softer features, arched brows, green eyes, the start of a smile, clear skin, brighter copper hair with a clean hairline, and an open neckline under her gold necklace.
+
 ## 0.36.0
-- **Rowan.** A gardener from Stanley Park with a sword, a wolf called Ash and no patience for nonsense. She comes into the story in chapter four. The story has three new chapters and she is on the radio in the rest.
+- **Clair.** A gardener from Stanley Park with a sword, a wolf called Ash and no patience for nonsense. She comes into the story in chapter four. The story has three new chapters and she is on the radio in the rest.
 - **An ending.** Beat Kilo, walk home, and see what happens at 6:04 the next morning. You can watch it again from the Story page.
-- **Play as Rowan once Kilo is beaten** (Fighter, in the menu). Same weapons, her own element: roots, leaves and wind. She hits a little harder, mends when she is left alone, and her wolf heals friends beside her. Friends see her on their screens, and the story is told from her side.
+- **Play as Clair once Kilo is beaten** (Fighter, in the menu). Same weapons, her own element: roots, leaves and wind. She hits a little harder, mends when she is left alone, and her wolf heals friends beside her. Friends see her on their screens, and the story is told from her side.
 - **Eighteen missions around the five cities**, listed on the Story page with a Track button. Eight of them turn up something from one morning, at 6:04.
 - Saves from older versions keep their place in the story. If you had finished it, the new chapters are waiting for you.
 

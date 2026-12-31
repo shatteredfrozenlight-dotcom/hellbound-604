@@ -228,6 +228,9 @@ def make(name,o):
     NH=cav=None;nt0=len(FV)*4
     if not sh and 'fedora' not in q['n']:P,W,UV,FV,FT,N,NH,cav=hang(q['n'],P,W,UV,FV,FT,G(V),y0,q)
     P=P-N*(np.clip((P[:,1]-y0-.085)*30,0,1)*.011)[:,None] if sh else P
+    if q.get('neck'):# an open neckline: a soft V over the collarbones, the cloth edge laid along it
+      GV=G(V);jl=joint(GV,'upperarm01.L','head');vy=lambda x:jl[1]-.052+1.35*np.sqrt(x*x+.0012)-.047;fr=lambda p:p[:,2]<jl[2]+.045;up=lambda p:fr(p)&(p[:,1]>vy(p[:,0]))
+      u=up(P);k=~u[FV].all(1);FV=FV[k];FT=FT[k];us=np.unique(FV);w=np.zeros(len(P),bool);w[us]=True;w&=u;P=P.copy();P[w,1]=vy(P[w,0]);dv=dv&~(fr(GV)&(GV[:,1]>vy(GV[:,0])-.03))
     # hem: open edges of the garment
     E={};_,wd=np.unique(np.round(P,4),axis=0,return_inverse=True);wd=wd.reshape(-1);first=np.zeros(wd.max()+1,int);first[wd[::-1]]=np.arange(len(wd))[::-1]
     # which separate piece each vertex belongs to: the lowest-reaching ones are trousers or a skirt
@@ -259,7 +262,7 @@ def make(name,o):
   prop('eyes','Low-Poly','eye',4,o.get('eyesz',(96,96)),rough=.12,tex=o.get('eyes','blue_eye.png'))
   if o.get('teeth',1):prop('teeth','Teeth_Base','teeth',0,(110,110),rough=.3 if o.get('dead',1)<=0 else .7)
   if o.get('brow'):prop('eyebrows',o['brow'],'brow',0,(130,60),rough=.8)
-  if o.get('lash'):prop('eyelashes',o['lash'],'brow',3 if o.get('lived') else 0,(80,40),rough=.8)
+  if o.get('lash'):prop('eyelashes',o['lash'],'brow',3 if o.get('lived') or o.get('fair') else 0,(80,40),rough=.8)
   if o.get('hair'):prop('hair',o['hair'],'hair',3,o.get('hairsz',(300,300)),rough=o.get('hairrough',.70))
   for f in o.get('extra',[]):parts+=f(V,Vg,Nf,parts)
   bones,WJ=skeleton(Vg)

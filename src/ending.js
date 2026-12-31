@@ -11,11 +11,11 @@ const Yaw=(x,z)=>Math.atan2(-x,-z),turn=(a,b,k)=>{let d=(b-a)%(2*PI);d=d>PI?d-2*
 // ---------- where: the lawn by the Nine O'Clock Gun, looking across the harbour to the city. F is into the picture, R to its right
 const AT=[-254.6,-641],SUN=[.5,.866],F=SUN,R=[-F[1],F[0]],at=(a,b)=>[AT[0]+R[0]*a+F[0]*b,AT[1]+R[1]*a+F[1]*b];
 const YF=Yaw(...F),YB=Yaw(-F[0],-F[1]),YR=Yaw(...R),YL=Yaw(-R[0],-R[1]);
-const WHO={Y:['You','#bfe8ff'],R:['Rowan','#f2a56b'],J:['June','#ffd79a'],T:['Tess','#a5ecb4'],W:['Walt','#b3cbff'],D:['Danny','#f0b7cf'],M:['Paul','#e9e4d8']};
+const WHO={Y:['You','#bfe8ff'],R:['Clair','#f2a56b'],J:['June','#ffd79a'],T:['Tess','#a5ecb4'],W:['Walt','#b3cbff'],D:['Danny','#f0b7cf'],M:['Paul','#e9e4d8']};
 // when, for how long, who, what
 const SAY=[[1.3,2,'Y','Same city.'],[6.0,1.7,'R','You are up early.'],[7.9,1.5,'Y','Same alarm.'],
  [10,1.6,'R','What time is it?'],[11.9,1.5,'Y','6:04.'],[13.8,1.8,'R','Where do you have to be?'],[16,1.5,'Y','Here.'],
- [18.8,2.4,'Y','I was going to say something. After.'],[21.4,1.4,'R','It is after.'],[23.3,1.9,'Y','I love you, Ro.'],[25.5,2.4,'R','I know, Bear. You are not a quiet man.'],
+ [18.8,2.4,'Y','I was going to say something. After.'],[21.4,1.4,'R','It is after.'],[23.3,1.9,'Y','I love you, Clair.'],[25.5,2.4,'R','I know, Bear. You are not a quiet man.'],
  [39.2,1.5,'R','Ash likes you.'],[41,1.4,'Y','He bit me.'],[42.7,1.4,'R','Constantly.'],
  [50.2,2.5,'J','If anybody objects, there is a wolf.'],[53,1.8,'W','No objections, then.'],
  [55.3,3.2,'Y','It is not a ring. You would lose a ring in the tomatoes.'],[59.4,2.1,'R','Kiss me before Tess films it.'],[63.8,1.4,'T','Too late!'],
@@ -82,7 +82,7 @@ export class Ending{
   {const f=X.foc,m=this.foc||4;f.k=m<5?.7:0;f.d=m}this.words(t)}
  words(t){const i=t<END?SAY.findIndex(q=>t>=q[0]&&t<q[0]+q[1]):-1;if(i!=this.line){this.line=i;if(i>=0){const w=WHO[SAY[i][2]];this.cap.style.setProperty('--w',w[1]);this.cap.firstChild.textContent=w[0];this.cap.lastChild.textContent=SAY[i][3]}this.cap.classList.toggle('on',i>=0)}
   this.k.style.opacity=t<2?1-seg(t,.2,2):t<WED+1.2?seg(t,45,46.4)*(1-seg(t,WED,WED+1.2)):seg(t,74,75.6);const m=this.mid,say=(a,b,o)=>{if(m.firstChild.textContent!=a){m.firstChild.textContent=a;m.lastChild.textContent=b}m.style.opacity=o};
-  if(t<END)say('Some time later','',seg(t,46.6,47.3)*(1-seg(t,48.5,49.1)));else{if(!this.card){this.card=1;this.btn.textContent='Continue'}say('Rowan is with you now','Play as her: Fighter, in the menu',seg(t,END,END+.8))}}
+  if(t<END)say('Some time later','',seg(t,46.6,47.3)*(1-seg(t,48.5,49.1)));else{if(!this.card){this.card=1;this.btn.textContent='Continue'}say('Clair is with you now','Play as her: Fighter, in the menu',seg(t,END,END+.8))}}
  // ---------- the camera: from where, to where, over how long, how wide
  shot(t){const c=this.cam_=this.c.cam,g=(a,b)=>this.c.W3.gy(...at(a,b)),set=(k,p,q,l,m,fov,f1=fov)=>{const e=sm(cl(k)),v=[0,1,2].map(i=>mix(p[i],q[i],e)),w=[0,1,2].map(i=>mix(l[i],m[i],e)),[x,z]=at(v[0],v[1]),[X,Z_]=at(w[0],w[1]);c.position.set(x,v[2]+this.gy,z);c.fov=mix(fov,f1,e);c.near=.1;c.lookAt(X,w[2]+this.gy,Z_);c.updateProjectionMatrix();this.foc=hyp(X-x,Z_-z)};
   this.gy??=g(0,0);const s=(a,b)=>cl((t-a)/(b-a));
