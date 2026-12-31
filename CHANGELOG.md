@@ -1,5 +1,11 @@
 # What's new
 
+## 0.39.0
+- **Kilo is rebuilt from nothing.** A silverback crime boss in a torn white pinstripe suit with black lapels, a heavy gold chain with his own K on it, gold cuffs, rings, a gold tooth and a cigar.
+- **At half health he tears the jacket off.** It goes in pieces, and what is under it is all fur, muscle and glowing scars.
+- **The dead are better dressed.** Coats, suits and jeans keep their real collars, pockets, folds and torn hems, and have lost the plastic shine. More of them are missing a cheek, and their hairlines are softer.
+- Plain clothes no longer get one giant stripe of another colour across them.
+
 ## 0.38.0
 - **The four city bosses are rebuilt.** Sculpted heads with short fur in place of the old paper tufts, mouths that open, and proper tailoring: Chairman Fabulous in pink sequins and star shades, Baron Burgundy in velvet with gold on his antlers, Lowball in a loud plaid jacket, Comrade Porkington in pinstripes with a cigar.
 

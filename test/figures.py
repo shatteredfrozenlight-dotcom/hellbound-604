@@ -14,6 +14,8 @@ S={'p1':"window.__nf=1;shot(1600,1100,[-.62,1.66,-1.25],[.05,1.5,0],36,o=>{const
 'spec':"window.__nf=1;shot(1900,900,[0,1.35,-5.3],[0,.92,0],27,o=>{['spL','spM','spS','spF'].forEach((k,i)=>{const z=H.zombie(k,i);z.k=k;H.zpose(z,{id:i+3,f:4+i,fold:.2,ph:2,v:1.4,aw:1},2.2,0);z.root.position.set((1.5-i)*1.05,0,0);z.root.rotation.y=[.3,-.2,.35,-.3][i];o.add(z.root)})})",
 'far':"window.__nf=1;shot(1900,900,[0,1.35,-5.3],[0,.92,0],32,o=>{[['zA',4,0],['zB',1,0],['zC',2,0],['zD',3,0],['wA',1,1],['cop',1,2]].forEach(([k,id,f],i)=>{const z=H.zombie(k,id);z.k=k;z.lod(1);H.zpose(z,{id,f,fold:.2,ph:2,v:1.4,aw:1},2.2,0);z.root.position.set((2.5-i)*.98,0,0);z.root.rotation.y=.2;o.add(z.root)})})",
 'kilo':"shot(1300,1000,[1.6,1.1,-4.6],[0,1.05,0],42,o=>{const k=H.kilo();k.pose(1,{});o.add(k.root)})",
+'king':"shot(2200,1000,[.0,1.25,-7.4],[0,1.0,0],30,o=>{for(const[x,q,r]of[[-2.1,{},.45],[0,{act:'roar',q:.5},0],[2.1,{},2.6]]){const k=H.kilo();if(x==0){k.mesh.geometry=k.mesh.geometry.clone();k.jacket(false)}for(let i=0;i<60;i++)k.pose(1+i*.05,q);k.root.position.x=x;k.root.rotation.y=r;o.add(k.root)}})",
+'kingf':"shot(2200,1000,[.0,1.25,-3.4],[0,1.25,0],36,o=>{for(const[x,off,r]of[[-.95,0,.35],[.95,1,-.2]]){const k=H.kilo();if(off){k.mesh.geometry=k.mesh.geometry.clone();k.jacket(false)}for(let i=0;i<60;i++)k.pose(1+i*.05,off?{}:{act:'sit'});k.root.position.x=x;k.root.rotation.y=r;o.add(k.root)}})",
 'roar':"shot(1300,1000,[-1.4,.7,-4.6],[0,1.3,0],44,o=>{const k=H.kilo();k.pose(1,{act:'roar',q:.5});o.add(k.root)})"}
 want=sys.argv[1].split(',') if len(sys.argv)>1 else S
 with sync_playwright() as p:

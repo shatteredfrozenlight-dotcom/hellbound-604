@@ -337,18 +337,12 @@ def forearm(name,o,parts,WJ,lo,L):
     Pw=(H@(wr-c));p.P=((H@(p.P-c).T).T)*hw+(Pw+(Fr@(p.P-wr).T).T)*(1-hw);eb=Pw+Fr@(el-wr);t=np.maximum((p.P-eb)@tg,0);p.P=p.P+tg*(t*1.9)[:,None];p.N=nz(((H@p.N.T).T)*hw+((Fr@p.N.T).T)*(1-hw));p.NH=nz(((H@p.NH.T).T)*hw+((Fr@p.NH.T).T)*(1-hw)) if hasattr(p,'NH') else p.N;p.W=np.zeros((len(p.P),17));p.W[:,0]=1;out.append(p)
   return assemble(name,o,out,[['r',None,[0,0,0],[0,0,0]]],L)
 def ape(name,o):
-  """Kilo keeps his own sculpted body"""
-  import beast
+  """Kilo is sculpted straight onto his own skeleton"""
   bn=[['hips',None,[0,.78,.1],[0,0,0]],['spine','hips',[0,.12,-.02],[0,0,0]],['chest','spine',[0,.32,-.04],[0,0,0]],['head','chest',[0,.42,-.2],[0,0,0]],['jaw','head',[0,.03,-.06],[0,0,0]]]
   for s,q in(('L',-1),('R',1)):bn+=[['sh'+s,'chest',[q*.46,.26,-.04],[0,0,q*.55]],['el'+s,'sh'+s,[0,-.52,0],[0,0,0]],['h'+s,'el'+s,[0,-.5,0],[0,0,0]]]
   for s,q in(('L',-1),('R',1)):bn+=[['th'+s,'hips',[q*.2,-.04,0],[0,0,q*.2]],['kn'+s,'th'+s,[0,-.34,0],[0,0,0]],['ft'+s,'kn'+s,[0,-.33,0],[0,0,0]]]
-  def W(P,si,sw):
-    w=np.zeros((len(P),17))
-    for c in range(4):np.add.at(w,(np.arange(len(P)),si[:,c]),sw[:,c])
-    return w/np.maximum(w.sum(1,keepdims=True),1e-6)
-  b=o['boss'];lg=beast.legacy('kilo','kilo',lambda P:P,W,(980,900),b.get('tone'),skinlike=b.get('leather'));P,N,c,fu=lg.raw;Fk=lg.F[fu[lg.F].all(1)];parts=[lg]
-  for i,q in enumerate(b['coat']):parts.append(beast.fur(f'coat{i}',P,N,c,lg.W,Fk,flow=lambda r,oo:np.stack([r[:,0]*.35,-1+0*r[:,0],.30+0*r[:,0]],1),**q))
-  z=np.zeros(3);L=dict(eyeL=z,eyeR=z,mouth=z,J={},V=P,lo=0,tips=np.zeros((1,3))+9);return assemble(name,o,parts,bn,L)
+  import king;parts=king.wear(BI)
+  z=np.zeros(3);L=dict(eyeL=z,eyeR=z,mouth=z,J={},V=parts[0].P,lo=0,tips=np.zeros((1,3))+9);return assemble(name,o,parts,bn,L)
 def bindrot(bones,b):
   D={q[0]:q for q in bones};M=np.eye(3)
   L=[]
@@ -379,7 +373,7 @@ def assemble(name,o,parts,bones,L):
   NHt=nz(at(np.concatenate([getattr(p,'NH',p.N) for p in parts]))).astype(np.float32)
   # ambient light, by casting rays against the whole figure (thin things like hair let some through)
   import trimesh;from trimesh.ray.ray_pyembree import RayMeshIntersector as RI
-  hard=~np.isin(PI,[i for i,p in enumerate(parts) if p.kind in('hair','brow','fur','lock')]);R=RI(trimesh.Trimesh(PV,TI[hard],process=False));h=np.nonzero(((t%A)%2==0)&((t//A)%2==0))[0];rng=np.random.default_rng(4);nr=o.get('rays',40);acc=np.zeros(len(h));Pn=P[h]+N[h]*.0035
+  hard=~np.isin(PI,[i for i,p in enumerate(parts) if p.kind in('hair','brow','fur','lock') or getattr(p,'grp',1)!=1]);R=RI(trimesh.Trimesh(PV,TI[hard],process=False));h=np.nonzero(((t%A)%2==0)&((t//A)%2==0))[0];rng=np.random.default_rng(4);nr=o.get('rays',40);acc=np.zeros(len(h));Pn=P[h]+N[h]*.0035
   up=np.zeros(3);up[1]=1
   for r in range(nr):
     z=rng.normal(size=(len(h),3));d=nz(nz(z)+N[h]*1.02);w=.65+.35*d[:,1];hit=R.intersects_any(Pn,d);loc=1.
@@ -436,13 +430,15 @@ def assemble(name,o,parts,bones,L):
   def simp(target,lock=0):
     np.concatenate([PV.astype(np.float32),NV.astype(np.float32),uv.astype(np.float32)],1).astype(np.float32).tofile('/tmp/_v.bin');
     # big triangles for hidden or flat things, small ones for the face
-    TI.astype(np.uint32).tofile('/tmp/_i.bin');PI.astype(np.uint32).tofile('/tmp/_p.bin');json.dump(dict(target=target,w=[o.get('lodw',{}).get(p.kind,dict(fur=50,eye=1,teeth=.12,brow=.6,hair=.55,shoe=.45,cloth=1.15,skin=1,gear=1,hat=.6,lock=1.6 if target>6000 else .05).get(p.kind,1))*(getattr(p,'nt0',len(p.F))/len(p.F))**.8*(dict(head=1.25,hand=.5,torso=.4,foot=.3,mouth=.3,sock=.1).get(p.name,1)) for p in parts]),open('/tmp/_j.json','w'))
+    TI.astype(np.uint32).tofile('/tmp/_i.bin');PI.astype(np.uint32).tofile('/tmp/_p.bin');json.dump(dict(target=target,w=[o.get('lodw',{}).get(p.kind,dict(fur=50,eye=1,teeth=.12,brow=.6,hair=.55,shoe=.45,cloth=1.15,skin=1,gear=1,hat=.6,lock=1.6 if target>6000 else .05).get(p.kind,1))*(getattr(p,'nt0',len(p.F))/len(p.F))**.8*(dict(k_head=2.6,k_jaw=2.,k_hands=1.5,k_jacket=1.6,k_eye=2.,head=1.25,hand=.5,torso=.4,foot=.3,mouth=.3,sock=.1).get(p.name,1)) for p in parts]),open('/tmp/_j.json','w'))
     subprocess.check_call(['node',HERE+'/simplify.mjs',MO]);return np.fromfile('/tmp/_o.bin',np.uint32).reshape(-1,3)
   def enc(T):
     u,inv=np.unique(T,return_inverse=True);T=inv.reshape(-1,3);assert len(u)<65536,(name,'too many vertices',len(u));P_=PV[u];ext=float(np.abs(P_).max());w=WV[u];o4=np.argsort(-w,1)[:,:4];w4=np.take_along_axis(w,o4,1);w4/=w4.sum(1,keepdims=True);q=np.round(w4*255).astype(int);q[:,0]+=255-q.sum(1);b=lambda x:base64.b64encode(np.ascontiguousarray(x).tobytes()).decode()
     return dict(n=len(u),ext=ext,p=b(np.round(P_/ext*32767).astype('<i2')),nr=b(np.round(NV[u]*127).astype(np.int8)),t=b(np.round(uv[u].clip(0,1)*65535).astype('<u2')),a=b(np.round(aux[u]*255).astype(np.uint8)),**(dict(c=b(np.round(VC[u].clip(0,1)*255).astype(np.uint8))) if tint else {}),si=b(o4.astype(np.uint8)),sw=b(q.astype(np.uint8)),i=b(T.astype('<u2'))),len(u),len(T)
   nt=o.get('near',12500);T_=simp(nt)
   while len(np.unique(T_))>65400:nt=int(nt*.985);T_=simp(nt)# 16-bit indices
+  if any(hasattr(p,'grp') for p in parts):# worn first, always, only when it is off: the game draws one run of these or the other
+    gp=np.concatenate([np.full(len(p.P),getattr(p,'grp',1)) for p in parts])[T_[:,0]];T_=T_[np.argsort(gp,kind='stable')];fig['worn']=[int((gp==0).sum())*3,int((gp<2).sum())*3]
   near,a,b_=enc(T_);fig.update(near);c=d=0
   if o.get('far',2600):fig['far'],c,d=enc(simp(o.get('far',2600)))
   print('   near',a,'v',b_,'t  far',c,'v',d,'t   map %d KB  relief %d KB'%(len(fig['map'])*.75/1e3,len(fig['hgt'])*.75/1e3));return fig
