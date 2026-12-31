@@ -27,6 +27,8 @@ let film={on:false};
 import SFX from './sfx.json';
 import {Jobs,DAILY,daily,dayId} from './jobs.js';
 import {Story,mendStory} from './story.js';
+import {Ending} from './ending.js';
+let ending={on:false};
 import {makeSteam} from './steam.js';
 import {Festive,season} from './festive.js';
 import {rake} from './ice.js';
@@ -620,6 +622,13 @@ function menuCrowd(){[[5.5,-4.6,0,1.9],[-3.4,-6.5,3,2.6],[10,-7.5,1,-1.1],[1.5,-
 menuCrowd();
 function menuCam(){const A=W3.START.x,B=W3.START.z,o=Math.sin(time*.12)*.13+MA,dz=Math.cos(o),dx=Math.sin(o),bz=P.cast>0||(P.bt??9)<1.95;P.mz=lerp(P.mz||0,bz?1:0,.08);const k=P.mz,rr=lerp(2.9,8,k);cam.fov=lerp(39,56,k);cam.position.set(A+dx*rr,lerp(1.32,1.4,k),B+dz*rr);cam.lookAt(A,lerp(1.17,2.3,k),B);cam.setViewOffset(innerWidth,innerHeight,-innerWidth*.2,0,innerWidth,innerHeight);cam.updateProjectionMatrix();me.root.visible=true;vm.g.visible=false;P.yaw=Math.atan2(-dx,-dz)+.38}
 const MA=-.95;
+// ---------- the last scene (ending.js). While it runs the game stands still, and nothing else may ask for the player
+ending=new Ending({cam,P,X,W3,storm,fx,opt,scene,load,story,jobs,snd:(...a)=>snd(...a),get S(){return S},get me(){return me},get bear(){return meBear},get vm(){return vm},look:dt=>visuals(dt),hats:(x,z)=>visuals.wd.update(RIG.CAST,x,z),clear:()=>{keys.clear();P.click=0;mb=[0,0];for(const z of[...Zs.values()])drop(z)},linked:()=>net.links.size>0,save:()=>saveS(),fresh:()=>{first=true;ft=0}});
+story.c.ending=()=>ending.start();
+{const t=powers.tick.bind(powers);powers.tick=(dt,on)=>t(dt,on&&!ending.on)}
+story.c.hit=(z,d,x,y)=>{const l=hyp(x,y)||1;toW('dmg',{id:z.id,d,k:[r2(x/l),r2(y/l)]})};
+{const g=story.c.go;story.c.go=()=>g()&&!ending.on;const b=window.onBack;window.onBack=()=>ending.on?(ending.skip(),true):b()}
+pane.addEventListener('click',e=>{if(e.target.id!='endgo'||net.links.size)return;if(!inGame)$('#go').onclick();resume();if(!film.on)ending.start()});
 // the music slider, and a taste of each so they can be set while the game is paused
 pane.addEventListener('input',e=>{const k=e.target.id;if(k=='gmus'){opt.mus=+e.target.value;setVol()}if(k=='gmus'||k=='gvol')score.taste(k=='gmus')});
 // the first touch anywhere lets the phone make sound, so the title has its music
@@ -628,6 +637,7 @@ let last=performance.now(),sendT=0,snapT=0,slow=0,fr=0;
 let lastW=null;function hostCheck(){const w=act()?wardenId():null;if(w!=lastW){if(lastW==net.id&&w&&w!=net.id){for(const z of[...Zs.values()])drop(z);boss=null}lastW=w}}
 function frame(dt){if(film.on){film.tick();return}hostCheck();guide(dt);const solo=!net.links.size,paused=(menu&&inGame&&solo)||(dead&&solo&&false);
  score.tick(dt);
+ if(ending.on){ending.tick(dt);return}
  if(menu&&!inGame){if(P.cast>0)P.cast-=dt;P.bt=(P.bt??9)+dt;menuCam();me.root.position.set(W3.START.x,.0,W3.START.z);me.root.rotation.y=P.yaw;me.pose(dt,{spd:0,wep:P.wep,pitch:0,guard:P.wep==0,cast:P.cast>0});visuals(dt);bearShow(meBear,P,W3.START.x,W3.START.z,P.yaw);return}
  if(!paused&&!menu)foe.player(dt,keys,mb);
  if(paused)return;if(P.stop>0){P.stop-=dt;if(!net.links.size)dt*=.12}if(!menu&&!dead)step(dt);else if(menu){keys.clear();P.click=0;step(dt)}if(isW())sim(dt);if(P.cast<=0&&P.bt<9)P.bt+=dt;view(dt);sway3(vm.g,P,dt,P.wep==1?P.am||0:0,opt.calm);{const on=P.cast>0||camCine>0;if(on||frame.cv)W3.clearView(cam.position.x,cam.position.z,on);frame.cv=on}me.root.position.set(P.x,P.y+(P.y<.1?gY(P.x,P.z)-.02:0)+(P.lift||0),P.z);me.root.rotation.y=P.yaw;me.pose(dt,{fw:P.spd>.2?(-Math.sin(P.yaw)*P.vx-Math.cos(P.yaw)*P.vz)/P.spd:1,sd:P.spd>.2?(Math.cos(P.yaw)*P.vx-Math.sin(P.yaw)*P.vz)/P.spd:0,spd:P.spd,wep:P.wep,pitch:P.pitch,down:!!P.down,cast:P.cast>0,aim:P.aim,rel:relOf(),lock:P.ammo<=0,...moved()});bearShow(meBear,P,P.x,P.z,P.yaw);visuals(dt);hud(dt);
@@ -658,6 +668,7 @@ paceFrom();resize();
 if(Q.has('dev'))window.__fb={bossRig:k=>k=='kilo'?kilo():areaBoss(k),GWX,FINE,guns,hitM,powers,foe,owed,film,playFilm,speedo,play,GRIP,CLIP,force,vmOf:()=>vm,bearOf:()=>meBear,vents:()=>vtN,jobs,festive,did,zpose,clips,takeClip,keepClip,paintClip,pace,toStep,paceFrom,P,Zs,net,pl,keys,frame,render:X.render,opt,W3,X,H,mkZ,swing,shoot,reload,ultimate,ability,choose,isW,mb,load,buildMe,labs,get me(){return me},fx,get shots(){return shots},ride,get ev(){return ev},get drops(){return drops},setEv:k=>bc('ev',{k,d:D.EV[k]?.d}),get ar(){return ar},get arDone(){return arDone},dirNow:()=>{dirT=0},star4,drop,nextGun,setGun,ramps:()=>ramps,novas:()=>novas,spawnMe,gain,resize,get hz(){return hz},D,rouse,stick,get S(){return S},setS:o=>{Object.assign(S,o);syncLabs()},get offer(){return offer},get dead(){return dead},get boss(){return boss},gore,favour,talk,VOICE,get ac(){return ac},corpses:()=>corpses,mend,get credQ(){return credQ},set credQ(v){credQ=v},huntNow:()=>{huntT=0},H2:()=>infS};
 if(window.__fb)Object.assign(__fb,{score,audio,snd});
 if(window.__fb)Object.assign(window.__fb,{scene,story,openMenu,resume,goal});
+if(window.__fb)Object.assign(window.__fb,{ending});
 if(Q.has('dev'))Object.assign(window.__fb,{smash,storm,wc,toW,bc});
 if(Q.has('dev'))Object.assign(window.__fb,{cold,motes});
 resize();draw();icons();document.body.classList.add('menu','ready');$('#boot')?.remove();frame(.016);requestAnimationFrame(loop);
