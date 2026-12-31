@@ -305,7 +305,7 @@ def make(name,o):
   R=lambda b:bindrot(bones,b);gr={}
   for S_,b in(('L','hL'),('R','hR')):
     q=np.mean([FJ[f'finger{i}-{k}.{S_}'+t]*S-[0,lo,0] for i in(2,3,4) for k,t in((1,''),(2,''),(3,''),(3,'>'))],0);gr[b]=[round(float(x),4) for x in R(b).T@(q-WJ[b])]
-  sl=np.concatenate([p.P[p.W[:,BI['shL']]>.7] for p in parts if p.kind=='cloth'] or [np.zeros((0,3))])
+  sl=np.concatenate([p.P[p.W[:,BI['shL']]>.7] for p in parts if p.kind=='cloth' or p.name=='jacket'] or [np.zeros((0,3))])
   if len(sl):l=(sl-WJ['shL'])@R('shL');l=l[(l[:,1]<-.10)&(l[:,1]>-.17)];fig['sleeve']=[round(float(x),4) for x in(l[:,0].min(),l[:,2].min(),l[:,2].max())] if len(l) else None
   fig['grip']=gr;return fig
 def forearm(name,o,parts,WJ,lo,L):

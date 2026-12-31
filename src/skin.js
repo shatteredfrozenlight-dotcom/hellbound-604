@@ -42,9 +42,9 @@ const COL=`
  vec4 tx=texture2D(uMap,vMU);diffuseColor.a=tx.a;vec4 A=tri(vBP,1.55),B=tri(vBP+uSeed.www,6.5);vec3 col=tx.rgb*diffuseColor.rgb;sss=vec3(0.);eyG=0.;bd_=0.;bool isS=vSl>.5&&vSl<1.5,isC=vSl>1.5&&vSl<2.5,isH=vSl>2.5&&vSl<3.5,isE=vSl>3.5;
  float zv=vViewPosition.z,nr_=uFine>1.5?1.-smoothstep(1.2,4.5,zv):0.;vec3 up3=(viewMatrix*vec4(0.,1.,0.,0.)).xyz,gN=normalize(vNormal);float up_v=dot(gN,up3);
  wF=uWet.x*(1.-uIce)*(isE?0.:clamp(.62+.5*up_v+(A.b-.5)*.9,0.,1.));
- {vec2 q=flat_(vBP);vec4 D=texture2D(uCl,q*(isS?26.:isC?19.:31.));cl_=isS?D.g:isC?D.r:isH||isE?.62:mix(.62,D.b,.8*(1.-vAux.y));
+ {vec2 q=flat_(vBP);vec4 D=texture2D(uCl,q*(isS?26.:isC&&vAux.y<.01?19.:31.));cl_=isS?D.g:isC&&vAux.y<.01?D.r:isH||isE?.62:mix(.62,D.b,.8*(1.-vAux.y));
   // thread, pores and grain at their real size, for whoever is close enough to see them
-  if(nr_>0.){vec2 gx=dFdx(q),gy_=dFdy(q);float s2=isS?71.:isC?58.:83.;vec4 E=textureGrad(uCl,q*s2,gx*s2,gy_*s2);cl_=mix(cl_,cl_*.5+.5*(isS?E.g:isC?E.r:E.b),nr_*(isH||isE?0.:.75));
+  if(nr_>0.){vec2 gx=dFdx(q),gy_=dFdy(q);float s2=isS?71.:isC&&vAux.y<.01?58.:83.;vec4 E=textureGrad(uCl,q*s2,gx*s2,gy_*s2);cl_=mix(cl_,cl_*.5+.5*(isS?E.g:isC&&vAux.y<.01?E.r:E.b),nr_*(isH||isE?0.:.75));
    // rain standing on skin and leather, and running down it
    if(wF>.05&&!isC&&!isH&&!isE){bd_=textureGrad(uCl,q*17.+uSeed.zw,gx*17.,gy_*17.).a*smoothstep(.40,.62,B.b)*.8;
     vec2 r=vec2(q.x*78.,vBP.y*9.+uWet.y*.6);float id=fract(sin(floor(r.x)*12.9898+uSeed.x*7.)*43758.5453);r.y+=id*9.+uWet.y*id*.8;r.x=fract(r.x)-.5+.22*sin(vBP.y*60.+id*40.);float f=fract(r.y),hd=smoothstep(.30,0.,length(vec2(r.x,(f-.12)*3.2))),tl=smoothstep(.16,.02,abs(r.x))*smoothstep(.95,.15,f)*step(.12,f)*.45;bd_=max(bd_,max(hd,tl)*step(.55,id)*step(w_side(vBN),.75)*uWet.z);bd_*=nr_*smoothstep(.05,.4,wF);}}
@@ -61,7 +61,7 @@ const COL=`
   // held by the earth: bark in long ridges, moss on whatever faces up, sap showing in the cracks
   if(uWood>.5){vec4 R=texture2D(uN,vec2(atan(vBP.x,-vBP.z)*1.1+uSeed.x,vBP.y*.55));float rd=smoothstep(.30,.78,R.r*.6+R.b*.5);vec3 bk=mix(vec3(.030,.018,.010),vec3(.20,.125,.070),rd);bk=mix(bk,vec3(.10,.19,.035)*(.6+.8*B.r),smoothstep(.42,.72,A.b*.55+up_*.42)*.85);ic=bk+ck*vec3(.30,.36,.05);}
   col=mix(col,ic,fz*.95);}diffuseColor.rgb=col;
- dSk=isS?(1.-fz)*(1.-.7*max(red,bl)):0.;dHr=isH?1.-fz:0.;dCl=isC?(1.-fz)*(1.-wF*.8):0.;`;
+ dSk=isS?(1.-fz)*(1.-.7*max(red,bl)):0.;dHr=isH?1.-fz:0.;dCl=isC&&vAux.y<.01?(1.-fz)*(1.-wF*.8):0.;`;
 const NRM=`
  {vec3 dp1=dFdx(-vViewPosition),dp2=dFdy(-vViewPosition);vec2 d1=dFdx(vMU),d2=dFdy(vMU);if(isH||vSl<.5&&vAux.y>.04&&vAux.y<.08)normal*=faceDirection;vec2 sl=texture2D(uHgt,vMU).ra*2.-1.;float e0=B.r*.16*(1.-uLive*.5)+cl_*(isC?.10-.03*uLive:.10-.07*uLive*(1.-.6*nr_))*(1.+.7*nr_),dw=uFine>1.5?(1.-smoothstep(3.,9.,zv)):0.;
   // torn flesh sits below the skin around it, and blood stands on top

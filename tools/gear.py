@@ -370,19 +370,19 @@ def _roots(hp,keep,n,rng,bias=None):
 def _mouth(Vg):
   import people as K
   return(Vg[K.JV[K.SK['bones']['oris02']['tail']]].mean(0)+Vg[K.JV[K.SK['bones']['oris06']['tail']]].mean(0))/2
-def mane(n=2050,seed=4):
+def mane(n=2050,seed=4,lift=1.,keep=1.,low=0.):
   """hair swept back off the brow, close at the temples and joined to the beard in front of the ear, down to the collar behind"""
   def g(V,Vg,Nf,parts):
     rng=np.random.default_rng(seed);C=ctx(V,Vg,Nf,parts);E=(C['eL']+C['eR'])/2;hp=[p for p in parts if p.name=='head'][0];zc=(C['front']+C['back'])/2
     def edge(c):# height above the hairline: a slight peak, back at the temples, down in front of the ear, across the nape
-      x=np.abs(c[:,0]);z=c[:,2]-E[2];y=c[:,1]-E[1];w=.0014*np.sin(c[:,0]*620)+.0012*np.sin(z*900+c[:,0]*300);fr=.057-.0025*np.exp(-(x/.014)**2)+.012*np.exp(-((x-.040)/.016)**2);tm=.066-2.6*np.clip(z-.022,0,1);side=np.where(z<.080,np.maximum(tm,-.004),np.where(z<.118,.016,-.060));return np.where(z<.022,y-fr,y-side)+w
+      x=np.abs(c[:,0]);z=c[:,2]-E[2];y=c[:,1]-E[1];w=.0014*np.sin(c[:,0]*620)+.0012*np.sin(z*900+c[:,0]*300);fr=.057-low-.0025*np.exp(-(x/.014)**2)+.012*np.exp(-((x-.040)/.016)**2);tm=.066-2.6*np.clip(z-.022,0,1);side=np.where(z<.080,np.maximum(tm,-.004),np.where(z<.118,.016,-.060));return np.where(z<.022,y-fr,y-side)+w
     line=lambda c:((edge(c)>0)&(np.abs(c[:,0])<.095)).astype(float)
     r,o=_roots(hp,line,n,rng,lambda c:.55+np.clip((c[:,1]-E[1]-.01)/.07,0,1)+2.8*sm(.016,.0,edge(c))*(c[:,2]-E[2]<.085));D=Wrap([p for p in parts if p.name=='head' or p.kind=='cloth' or p.name=='torso'])
     def flow(p,u):
       y=np.clip((p[:,1]-E[1]-.035)/.055,0,1);b=np.clip((p[:,2]-zc-.030)/.055,0,1);x=np.sign(p[:,0]);f=np.stack([x*.16*y-.10*x*(1-y),(.18*(1-b)*y-.62*(1-y)-1.35*b-.25*u),1.0-.92*b],1);return f/np.linalg.norm(f,axis=1,keepdims=True)
-    ed=edge(r);nr=sm(.012,.0,ed)*(r[:,2]-E[2]<.085);tp=nr*(r[:,1]-E[1]<.045);y=np.clip((r[:,1]-E[1]-.02)/.06,0,1);b=np.clip((r[:,2]-zc)/.08,0,1);L=(.046+.085*y+.030*b*(1-y))*(.72+.5*rng.random(n))*(1-.35*nr)*(1-.45*tp);return[_comb('mane',r,o,D,flow,L,.0080-.0025*nr,rng,5,.0040,.0125*(1-.55*np.clip(1-y,0,1)*(1-b)),(400,250),grey=.035,look=(rng.random(n)<nr*1.5).astype(int),hairs=34)]
+    ed=edge(r);nr=sm(.012,.0,ed)*(r[:,2]-E[2]<.085);tp=nr*(r[:,1]-E[1]<.045);y=np.clip((r[:,1]-E[1]-.02)/.06,0,1);b=np.clip((r[:,2]-zc)/.08,0,1);L=(.046+.085*y+.030*b*(1-y))*(.72+.5*rng.random(n))*(1-.35*nr)*(1-.45*tp)*keep;return[_comb('mane',r,o,D,flow,L,.0080-.0025*nr,rng,5,.0040*(.6+.4*lift),.0125*lift*(1-.55*np.clip(1-y,0,1)*(1-b)),(400,250),grey=.035,look=(rng.random(n)<nr*1.5).astype(int),hairs=34)]
   return g
-def beard(n=2300,seed=9):
+def beard(n=2300,seed=9,long=1.):
   """a full beard kept short: thick on the chin, thinning up the cheeks, the moustache parted and combed out"""
   def g(V,Vg,Nf,parts):
     rng=np.random.default_rng(seed);C=ctx(V,Vg,Nf,parts);E=(C['eL']+C['eR'])/2;M=_mouth(Vg);hp=[p for p in parts if p.name=='head'][0];D=Wrap([p for p in parts if p.name in('head','torso')])
@@ -393,7 +393,7 @@ def beard(n=2300,seed=9):
     r,o=_roots(hp,on,n,rng,lambda c:.75+1.0*np.exp(-((c[:,1]-M[1]+.035)/.03)**2)*np.exp(-(c[:,0]/.05)**2)+1.6*((c[:,1]>M[1]+.004)&(np.abs(c[:,0])<.036))+.9*(c[:,1]>M[1]+.018)*(np.abs(c[:,0])>.045));y=r[:,1]-M[1];x=r[:,0];mo=(y>.004)&(np.abs(x)<.036)&(r[:,2]-M[2]<.024);chin=np.exp(-(x/.034)**2)*sm(-.004,-.030,y);nr=np.where(mo,0,sm(.013,.0,top(r)))
     jx=rng.normal(0,.16,n);jz=rng.normal(0,.10,n)
     def flow(p,u):f=np.stack([np.where(mo,np.sign(x)*(.80-.35*u)+jx*.6,-x*4.0*u+jx),np.where(mo,-.70-.7*u,-1.),np.where(mo,-.12,-.22*chin+.16*(1-chin)+jz)],1);return f/np.linalg.norm(f,axis=1,keepdims=True)
-    L=np.where(mo,.0175,.0125+.026*chin+.010*sm(.0,-.03,y))*(.65+.65*rng.random(n))*(1-.35*nr);return[_comb('beard',r,o,D,flow,L,np.where(mo,.0034,.0046)*(1-.25*nr),rng,3,np.where(mo,.0036,.0042)-.0018*nr,.0045,(360,150),fall=.7,grey=.07,look=(rng.random(n)<nr*1.2).astype(int),hairs=26,hw_=.025)]
+    L=np.where(mo,.0175,.0125+.026*chin+.010*sm(.0,-.03,y))*(.65+.65*rng.random(n))*(1-.35*nr)*np.where(mo,1.,long);return[_comb('beard',r,o,D,flow,L,np.where(mo,.0034,.0046)*(1-.25*nr),rng,3,np.where(mo,.0036,.0042)-.0018*nr,.0045,(360,150),fall=.7,grey=.07,look=(rng.random(n)<nr*1.2).astype(int),hairs=26,hw_=.025)]
   return g
 def brows(n=230,seed=12,size=(200,70),hw=.040,thick=1.,relief=1.,own=None):
   """eyebrows hair by hair along the brow, up at the nose and out toward the temple"""

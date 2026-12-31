@@ -56,20 +56,20 @@ export const ULT={
  deep:{name:'Deep freeze',r:22,dur:9,note:'22 m radius, frozen 9 s.'},
  burst:{name:'Shatterpoint',r:20,dur:6,dmg:90,note:'20 m radius, and the cold itself wounds.'}};
 export const COATS={'Tactical black':'#1b2026','Harbour navy':'#1c3150','Cedar':'#4a2f22','Rescue red':'#8c1d22','Glacier white':'#b9c7cf','Rainforest':'#23402f'};
-export const HAIRS={'Sandy':'#7d5a3c','Black':'#1b191b','Auburn':'#6b2c1c','Frost white':'#c3d2dc'};
+export const HAIRS={'Dark brown':'#96694a','Light brown':'#7d5a3c','Black':'#1b191b','Auburn':'#6b2c1c','Frost white':'#c3d2dc'};
 export const AURAS={'Polar blue':'#6cc8ff','Glacier teal':'#5ff0dc','Aurora green':'#7dffa0','Violet ice':'#b79bff'};
 // Clair. Her colours sit in the same lists, so that one check covers both of them: `own` says which are whose
-export const LOOKS={rowan:{coat:'#7a1428',sleeve:'#1d4433',hair:'#da9060',aura:'#a8e05a',scale:.93}};
-Object.assign(COATS,{'Garden crimson':'#7a1428','Fern':'#2c5a34','Bark':'#5a3a22','Heather':'#5a3a64'});
-Object.assign(HAIRS,{'Copper':'#da9060','Dark copper':'#a84a24','Strawberry':'#e8a068'});
+export const LOOKS={rowan:{coat:'#1c1b1f',sleeve:'#1d4433',hair:'#a5623e',aura:'#a8e05a',scale:.93}};
+Object.assign(COATS,{'Black leather':'#1c1b1f','Garden crimson':'#7a1428','Fern':'#2c5a34','Bark':'#5a3a22','Heather':'#5a3a64'});
+Object.assign(HAIRS,{'Chestnut':'#a5623e','Copper':'#da9060','Dark copper':'#a84a24','Strawberry':'#e8a068'});
 Object.assign(AURAS,{'New leaf':'#a8e05a','Moss':'#6fc24a','Amber':'#ffb84a'});
-export const HERS={coat:['Garden crimson','Fern','Bark','Heather'],hair:['Copper','Dark copper','Strawberry'],aura:['New leaf','Moss','Amber']};
+export const HERS={coat:['Black leather','Garden crimson','Fern','Bark','Heather'],hair:['Chestnut','Copper','Dark copper','Strawberry'],aura:['New leaf','Moss','Amber']};
 // only the names that belong to whoever is played, and the first of them if it is somebody else's
 export const mine=(who,k)=>{const h=HERS[k],a={coat:COATS,hair:HAIRS,aura:AURAS}[k];return Object.fromEntries(Object.entries(a).filter(([n])=>h.includes(n)==(who=='rowan')))};
-export const suit=l=>{const d=l.who=='rowan'?{coat:'Garden crimson',hair:'Copper',aura:'New leaf'}:DEF;for(const k of['coat','hair','aura'])if(!Object.hasOwn(mine(l.who,k),l[k]))l[k]=d[k];return l};
+export const suit=l=>{const d=l.who=='rowan'?{coat:'Black leather',hair:'Chestnut',aura:'New leaf'}:DEF;for(const k of['coat','hair','aura'])if(!Object.hasOwn(mine(l.who,k),l[k]))l[k]=d[k];return l};
 const EARTH=new Set(HERS.aura.map(k=>AURAS[k]));
 export const isEarth=c=>EARTH.has(c);
-export const DEF={who:'bear',name:'Bear',melee:'longsword',edge:'frost',gun:'pistol',gmod:'ext',abil:'claw',ult:'deep',coat:'Tactical black',hair:'Sandy',aura:'Polar blue',patch:true};
+export const DEF={who:'bear',name:'Bear',melee:'longsword',edge:'frost',gun:'pistol',gmod:'ext',abil:'claw',ult:'deep',coat:'Tactical black',hair:'Dark brown',aura:'Polar blue',patch:true};
 export const UPS=[
  {k:'melee',t:'Sharpened steel',d:'+20% blade damage'},{k:'gun',t:'Hot loads',d:'+20% gun damage'},
  {k:'hp',t:'Thick hide',d:'+25 max health and a full heal'},{k:'spd',t:'Seawall runner',d:'+10% move speed'},
