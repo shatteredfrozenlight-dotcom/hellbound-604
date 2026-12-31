@@ -18,7 +18,7 @@ def garment(name,src,pick,off,col,slot=0,rough=.8,size=(400,400),fit=None,cut=No
   """one piece of a public-domain outfit. col(P,lum,u,J,K)->rgb,extra height"""
   def g(V,Vg,Nf,parts):
     import people as K
-    S=np.array([-.1,.1,-.1]);P,FV,FT,UV,W,_,tx=K.wear('clothes',src,V);P=P*S;_,J=K.skeleton(Vg);E=sum(p.P.mean(0) for p in parts if p.kind=='eye')
+    S=np.array([-.1,.1,-.1])*np.abs(Vg[:,1]).sum()/np.abs(V[:,1]).sum()*10;P,FV,FT,UV,W,_,tx=K.wear('clothes',src,V);P=P*S;_,J=K.skeleton(Vg);E=sum(p.P.mean(0) for p in parts if p.kind=='eye')
     if pick is not None:q=comps(P,FV)[pick];k=q[FV].all(1);FV,FT=FV[k],FT[k]
     if cut:k=cut(P[FV].mean(1),J);FV,FT=FV[k],FT[k]
     if hem:# cut level, the edge laid along the line
