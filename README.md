@@ -36,7 +36,7 @@ One man, one alarm clock, the same twelve blocks to work. Then somebody is folde
 is everywhere. By the time the dead get up nobody is coming to help, so he trains, and something in the cold trains with him. The opening film
 plays the first time you enter the city.
 
-Then ten short chapters carry it on, over a hand-held radio, to Kilo's docks and the walk home. Follow the pale marker, or ignore it and roam.
+Then thirteen short chapters carry it on, over a hand-held radio, to Kilo's docks and the walk home. Follow the pale marker, or ignore it and roam.
 
 ## Who you are
 
