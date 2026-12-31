@@ -391,7 +391,9 @@ def assemble(name,o,parts,bones,L):
       if p.kind in('hair','brow'):# clear pixels are often white: give them the colour of the hair beside them
         w=I[...,3:]**2;b=cv2.GaussianBlur(I[...,:3]*w,(0,0),5)/np.maximum(cv2.GaussianBlur(w,(0,0),5),1e-3).reshape(w.shape);I=np.concatenate([np.where(w>.7,I[...,:3],b),I[...,3:]],2)
       src=sample(I,U[m]);sf=sample(cv2.GaussianBlur(I,(0,0),4),U[m]);p.soft=sf
-    L['draped']=getattr(p,'drapd',False);p.at=(lambda X,m=m,i=i:(X[tr[m]-offs[i]]*bc[m][:,:,0]).sum(1));c,hh=paint.PAINT[p.kind](p,o,src,PQ[m],NQ[m],AO[m],L,sys.modules[__name__]);rgb[m]=c;hgt[m]=hh
+    L['draped']=getattr(p,'drapd',False);p.at=(lambda X,m=m,i=i:(X[tr[m]-offs[i]]*bc[m][:,:,0]).sum(1));c,hh=paint.PAINT[p.kind](p,o,src,PQ[m],NQ[m],AO[m],L,sys.modules[__name__])
+    if hasattr(p,'over'):c=p.over(PQ[m],c,L,sys.modules[__name__])
+    rgb[m]=c;hgt[m]=hh
   img=np.zeros((A*A,4),np.float32);hi_=np.full(A*A,.5,np.float32);img[t]=rgb;hi_[t]=hgt
   # bleed outward so the edges never show seams
   mask=(ID.reshape(A,A)<0).astype(np.uint8);_,lab=cv2.distanceTransformWithLabels(mask,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);z=np.zeros(lab.max()+1,int);zi=np.nonzero(mask.reshape(-1)==0)[0];z[lab.reshape(-1)[zi]]=zi;src=z[lab.reshape(-1)];img=img[src].reshape(A,A,4);hi_=hi_[src].reshape(A,A)

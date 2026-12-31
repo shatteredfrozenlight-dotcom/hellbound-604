@@ -59,14 +59,14 @@ export const COATS={'Tactical black':'#1b2026','Harbour navy':'#1c3150','Cedar':
 export const HAIRS={'Dark brown':'#96694a','Light brown':'#7d5a3c','Black':'#1b191b','Auburn':'#6b2c1c','Frost white':'#c3d2dc'};
 export const AURAS={'Polar blue':'#6cc8ff','Glacier teal':'#5ff0dc','Aurora green':'#7dffa0','Violet ice':'#b79bff'};
 // Clair. Her colours sit in the same lists, so that one check covers both of them: `own` says which are whose
-export const LOOKS={rowan:{coat:'#1c1b1f',sleeve:'#1d4433',hair:'#a5623e',aura:'#a8e05a',scale:.93}};
-Object.assign(COATS,{'Black leather':'#1c1b1f','Garden crimson':'#7a1428','Fern':'#2c5a34','Bark':'#5a3a22','Heather':'#5a3a64'});
-Object.assign(HAIRS,{'Chestnut':'#a5623e','Copper':'#da9060','Dark copper':'#a84a24','Strawberry':'#e8a068'});
+export const LOOKS={rowan:{coat:'#34452b',sleeve:'#1d4433',hair:'#96603f',aura:'#a8e05a',scale:.93}};
+Object.assign(COATS,{'Moss leather':'#34452b','Black leather':'#1c1b1f','Garden crimson':'#7a1428','Fern':'#2c5a34','Bark':'#5a3a22','Heather':'#5a3a64'});
+Object.assign(HAIRS,{'Chestnut':'#96603f','Copper':'#da9060','Dark copper':'#a84a24','Strawberry':'#e8a068'});
 Object.assign(AURAS,{'New leaf':'#a8e05a','Moss':'#6fc24a','Amber':'#ffb84a'});
-export const HERS={coat:['Black leather','Garden crimson','Fern','Bark','Heather'],hair:['Chestnut','Copper','Dark copper','Strawberry'],aura:['New leaf','Moss','Amber']};
+export const HERS={coat:['Moss leather','Black leather','Garden crimson','Fern','Bark','Heather'],hair:['Chestnut','Copper','Dark copper','Strawberry'],aura:['New leaf','Moss','Amber']};
 // only the names that belong to whoever is played, and the first of them if it is somebody else's
 export const mine=(who,k)=>{const h=HERS[k],a={coat:COATS,hair:HAIRS,aura:AURAS}[k];return Object.fromEntries(Object.entries(a).filter(([n])=>h.includes(n)==(who=='rowan')))};
-export const suit=l=>{const d=l.who=='rowan'?{coat:'Black leather',hair:'Chestnut',aura:'New leaf'}:DEF;for(const k of['coat','hair','aura'])if(!Object.hasOwn(mine(l.who,k),l[k]))l[k]=d[k];return l};
+export const suit=l=>{const d=l.who=='rowan'?{coat:'Moss leather',hair:'Chestnut',aura:'New leaf'}:DEF;for(const k of['coat','hair','aura'])if(!Object.hasOwn(mine(l.who,k),l[k]))l[k]=d[k];return l};
 const EARTH=new Set(HERS.aura.map(k=>AURAS[k]));
 export const isEarth=c=>EARTH.has(c);
 export const DEF={who:'bear',name:'Bear',melee:'longsword',edge:'frost',gun:'pistol',gmod:'ext',abil:'claw',ult:'deep',coat:'Tactical black',hair:'Dark brown',aura:'Polar blue',patch:true};
