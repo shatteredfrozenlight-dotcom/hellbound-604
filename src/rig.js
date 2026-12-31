@@ -276,3 +276,6 @@ export class ZPool{constructor(scene,cap){this.scene=scene;this.cap=cap;this.f={
  get(z){const k=kindOf(z);let r=this.f[k].pop();if(!r){if(this.n>=this.cap){const o=Object.keys(this.f).filter(q=>q!=k&&this.f[q].length).sort((a,b)=>this.f[b].length-this.f[a].length)[0];if(!o)return null;const d=this.f[o].pop();this.scene.remove(d.root);CAST.delete(d);d.root.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh)o.geometry.dispose()});d.mesh.skeleton.dispose();d.mat.dispose();this.n--}r=this.make(k)}r.root.visible=true;r.pb=null;return r}
  put(r){r.root.visible=false;r.B.hips.position.x=0;if(r.cut){for(const j of r.cut)r.B[j].scale.setScalar(1);for(const o of r.st)o.removeFromParent();r.cut=r.st=r.jet=null}this.f[r.k].push(r)}}
 
+
+// Rowan, standing in the street as one of the living (stand-in body until her own is ready). Same bones and same helpers as everybody else
+export function rowanNpc(){const r=zombie('cvB',31);r.mat.userData.u.uHair.value.set('#8a3a1e');return r}
