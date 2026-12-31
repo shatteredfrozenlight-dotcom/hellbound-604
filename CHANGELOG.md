@@ -1,5 +1,10 @@
 # What's new
 
+## 0.37.0
+- **The Bear has a new face and new clothes.** A real beard, hair swept back, a black leather jacket, a grey tee and jeans. The bear hide is gone.
+- **Clair has a new look too**: a chestnut ponytail, a fitted moss green leather jacket, a vine tattoo, gold leaves and ripped jeans. Black leather is in the menu.
+- Both are lighter for a phone to draw than they were.
+
 ## 0.36.1
 - **Her name is Clair now**, everywhere she is spoken to or about.
 - **Clair has a new face and figure**: softer features, arched brows, green eyes, the start of a smile, clear skin, and an open neckline under her gold necklace.
