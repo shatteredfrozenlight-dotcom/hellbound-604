@@ -2,7 +2,7 @@
 
 ## 0.35.0
 - **He looks like a person now.** The hero's face was rebuilt: hair and beard are drawn hair by hair with a natural hairline and real sideburns, his eyebrows are single hairs instead of a painted strip, his eyes are a calm grey-blue with a dark ring and a proper shadow under the lid, and his skin has crow's feet, frown lines, broken colour and softer pores. His face is no longer the same on both sides.
-- The bear hide has fur right up to its edge, the trousers lost their corduroy stripes, and the sheathed blade sits closer to his back.
+- The bear hide has fur right up to its edge, the stripes in his trousers are much fainter, and the sheathed blade sits closer to his back.
 - **The opening film has been shot again with him in it.** It now begins with him as an ordinary man in a work jacket and jeans. He only wears the hide and the armour once he has decided to do something about it. Voice, music and timing are unchanged.
 
 ## 0.34.0
