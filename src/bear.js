@@ -29,12 +29,12 @@ const NOISE=`float h1(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+
 export const spirit=(aura,ash=0)=>new T.ShaderMaterial({transparent:true,uniforms:{uAsh:{value:ash},uO:{value:0},uRise:{value:1},uT:{value:0},uC:{value:new T.Color(aura)},uR:{value:0},uM:{value:0},uFur:{value:furTex()},uFine:FINE,uDawn:DAWN},
  vertexShader:`attribute vec2 kl,fu;attribute vec3 fd;attribute float sh;uniform float uT,uR;varying vec3 bp,wn,wv;varying vec2 vu;varying float hh,vk,vl,wy;
  void main(){vu=fu;hh=sh;vk=kl.x;vl=kl.y;bp=position;float L=kl.y*.46,h=min(sh,1.);vec3 d=normalize(normal*(1.10-h*.70)+fd*(.20+h*1.15));
-  vec3 p=position+d*L*h+normal*L*max(0.,sh-1.)*.55;vec4 w=modelMatrix*vec4(p,1.);
+  vec3 p=position+(sh>1.?normalize(normal)*min(L,.24)*(.75+(sh-1.)*.55):d*L*h);vec4 w=modelMatrix*vec4(p,1.);
   // a wind of its own, and a shiver when it roars
   float s=h*h*L;w.xyz+=s*vec3(sin(uT*2.1+w.y*1.7+w.x)*.34,sin(uT*1.7+w.x*2.)*.16,cos(uT*1.9+w.y*1.3)*.34)+s*uR*.22*sin(uT*47.+position.yzx*19.);
-  wy=w.y;wn=normalize(mat3(modelMatrix)*normal);wv=cameraPosition-w.xyz;gl_Position=(kl.x>.1&&sh>0.)?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*w;}`,
+  wy=w.y;wn=normalize(mat3(modelMatrix)*normal);wv=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
  fragmentShader:`uniform float uO,uRise,uT,uFine,uDawn,uM,uAsh;uniform vec3 uC;uniform sampler2D uFur;varying vec3 bp,wn,wv;varying vec2 vu;varying float hh,vk,vl,wy;${NOISE}
- void main(){bool fur=vk<=.1;
+ void main(){bool fur=vk<=.1;if(!fur&&hh>0.)discard;// only the skin itself has a nose, teeth and eyes: the coat over it stops where they begin
   // most of a layer is the gap between hairs: find that out first, before any of the expensive work
   vec4 F=texture2D(uFur,vu);float hs=F.r;if(fur&&uFine>1.5)hs*=.58+.80*texture2D(uFur,vu*vec2(3.,1.)+.37).r;
   if(fur&&hh>0.&&hh<=1.05&&(vl<.02||hs<hh*.93))discard;

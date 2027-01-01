@@ -1,5 +1,8 @@
 # What's new
 
+## 0.39.2
+- The spirit cub no longer has a bar of ice sticking out of his mouth, or a little horn of light on his ear. The same fix covers the big bear and Clair's wolf.
+
 ## 0.39.1
 A bug hunt: the whole story played through on a new save, and every line of the co-op read again.
 - **Kilo shows up for whoever still needs him**, even if the friend you play with has already beaten him.
