@@ -5,6 +5,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {ipose,ease} from './rig.js';
 import {MET,KNOW} from './story.js';
+import {KEEP} from './data.js';
 const PI=Math.PI,hyp=Math.hypot,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),angD=(a,b)=>{const d=((b-a+PI)%(2*PI)+2*PI)%(2*PI)-PI;return d};
 // who talks: June, Tess, Walt, Danny and You look as they do in the story; the rest only turn up here
 const WHO={J:['June','#ffd79a'],T:['Tess','#a5ecb4'],W:['Walt','#b3cbff'],D:['Danny','#f0b7cf'],Y:['You','#bfe8ff'],N:['Nell','#e8c9a0'],O:['Otis','#f0d27a'],G:['Glenn','#a9d0e8'],P:['Pearl','#e6b8ea'],H:['Howard','#d8cbb4'],S:['Somebody','#e9e4d8']};
@@ -70,7 +71,7 @@ export const MS=[
    mid:[[.12,'Y','All of it from one minute. There were two of us on this corner.'],[.28,'Y','I looked at my shoes. She slowed down. Then we both went to work.'],[.46,'J','You could not have known.'],[.54,'Y','We could have asked.'],[.7,'J','And if you met her?',3],[.7,'J','Have you shown her all this?',4],[.78,'Y','I would tell her she nearly stopped. That is more than I did.',3],[.78,'Y','Tonight. I want to tell her she nearly stopped. That is more than I did.',4],[.92,'T','Hey. Is that thing ticking?']],
    out:[['Y','Five past six.'],['J','Well then. Good morning.']]}]}];
 export const spots=q=>{const L=[['start',...q.at]];q.s.forEach((s,i)=>{if(s.k=='photo')s.at.forEach((p,j)=>L.push([i+'.'+j,p[0],p[1]]));else if(/find|race/.test(s.k))s.at.forEach((p,j)=>L.push([i+'.'+j,...p]));else if(s.via)s.via.forEach((p,j)=>L.push([i+'.'+j,...p]));else if(s.at)L.push([i+'',...s.at])});return L};
-const BY={};for(const q of MS)BY[q.id]=q;const ITEMS=MS.filter(q=>q.it),MAIN=MS.filter(q=>!q.fin);
+for(const q of MS)for(const[,x,z]of spots(q))KEEP.push([x,z]);const BY={};for(const q of MS)BY[q.id]=q;const ITEMS=MS.filter(q=>q.it),MAIN=MS.filter(q=>!q.fin);
 // ---------- small things made of boxes and cylinders, all drawn with the story's two materials: one for bodies, one for whatever glows
 const paint=(g,c)=>{g=g.index?g.toNonIndexed():g;const k=new T.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=k.r;a[i*3+1]=k.g;a[i*3+2]=k.b}g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g};
 const B=(w,h,d,x,y,z,c,ry=0,rx=0,rz=0)=>paint(new T.BoxGeometry(w,h,d).rotateZ(rz).rotateX(rx).rotateY(ry).translate(x,y,z),c),C=(a,b,h,x,y,z,c,rx=0,rz=0,n=12)=>paint(new T.CylinderGeometry(a,b,h,n).rotateX(rx).rotateZ(rz).translate(x,y,z),c),O=(r,x,y,z,c,sy=1)=>paint(new T.SphereGeometry(r,10,7).scale(1,sy,1).translate(x,y,z),c),R=(r,t,x,y,z,c,rx=0)=>paint(new T.TorusGeometry(r,t,6,18).rotateX(rx).translate(x,y,z),c);

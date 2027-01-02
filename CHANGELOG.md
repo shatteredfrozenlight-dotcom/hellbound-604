@@ -1,5 +1,10 @@
 # What's new
 
+## 0.40.0
+- **The landmarks are the right size.** The map is 42% of the real one so you can cross it on foot, and the buildings had shrunk with it. Now every downtown landmark stands at its real height: Harbour Centre 147 m, the Shangri-La 201 m, Hotel Vancouver 111 m, BC Place 60 m. Most are wider too, as far as their block allows, and the ordinary towers around them have grown to match.
+- **Downtown's parks are in.** About thirty of them, on the City of Vancouver's own outlines: the cenotaph at Victory Square, the bandstand in Alexandra Park, the walls and pond of the Sun Yat-Sen garden, the ball diamond at Oppenheimer, the pitch at Andy Livingstone, the old houses of Barclay Square, fountains, playgrounds, benches, trees and a name board on each.
+- Parked cars, lamps, trees and benches now always keep off the spots missions and the story send you to.
+
 ## 0.39.2
 - The spirit cub no longer has a bar of ice sticking out of his mouth, or a little horn of light on his ear. The same fix covers the big bear and Clair's wolf.
 

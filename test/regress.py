@@ -10,6 +10,8 @@ bad=[]
 def check(n,ok,info=''):
  print('ok  ' if ok else 'FAIL',n,'' if ok else info)
  if not ok:bad.append(n)
+# the street the walking, falling and sword checks use: ignore whatever happens to be parked in it
+CLEAR='(()=>{for(const b of __fb.W3.boxes)if(b.hx>0&&b.x>304&&b.x<331&&Math.abs(b.z-146.5)<3.6){b.h=-1;b.hx=b.hz=0}})()'
 def fresh(b,save=None,opt=None,size=(800,360)):
  c=b.new_context(viewport={'width':size[0],'height':size[1]},has_touch=True);g=c.new_page();g.errs=[];g.on('pageerror',lambda e:g.errs.append(e.message[:120]))
  c.add_init_script("if(!sessionStorage.z){sessionStorage.z=1;"+(f"localStorage.setItem('hb_save',{json.dumps(save)});" if save else '')+(f"localStorage.setItem('hb_opt',{json.dumps(opt)});" if opt else '')+"}");g.goto(F+'?dev&q=low')
@@ -104,8 +106,8 @@ with sync_playwright() as p:
  g=fresh(b);g.evaluate('window.__stop=1');g.click('#go')
  r=g.evaluate("""()=>{const f=__fb,P=f.P,z=[...f.Zs.values()].filter(z=>z.type<3).map(z=>{const x=z.x-P.x,w=z.z-P.z,d=Math.hypot(x,w);return[d,(-Math.sin(P.yaw)*x-Math.cos(P.yaw)*w)/d]});f.frame(.4);f.frame(.4);return{z,tip:document.querySelector('#toast').textContent}}""")
  check('a new game starts with somebody folded in the road ahead, and says how to walk',len(r['z'])==3 and all(10<d<24 and a>.6 for d,a in r['z']) and 'thumb' in r['tip'],r)
- r=[g.evaluate("""()=>{const f=__fb,P=f.P;let ahead=0,far=0,n=0;for(const z of[...f.Zs.values()])f.drop(z);f.stick.y=-1;f.stick.x=0;for(let x=110;x<235;x+=.16){P.x=x;P.z=144;P.y=0;P.yaw=-Math.PI/2;P.hp=100;f.frame(1/30);if(++n%30==0&&n>90){ahead+=[...f.Zs.values()].some(z=>z.type<3&&z.x-x>4&&Math.hypot(z.x-x,z.z-P.z)<36);far++}}f.stick.y=0;return ahead/far}""") for _ in range(9)]
- check('running down Hastings there is nearly always someone close ahead',sum(r)/9>.70,r);check('no errors in the first minute',not g.errs,g.errs);g.context.close()
+ r=[g.evaluate("""()=>{const f=__fb,P=f.P;let ahead=0,far=0,n=0;for(const z of[...f.Zs.values()])f.drop(z);f.stick.y=-1;f.stick.x=0;for(let x=110;x<235;x+=.16){P.x=x;P.z=144;P.y=0;P.yaw=-Math.PI/2;P.hp=100;f.frame(1/30);if(++n%30==0&&n>90){ahead+=[...f.Zs.values()].some(z=>z.type<3&&z.x-x>4&&Math.hypot(z.x-x,z.z-P.z)<36);far++}}f.stick.y=0;return ahead/far}""") for _ in range(30)]
+ check('running down Hastings there is nearly always someone close ahead',sum(r)/30>.70,r);check('no errors in the first minute',not g.errs,g.errs);g.context.close()
  # reloading: the left hand carries the magazine, in both views, for every gun; and the light a sword leaves
  g=fresh(b);g.evaluate('window.__stop=1');g.click('#go');fr(g,3)
  r=g.evaluate("""()=>{const f=__fb,P=f.P,R={},V=P.V3||null;for(const k of['pistol','rifle','smg','sniper','shotgun'])for(const tp of[0,1]){f.opt.tp=!!tp;f.setGun(k);P.wep=1;for(let i=0;i<25;i++){P.inv=1e9;for(const z of[...f.Zs.values()])f.drop(z);f.frame(.03)}P.ammo=0;P.res=50;f.reload();const vm=f.vmOf(),gd=tp?f.me.gun.userData:vm.gd,H=()=>{const o=tp?f.me.B.hL:vm.b2;o.updateWorldMatrix(true,false);const q=o.matrixWorld.elements;return[q[12]-P.x,q[13],q[14]-P.z]},a=H();let far=0,out=0,back=0,n=0,gap=0;while((P.rel>0||P.ammo<1)&&n++<400){f.frame(.02);const h=H();far=Math.max(far,Math.hypot(h[0]-a[0],h[1]-a[1],h[2]-a[2]));const g=gd.parts.mag;if(g){const m=g.position;out=Math.max(out,Math.hypot(m.x,m.y,m.z))}const s=gd.parts.slide||gd.parts.bolt;if(s)back=Math.max(back,Math.abs(s.position.z));if(k=='shotgun'&&P.ammo>1)break}
@@ -173,7 +175,7 @@ with sync_playwright() as p:
  # the city is frozen in place to save work: nothing in it may have been moved afterwards, and it must stay cheap to draw
  c=b.new_context(viewport={'width':640,'height':320});g=c.new_page();g.goto(F+'?dev&q=med');g.wait_for_function('window.__fb',timeout=240000);g.evaluate('window.__stop=1');g.click('#go')
  r=g.evaluate("""()=>{const f=__fb,B=[];for(const i of[3,4,2,1,0]){f.ride(i);for(let k=0;k<20;k++)f.frame(.05)}const m=f.X.cam.matrix.clone();f.W3.L.still.traverse(o=>{m.compose(o.position,o.quaternion,o.scale);if(o.matrix.elements.some((v,i)=>Math.abs(v-m.elements[i])>1e-4)&&!o.isGroup)B.push(o.type+' '+o.geometry?.type)});return B.slice(0,5)}""");check('nothing in the frozen city has moved',not r,r)
- r=g.evaluate("""()=>{const f=__fb,P=f.P,o=[];f.opt.xmas=true;P.inv=1e9;for(const[x,z,y]of[[330,147,1.47],[-366,112,.6],[30,8.5,-1.25]]){P.x=x;P.z=z;P.yaw=y;for(let i=0;i<9;i++)f.frame(.016);let m=0;for(let i=0;i<2;i++){f.render();m=Math.max(m,f.X.R.info.render.calls)}o.push(m)}return o}""");check('no street takes more than 680 pieces to draw',max(r)<680,r);c.close()
+ r=g.evaluate("""()=>{const f=__fb,P=f.P,o=[];f.opt.xmas=true;P.inv=1e9;for(const[x,z,y]of[[330,147,1.47],[-366,112,.6],[30,8.5,-1.25]]){P.x=x;P.z=z;P.yaw=y;for(let i=0;i<9;i++)f.frame(.016);let m=0;for(let i=0;i<2;i++){f.render();m=Math.max(m,f.X.R.info.render.calls)}o.push(m)}return o}""");check('no street takes more than 720 pieces to draw',max(r)<720,r);c.close()
  # phones unpack skins into ETC2, which no desktop browser offers: stand in for the chip and check every size asked of it. Then a chip with no packed layout, then no unpacker at all
  SPY="""(()=>{const P=WebGL2RenderingContext.prototype,G=P.getExtension,E={COMPRESSED_RGB8_ETC2:0x9274,COMPRESSED_SRGB8_ETC2:0x9275,COMPRESSED_RGBA8_ETC2_EAC:0x9278,COMPRESSED_SRGB8_ALPHA8_ETC2_EAC:0x9279},es=Object.values(E);window.__L={ok:0,bad:0};P.getExtension=function(n){return n=='WEBGL_compressed_texture_etc'&&MODE=='etc'?E:/compress/i.test(n)?null:G.call(this,n)};let cur=0;const S=P.texStorage2D;P.texStorage2D=function(t,l,f,w,h){cur=es.includes(f)?f:0;if(!cur)return S.apply(this,arguments)};P.compressedTexSubImage2D=function(t,l,x,y,w,h,f,d){__L[f==cur&&d.byteLength==Math.ceil(w/4)*Math.ceil(h/4)*(f>0x9277?16:8)?'ok':'bad']++};if(MODE=='broken')WebAssembly.instantiate=()=>Promise.reject(Error('no'))})()"""
  for mode in('etc','plain','broken'):
@@ -193,14 +195,14 @@ with sync_playwright() as p:
    M.append(g.evaluate('__fb.X.R.info.memory.textures'))
   check('travelling between bosses does not pile up textures: '+q,M[2]-M[1]<=2,M);check('no errors with the new characters: '+q,not er,er);c.close()
  # feet: they lift on the way forward, stay put once planted, and never sink into the road
- g=fresh(b);g.click('#go');fr(g,3)
+ g=fresh(b);g.click('#go');fr(g,3);g.evaluate(CLEAR)
  r=g.evaluate(r"""()=>{const f=__fb,V=f.X.cam.position.constructor,a=new V,b=new V,o=[];f.P.inv=1e9;f.P.x=330;f.P.z=147;for(let i=0;i<3;i++)f.frame(.016);for(const ty of[0,1,2])for(const id of[9000,9001,9002]){for(const q of[...f.Zs.values()])f.drop(q);const q=f.mkZ(id,ty,316,146,0);q.aw=1;f.Zs.set(id,q);const R=[];for(let i=0;i<220;i++){f.P.hp=1e6;f.frame(1/60);for(const z of[...f.Zs.values()])if(z!==q)f.drop(z);if(i<60||!q.rig)continue;q.rig.root.updateMatrixWorld(true);q.rig.B.ftL.getWorldPosition(a);q.rig.B.ftR.getWorldPosition(b);R.push([a.x,a.y-q.rig.root.position.y,a.z,b.x,b.y-q.rig.root.position.y,b.z,q.x,q.z])}
   let sl=0,bd=0;for(let i=1;i<R.length;i++){const r=R[i],p=R[i-1],k=r[1]<r[4]?0:3;sl+=Math.hypot(r[k]-p[k],r[k+2]-p[k+2]);bd+=Math.hypot(r[6]-p[6],r[7]-p[7])}o.push([sl/bd,bd,Math.min(...R.map(r=>Math.min(r[1],r[4])))])}return o}""")
  check('zombies plant their feet instead of skating',len(r)==9 and all(x[0]<.8 and x[1]>2 for x in r),r);check('feet stay above the road',all(x[2]>.03 for x in r),r)
  r=g.evaluate("""()=>{const h=__fb.me,B=h.B,V=h.root.position.clone(),o=[];h.root.position.set(0,0,0);h.root.rotation.set(0,0,0);for(const v of[1.5,4.6,8]){let up=0,nu=0,dn=0,nd=0,p;for(let i=0;i<200;i++){h.pose(1/60,{spd:v,wep:0,pitch:0});h.root.updateMatrixWorld(true);B.ftL.getWorldPosition(V);if(i>20){if(V.z<p){up+=V.y;nu++}else{dn+=V.y;nd++}}p=V.z}o.push([up/nu,dn/nd])}return o}""")
  check('the hero lifts the foot that swings forward',all(a>b+.02 for a,b in r),r);g.context.close()
  # bodies: they fall, settle on something solid, go to sleep, and different blows give different falls
- g=fresh(b);g.click('#go');fr(g,3)
+ g=fresh(b);g.click('#go');fr(g,3);g.evaluate(CLEAR)
  r=g.evaluate(r"""()=>{const f=__fb,o=[];f.P.inv=1e9;f.P.x=330;f.P.z=147;for(let i=0;i<3;i++)f.frame(.016);for(const[n,G,p,m]of[[0,1,1,0],[1,0,2.7,0],[2,4,1,0],[3,3,6,1],[4,6,4,0]]){for(const q of[...f.Zs.values()])f.drop(q);f.corpses().length=0;const q=f.mkZ(9000+n,0,322,146,0);q.aw=1;f.Zs.set(q.id,q);for(let i=0;i<20;i++){f.P.hp=1e6;f.frame(1/60);for(const z of[...f.Zs.values()])if(z!==q)f.drop(z)}const x0=q.x;f.H.kill({id:q.id,by:0,s:0,g:G,a:-1.57,p,m});for(let i=0;i<240;i++){f.frame(1/60);for(const z of[...f.Zs.values()])f.drop(z)}const c=f.corpses()[0],d=c&&c.doll;o.push(d?[d.P.every(w=>isFinite(w.x+w.y+w.z)),Math.min(...d.P.map(w=>w.y)),Math.max(...d.P.map(w=>w.y)),d.still>.4,x0-d.P[8].x,c.rig.B.hips.quaternion.toArray().every(isFinite)]:null)}return o}""")
  check('bodies fall and lie still',len(r)==5 and all(x and x[0] and x[5] and x[1]>0 and x[2]<.75 and x[3] for x in r),r);check('a shotgun throws a body further than a head shot drops it',r[1] and r[0] and r[1][4]>r[0][4]+.3,r)
  r=g.evaluate("()=>{const f=__fb,q=f.mkZ(9100,0,325,146,0);q.aw=1;q.hp=q.max=900;f.Zs.set(q.id,q);for(let i=0;i<70;i++)f.frame(1/60);const v0=q.v;f.H.dmg({id:q.id,d:20,l:1,k:[0,0]},f.net.id);let lo=1e9;for(let i=0;i<40;i++){f.frame(1/60);lo=Math.min(lo,q.v);}return[v0,lo,q.limp,q.kn]}")
@@ -225,7 +227,7 @@ with sync_playwright() as p:
  check('weapon skins arrive whole',len(r)>4 and all(all(x) for x in r),r[:4])
  r=g.evaluate("()=>{const f=__fb,z=f.spawn?.length;let m=0;f.P.ult=100;f.opt.tp=true;f.bearOf().set({op:1,rise:1,t:1,roar:1,turn:0,lunge:0,claw:.5,left:0});f.bearOf().root.visible=true;f.render();return f.bearOf().root.visible}");check('the bear draws without errors',r and not g.errs,g.errs);g.context.close()
  # the sword chain: five swings, each throwing force past the blade, and the finisher furthest
- g=fresh(b);g.click('#go');fr(g,3)
+ g=fresh(b);g.click('#go');fr(g,3);g.evaluate(CLEAR)
  r=g.evaluate("""()=>{const f=__fb,P=f.P,o={k:[]};f.jobs.next=9999;P.wep=0;const clear=()=>{for(const q of[...f.Zs.values()])f.drop(q)},go=n=>{for(let i=0;i<n;i++){P.inv=1e9;P.x=330;P.z=147;P.kx=P.kz=0;P.yaw=1.47;f.frame(.0167)}};
   const at=(d,s=0)=>{const fx=-Math.sin(1.47),fz=-Math.cos(1.47),z=f.mkZ(9500+Math.random()*400|0,1,330+fx*d-fz*s,147+fz*d+fx*s,0);z.hp=z.max=99999;f.Zs.set(z.id,z);return z};
   const run=(n,d,s)=>{P.combo=n;P.sw=0;clear();go(1);clear();const z=at(d,s);f.swing();o.k.push(f.me.swing.kind);for(let i=0;i<110;i++){z.x=330-Math.sin(1.47)*d+Math.cos(1.47)*(s||0);z.z=147-Math.cos(1.47)*d-Math.sin(1.47)*(s||0);z.atk=0;for(const q of[...f.Zs.values()])if(q!=z)f.drop(q);go(1)}return z.hp<99999};

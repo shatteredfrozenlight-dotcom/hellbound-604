@@ -126,3 +126,6 @@ export function speak(who){for(const l in WORDS)for(const k in WORDS[l]){const o
  const up={aura:['Colder still','+1.5 m cold aura','Deeper roots','+1.5 m root aura'],ult:['Restless bear','Absolute Zero charges 30% faster','Restless wolf','Overgrowth charges 30% faster']};for(const u of UPS)if(up[u.k]){const q=up[u.k],i=who=='rowan'?2:0;u.t=q[i];u.d=q[i+1]}}
 // what she can do that he cannot, and how much. Small on purpose
 export const GIFT={melee:1.12,rest:2.5,mend:3,ult:35,near:12,friend:30,again:20};
+
+// places the missions and the story send you to: nothing that can be moved is ever left standing on one
+export const KEEP=[];export const kept=(x,z,r)=>KEEP.some(q=>Math.abs(q[0]-x)<r&&Math.hypot(q[0]-x,q[1]-z)<r);

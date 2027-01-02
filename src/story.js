@@ -4,7 +4,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {zombie,ipose,ease,CAST,hero} from './rig.js';
-import {DEF} from './data.js';
+import {DEF,KEEP} from './data.js';
 import {rowanNpc} from './rig.js';
 import {weapon} from './actors.js';
 import {soft,strap} from './wardrobe.js';
@@ -162,6 +162,7 @@ export const CH=[
  {k:'vigil',p:0,x:18,z:3,r:4.2,calm:1,cast:['man','danny','june','w1','w2','rowan'],o0:'Walk home to Water Street',o:'Stay with him',wait:1,
   mid:[[.02,'Y','There is a man on the corner. Folded in half.'],[.08,'J','One of them?'],[.12,'Y',"No. He's breathing."],[.18,'J','Is anybody with him?'],[.23,'Y','They are walking around him.'],[.32,'J','And you?'],[.37,'Y','I stopped.'],[.46,'Y',"Hey. What's your name?"],[.56,'D','I have got him. Sir? This part is awful. Then it is a bit less awful. Every day, a bit.'],[.64,'R','Bear. Same corner. Same coat. That is him.'],[.70,'D','That is it. Breathe. You are doing the hard one.'],[.78,'M','...Paul.'],[.84,'Y','Hi, Paul.']],
   out:[['C','Hello? Is anyone on this channel? There are people outside our door. Is somebody coming?'],['J','This is dispatch.'],['J','Help is on the way.'],['Y','It is.']]}]}];
+for(const c of CH)for(const s of c.s){if(s.x!=null)KEEP.push([s.x,s.z]);for(const q of s.apos||[])KEEP.push([q[0],q[1]])}
 const N=CH.length,SHARE=s=>!s.soft&&!/ride|boss|lab|level/.test(s.k);
 for(const c of CH)for(const s of c.s){if(s.w)s.w=way(s.w);if(s.k=='boss')s.i??=s.p}
 // ---------- what is saved: chapters done, and the step reached in the one under way

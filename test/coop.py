@@ -2,11 +2,11 @@ from shot import *
 import subprocess,re
 IP=subprocess.check_output("hostname -I",shell=True,text=True).split()[0];print('ip',IP)
 with sync_playwright() as p:
- b=p.chromium.launch(args=A);P=[];q=[]
+ b=p.chromium.launch(args=A+['--js-flags=--expose-gc']);P=[];q=[]
  for i in range(3):
   c=b.new_context(viewport={'width':700,'height':324},has_touch=True);g=c.new_page();g.on('pageerror',lambda e:print('ERR',e.message,(e.stack or '')[:500]))
   c.expose_function('__tx',lambda to,m,i=i:q.append((i,to,m)))
-  c.add_init_script("window.Native={ip:()=>'%s',send:(ip,m)=>__tx(ip,m),beacon:m=>__tx('*',m),buzz(){},copy(){}}"%IP);g.goto(F+'?dev&q=low');g.wait_for_function('window.__fb',timeout=200000);g.evaluate("window.__stop=1");P.append(g)
+  c.add_init_script("window.Native={ip:()=>'%s',send:(ip,m)=>__tx(ip,m),beacon:m=>__tx('*',m),buzz(){},copy(){}}"%IP);g.goto(F+'?dev&q=low');g.wait_for_function('window.__fb',timeout=200000);g.evaluate("window.__stop=1;window.gc&&gc()");P.append(g)
  def pump(n=6):
   for _ in range(n):
    while q:
